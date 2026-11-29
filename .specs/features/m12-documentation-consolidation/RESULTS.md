@@ -2,7 +2,7 @@
 
 - **Marco:** `M12` (`m12-documentation-consolidation`)
 - **Branch:** `docs/m12-consolidation-alignment`
-- **Status:** `VERIFICADO (PASS)` (Aguardando aceite final do consumidor em `ACCEPTANCE.md` e merge em `main`)
+- **Status:** `APROVADO` (`2026-11-28 - user: "aprovado. vou fazer o merge na main"`)
 - **Suíte de Testes:** `651 passed` (`.venv/bin/pytest tests/ -q`)
 - **Verificador Independente:** [`verification.md`](./verification.md) — `C1`–`C5` aprovados (`PASS`)
 

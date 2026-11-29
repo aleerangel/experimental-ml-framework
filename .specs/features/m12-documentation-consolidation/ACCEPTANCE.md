@@ -1,6 +1,6 @@
 # Acceptance Walkthrough — M12: Consolidação e Reestruturação Documental
 
-**Status do Marco:** Em Planejamento (`Tasks` aguardando aprovação)
+**Status do Marco:** Aprovado (`2026-11-28 - user: "aprovado. vou fazer o merge na main"`)
 **Branch:** `docs/m12-consolidation-alignment`
 
 ---
@@ -55,7 +55,7 @@ test -z "$(git diff .specs/features/m[1-7]*)"
 
 ## 3. Critérios de Aprovação
 
-- [ ] Passo 1 aprovado sem exceções (`D1`).
-- [ ] `test_documentation_integrity.py` e `test_notebooks_execution.py` 100% aprovados.
-- [ ] `git diff .specs/features/m[1-7]*` vazio (`D5`).
-- [ ] Suíte completa `.venv/bin/pytest tests/ -q` 100% aprovada.
+- [x] Passo 1 aprovado sem exceções (`D1`).
+- [x] `test_documentation_integrity.py` e `test_notebooks_execution.py` 100% aprovados.
+- [x] `git diff .specs/features/m[1-7]*` vazio (`D5`).
+- [x] Suíte completa `.venv/bin/pytest tests/ -q` 100% aprovada.
