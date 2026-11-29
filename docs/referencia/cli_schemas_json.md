@@ -113,4 +113,4 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
   "alpha": 0.05
 }
 ```
-- **Campos opcionais:** `multiplicity_method` (`"HOLM_BONFERRONI"` | `"BENJAMINI_HOCHBERG"` | `"NONE"`), `planned_pairs` (para `comparison_scope="PLANNED_PAIRS"`), `pareto_objectives` (lista de objetos `{"name", "source", "direction", "field_name"}`).
+- **Campos opcionais:** `multiplicity_method` (`"HOLM_BONFERRONI"` | `"BENJAMINI_HOCHBERG"` | `"NONE"`), `planned_pairs` (para `comparison_scope="PLANNED_HYPOTHESES"`), `pareto_objectives` (lista de objetos `{"name", "source", "direction", "field_name"}`).

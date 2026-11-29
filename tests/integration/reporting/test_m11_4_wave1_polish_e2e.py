@@ -103,4 +103,7 @@ def test_m11_4_docs_symbols_synced() -> None:
     assert "oof_residuals_to_dict" not in stats.__all__
     assert "render_residuals_diagnostic_figure" in rep.__all__
     assert hasattr(rep, "render_residuals_diagnostic_figure")
+    schemas_text = (repo_root / "docs" / "referencia" / "cli_schemas_json.md").read_text(encoding="utf-8")
+    assert "PLANNED_HYPOTHESES" in schemas_text
+    assert "PLANNED_PAIRS" not in schemas_text
 

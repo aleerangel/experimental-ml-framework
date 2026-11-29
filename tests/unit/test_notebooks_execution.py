@@ -71,3 +71,12 @@ def test_all_notebooks_valid_and_executable(
                 exec(compile(tree, f"{nb_path.name}#cell-{idx}", "exec"), ns)
             except Exception as exc:
                 pytest.fail(f"Falha ao executar {nb_path.name} célula {idx}: {exc}")
+
+        if nb_path.name.startswith("04_") and "cons" in ns:
+            rmse_means = {
+                m_id: cfg.aggregated_metrics["rmse"].mean
+                for (m_id, _sc_id), cfg in ns["cons"].configurations.items()
+            }
+            assert len(set(rmse_means.values())) == 3, (
+                f"Notebook 04 deve produzir métricas RMSE distintas entre variantes LS-SVM: {rmse_means}"
+            )

@@ -76,7 +76,7 @@ class LSSVMVarianteRegressor:
         if self.kernel_mode == "solver_quantico":
             # Simulação didática de solver linear com truncamento espectral (condicionamento HHL)
             u, s, vt = np.linalg.svd(A_mat, full_matrices=False)
-            s_inv = np.where(s > 1e-2, 1.0 / s, 0.0)
+            s_inv = np.where(s > 0.25, 1.0 / s, 0.0)
             sol = (vt.T * s_inv) @ (u.T @ rhs)
         else:
             sol = np.linalg.solve(A_mat + 1e-9 * np.eye(n + 1), rhs)
