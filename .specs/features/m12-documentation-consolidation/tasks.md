@@ -88,7 +88,7 @@ T5 → T6
 
 ### T2: Sincronizar referência técnica e guias de usuário (`M12-02`, `M12-04`, `M12-05`, `M12-08`)
 
-- [ ] Implement & test T2
+- [x] Implement & test T2
 **What**: Atualizar `api_python.md` (os 8 novos parâmetros `M11.1`–`M11.4` cobrindo 100% dos 30 parâmetros de `run_experiment`, `table_to_dataframe`, `execution_backend`, `__all__` exato de `M11.2`), `cli_catalogo.md` (`--collect-train-metrics`), `cli_schemas_json.md` (`E1_TARGET_MISSING` + campos opcionais), `08_fluxo_desacoplado_jupyter_relatorios.md` (`ARTICLE_COMPACT` + `XCUT-02` pós-`M10`), `02_tutorial_6_etapas.md` e `docs/README.md`.
 **Where**: `docs/referencia/api_python.md`
 **Depends on**: T1

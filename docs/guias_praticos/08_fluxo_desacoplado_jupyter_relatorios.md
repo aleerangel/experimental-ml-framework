@@ -40,7 +40,7 @@ loaded = load_experiment_artifacts_readonly("exp_servidor")
 selection = select_report_content(
     loaded,
     ReportContentSelection(
-        audience=ReportAudience.SCIENTIFIC_PAPER,
+        audience=ReportAudience.ARTICLE_COMPACT,
         families=(
             ReportFamily.D_PREDICTIVE_PERFORMANCE,
             ReportFamily.E_STATISTICAL_COMPARISONS,
@@ -61,4 +61,4 @@ svg_bytes = render_figure(spec_fig, fmt="svg")
 ## Garantias de Integridade
 
 - **Paridade Numérica:** Os números exibidos nas tabelas `CSV`, `Markdown` e `LaTeX` são exatamente os valores consolidados na Etapa 5, preservando a semântica de `UNDEFINED_NAN` e `CoverageStatus`.
-- **Zero Dependências Externas (`XCUT-02`):** Mesmo a renderização de gráficos em `SVG`, `PNG` e `PDF` ocorre nativamente em Python/NumPy puro, sem exigir Matplotlib ou LaTeX instalado no ambiente de execução.
+- **Núcleo Puro vs. Camada de Apresentação (`XCUT-02` / `M10`):** Todo o núcleo científico e estatístico permanece em Python/NumPy puro, enquanto a renderização de figuras (`SVG`, `PNG` 300 DPI, `PDF`) utiliza `matplotlib` em modo *headless* (`Agg`) e a preparação tabular utiliza `pandas` na camada de apresentação, sem exigir compilador LaTeX instalado.

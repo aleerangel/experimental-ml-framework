@@ -9,7 +9,7 @@ Esta referência cataloga a **API pública oficial** do `experimental-ml`, delim
 
 ## 0. `experimental_ml` (Fachada de Alto Nível)
 
-- **Ponto de Entrada Unificado:** `run_experiment(data, models, output_dir, *, target=None, task=None, schema=None, scenarios=None, partition_config=None, cv_folds=5, group_col=None, metrics=None, rules=(), alpha=0.05, master_seed=42, force=True, delimiter=None, decimal=".", encoding="utf-8-sig", has_header=True, column_names=None, quotechar='"', csv_format=None) -> ExperimentRunSummary` — executa ponta a ponta as Etapas 1 a 6 aceitando entradas simples ou contratos formais completos (incluindo formatação regional de CSV).
+- **Ponto de Entrada Unificado:** `run_experiment(data, models, output_dir, *, target=None, task=None, schema=None, scenarios=None, partition_config=None, cv_folds=5, group_col=None, metrics=None, rules=(), alpha=0.05, master_seed=42, force=True, delimiter=None, decimal=".", encoding="utf-8-sig", has_header=True, column_names=None, quotechar='"', csv_format=None, collect_train_metrics=False, check_ks_drift=False, analyze_oof_residuals=False, extended_stats=False, export_meta_features=False, comparison_scope=ComparisonScope.ALL_PAIRWISE, planned_pairs=(), pareto_objectives=None) -> ExperimentRunSummary` — executa ponta a ponta as Etapas 1 a 6 aceitando entradas simples ou contratos formais completos (incluindo formatação regional de CSV, diagnósticos opcionais `M11.1`–`M11.3`, pares planejados e Pareto multiobjetivo `M11.4`).
 - **Resumo Imutável:** `ExperimentRunSummary` (atributos: `experiment_dir`, `dataset_hash`, `partition_plan_id`, `completed_cells`, `failed_cells`, `observed_leader`, `statistical_evidence_status`, `report_md_path`, `report_html_path`, `consolidation`, `conclusion`; método `summary() -> str`).
 - **Metadados:** `__version__` (`str`).
 
@@ -77,7 +77,7 @@ Esta referência cataloga a **API pública oficial** do `experimental-ml`, delim
 
 ## 8. `experimental_ml.orchestration` (Etapa 4B — Execução Matricial)
 
-- **Execução e Retomada:** `run_experiment_matrix`, `resume_experiment_matrix`, `execute_single_cell`, `build_cell_matrix`, `derive_cell_seed`.
+- **Execução e Retomada:** `run_experiment_matrix` (suporta `execution_backend="thread"|"process"` e `collect_train_metrics=False`), `resume_experiment_matrix`, `execute_single_cell`, `build_cell_matrix`, `derive_cell_seed`.
 - **Estado e Predições:** `MatrixExecutionState`, `CellDescriptor`, `CellPhase`, `CellResultRecord`, `TimingBreakdown`, `PredictionRecord`, `ConsolidatedOofPredictions`, `consolidate_matrix_oof`, `consolidate_oof_predictions`.
 - **Persistência e Callbacks:** `save_cell_artifacts`, `load_cell_artifacts`, `save_execution_state`, `load_execution_state`, `save_oof_predictions`, `load_oof_predictions`, `MatrixProgressCallback`, `NullProgressCallback`.
 
@@ -88,14 +88,14 @@ Esta referência cataloga a **API pública oficial** do `experimental-ml`, delim
 - **Entrada e Consolidação (5A):** `validate_stage5_entry`, `consolidate_descriptive`, `DescriptiveConsolidation`, `ConfigurationSummary`, `CoverageStatus`, `AggregatedMetricStats`, `AggregatedTimingStats`.
 - **Adequação e Inferência (5B):** `evaluate_method_suitability`, `check_pairwise_comparison_eligibility`, `MethodSuitabilityReport`, `ApplicableMethod`, `ApplicabilityStatus`, `IncompleteComparisonPolicy`, `ComparisonScope`, `MultiplicityMethod`, `EffectSizeMagnitude`, `PracticalRelevanceStatus`, `paired_nadeau_bengio_test`, `NadeauBengioResult`, `paired_wilcoxon_test`, `WilcoxonResult`, `compute_paired_cohens_d`, `EffectSizeResult`, `adjust_pvalues_holm`, `adjust_pvalues_bh`, `run_statistical_comparisons`, `ComparisonSpec`, `PairwiseComparisonResult`, `SkippedComparison`, `StatisticalComparisonBundle`.
 - **Multiobjetivo, Síntese e Persistência (5C):** `compute_pareto_frontier`, `MultiObjectiveSpec`, `ObjectiveSpec`, `ObjectiveSource`, `ParetoConfigurationPoint`, `ExcludedParetoConfiguration`, `MultiObjectiveSummary`, `AcquisitionCriterion`, `CandidatePrediction`, `AcquisitionScoreRecord`, `score_candidate_acquisition`, `synthesize_conclusions`, `StructuredConclusion`, `LoadedStatisticsArtifacts`, `save_statistics_artifacts`, `load_statistics_artifacts`.
-- **Diagnósticos Distribucionais e de Resíduos (`M11.2`):** `KSTestResult`, `ResidualDistributionFit`, `PartitionDriftEntry`, `PartitionDriftReport`, `OofResidualDiagnosticEntry`, `ks_2samp`, `ks_normal_lilliefors`, `compare_normal_vs_student_t`, `compute_partition_ks_drift`, `analyze_oof_residuals_map`, `partition_drift_to_dict`, `oof_residuals_to_dict`.
+- **Diagnósticos Distribucionais e de Resíduos (`M11.2`):** `KSTestResult`, `ResidualDistributionFit`, `FeatureDriftRecord`, `PartitionDriftReport`, `OofResidualsDiagnosticEntry`, `ks_2samp`, `ks_normal_lilliefors`, `compare_normal_vs_student_t`, `compute_partition_ks_drift`, `analyze_oof_residuals_map`.
 
 ---
 
 ## 10. `experimental_ml.reporting` (Etapa 6 — Relatórios e Reprodutibilidade)
 
 - **Acesso Somente-Leitura:** `load_experiment_artifacts_readonly`, `select_report_content`, `LoadedExperimentData`, `ReportContentSelection`, `ReportAudience`, `ReportFamily`, `ResearcherDeclarations`.
-- **Tabelas e Figuras:** `build_table_model`, `render_table_csv`, `render_table_markdown`, `render_table_latex`, `TableModel`, `build_figure_spec`, `render_figure`, `render_residuals_diagnostic_figure`, `PlotSpecification`, `PlotType`, `render_full_report`.
+- **Tabelas e Figuras:** `build_table_model`, `render_table_csv`, `render_table_markdown`, `render_table_latex`, `TableModel`, `build_figure_spec`, `render_figure`, `render_residuals_diagnostic_figure`, `PlotSpecification`, `PlotType`, `render_full_report` *(e utilitário auxiliar `table_to_dataframe` em `experimental_ml.reporting.tables`)*.
 - **Empacotamento:** `build_reproducibility_package`, `PackageMode` (`FULL_PACKAGE`, `REDUCED_NO_RAW_DATA`), `ReproducibilityPackageManifest`, `ArtifactProvenance`.
 
 ---

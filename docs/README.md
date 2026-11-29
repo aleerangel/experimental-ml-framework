@@ -33,7 +33,7 @@ Bem-vindo ao portal oficial do **Experimental ML Framework (`experimental-ml`)**
 - `[Avançado]` **[Guia Prático 3: Validação Cruzada Agrupada (`GroupKFold`) e Holdout](guias_praticos/03_validacao_cruzada_agrupada_holdout.md)** *(veja também o [Notebook 02](../notebooks/02_classificacao_e_grupos_na_pratica.ipynb))*
 
 ### Jornada 3 — Interpretando Resultados Científicos
-- `[Básico → Avançado]` **[Interpretando Resultados Científicos](guia/03_interpretando_resultados.md)** — Leitura básica de métricas + guia estatístico completo com citações bibliográficas para artigos e TCCs.
+- `[Básico → Avançado]` **[Interpretando Resultados Científicos](guia/03_interpretando_resultados.md)** — Leitura básica de métricas + guia estatístico completo com citações bibliográficas e diagnósticos opcionais (`collect_train_metrics`, `check_ks_drift`, `analyze_oof_residuals`, `extended_stats` / `dataset_meta_features`).
 - `[Avançado]` **[Guia Prático 9: Inferência Estatística na Prática](guias_praticos/09_inferencia_estatistica_na_pratica.md)** *(exemplos visuais de saída no [Notebook 04](../notebooks/04_avancado_variantes_lssvm_prognose_florestal.ipynb))*
 
 ### Jornada 4 — Recursos Avançados
