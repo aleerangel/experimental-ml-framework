@@ -111,7 +111,7 @@ T5 → T6
 
 ### T3: Corrigir LS-SVM em `guias_praticos/06` e reexecutar os 4 notebooks (`M12-06`)
 
-- [ ] Implement & test T3
+- [x] Implement & test T3
 **What**: Corrigir `LSSVMVariante` / `LSSVMVarianteRegressor` em `guias_praticos/06` e `Notebook 04` (diferenciar `"solver_quantico"` de `"rbf_classico"`, corrigir escala/capacidades de `lssvm_qkernel`, persistir descritores/catálogos para popular Tabelas A/B/C, remover código morto), padronizar imports `experimental_ml.core` em `03`/`04`, e reexecutar/salvar os 4 notebooks com outputs Matplotlib em `pt-BR`.
 **Where**: `notebooks/04_avancado_variantes_lssvm_prognose_florestal.ipynb`
 **Depends on**: none

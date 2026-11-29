@@ -48,27 +48,38 @@ class LSSVMVarianteRegressor:
         self.gamma = gamma
         self.reg = reg
         self.X_train_: np.ndarray | None = None
+        self.mean_: np.ndarray | None = None
+        self.std_: np.ndarray | None = None
         self.alpha_: np.ndarray | None = None
         self.b_: float = 0.0
 
     def _gram(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
         if self.kernel_mode == "kernel_quantico":
-            # Exemplo de kernel de fidelidade em mapa de características trigonométrico
-            A_norm = A / (np.linalg.norm(A, axis=1, keepdims=True) + 1e-12)
-            B_norm = B / (np.linalg.norm(B, axis=1, keepdims=True) + 1e-12)
-            return (np.cos(A_norm @ B_norm.T)) ** 2
+            # Kernel de fidelidade sobre features padronizadas no treino
+            An = (A - self.mean_) / self.std_
+            Bn = (B - self.mean_) / self.std_
+            sq_q = np.sum(An ** 2, axis=1, keepdims=True) + np.sum(Bn ** 2, axis=1) - 2.0 * (An @ Bn.T)
+            return (np.cos(0.5 * np.sqrt(np.maximum(sq_q, 0.0)))) ** 2
         sq = np.sum(A ** 2, axis=1, keepdims=True) + np.sum(B ** 2, axis=1) - 2.0 * (A @ B.T)
         return np.exp(-self.gamma * np.maximum(sq, 0.0))
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "LSSVMVarianteRegressor":
         n = X.shape[0]
         self.X_train_ = X.copy()
+        self.mean_ = np.mean(X, axis=0)
+        self.std_ = np.where(np.std(X, axis=0) > 1e-12, np.std(X, axis=0), 1.0)
         K = self._gram(X, X) + (1.0 / self.reg) * np.eye(n)
         ones = np.ones((n, 1))
         # Sistema linear KKT do LS-SVM: [0, 1^T; 1, K + I/gamma] [b; alpha] = [0; y]
         A_mat = np.block([[np.zeros((1, 1)), ones.T], [ones, K]])
         rhs = np.concatenate([[0.0], y])
-        sol = np.linalg.solve(A_mat + 1e-9 * np.eye(n + 1), rhs)
+        if self.kernel_mode == "solver_quantico":
+            # Simulação didática de solver linear com truncamento espectral (condicionamento HHL)
+            u, s, vt = np.linalg.svd(A_mat, full_matrices=False)
+            s_inv = np.where(s > 1e-2, 1.0 / s, 0.0)
+            sol = (vt.T * s_inv) @ (u.T @ rhs)
+        else:
+            sol = np.linalg.solve(A_mat + 1e-9 * np.eye(n + 1), rhs)
         self.b_ = float(sol[0])
         self.alpha_ = sol[1:]
         return self
@@ -109,7 +120,7 @@ specs = [
             display_name="LS-SVM (Kernel Quântico)",
             family=ModelFamily.QUANTUM_KERNEL,
             estimator_factory=lambda seed=None, **kw: LSSVMVarianteRegressor(**kw),
-            capabilities=ModelCapabilities(requires_fit=True, supports_precomputed_kernel=True),
+            capabilities=ModelCapabilities(requires_fit=True, supports_precomputed_kernel=False),
             parameters={"kernel_mode": "kernel_quantico", "reg": 10.0},
             description="LS-SVM com matriz Gram de kernel quântico",
             scientific_justification="Avaliação do ganho de expressividade do mapa quântico",

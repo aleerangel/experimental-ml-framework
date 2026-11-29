@@ -113,7 +113,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | M12-03 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-INC-01`) | Specify | Pending |
 | M12-04 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-INC-02`) | Execute | Done |
 | M12-05 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-INC-03`) | Execute | Done |
-| M12-06 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-IMP-02`) | Specify | Pending |
+| M12-06 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-IMP-02`) | Execute | Done |
 | M12-07 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-IMP-03`) | Specify | Pending |
 | M12-08 | P1: Correção de Contradições Normativas, Guias e Notebooks (`DOC-MAN-01`) | Execute | Done |
 | M12-09 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-ORG-01`) | Specify | Pending |
