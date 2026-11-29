@@ -25,7 +25,7 @@ Cada marco mantém três registros em seu diretório sob `.specs/features/<miles
 
 ```text
 .specs/features/<milestone-id>/
-├── SPEC.md          # 1. Escopo, requisitos e critérios de conclusão
+├── spec.md          # 1. Escopo, requisitos EARS e critérios de conclusão (M1 mantém SPEC.md legado)
 ├── ACCEPTANCE.md    # 2. Roteiro de validação para o consumidor da biblioteca
 ├── RESULTS.md       # 3. Evidências observadas e decisão formal de aceite
 ├── tasks.md         # Tarefas atômicas e critérios de checagem
@@ -120,8 +120,9 @@ O processo de aceite integra-se às fases do TLC:
 | **Intra-Fold e Holdout Final (`M9`)** | `m9-intra-fold-imputation-encoding-holdout` | Concluída (`e372b22`) | 628/628 Aprovados | Aprovado (`PASS`) | Executada e integrada em `main` | **Aprovado** |
 | **Visualização Científica e Relatórios (`M10`)** | `m10-scientific-visualization-reporting-redesign` | Concluída (`9a04409`) | 632/632 Aprovados | Aprovado (`PASS`) | Executada e integrada em `main` | **Aprovado** |
 | **Treino vs. Teste (`M11.1`)** | `m11-1-train-test-diagnostics` | Verificada (`T1`–`T4`) | 637/637 Aprovados | Aprovado (`PASS`) | Executada (`main`: `9d9f8f3`) | **Aprovado** |
-| **KS, *Dataset Shift* e Resíduos (`M11.2`)** | `m11-2-ks-drift-residuals` | Verificada (`T1`–`T4`) | 642/642 Aprovados | Aprovado (`PASS`) | Executada (`main`: `5c01f90`) | **Aprovado** |
-| **Caracterização Ampliada (`M11.3`)** | `m11-3-dataset-characterization` | Verificada (`T1`–`T4`) | 647/647 Aprovados | Aprovado (`PASS`) | Executada (`main`: `6a8394f`) | **Aprovado** |
-| **Fechamento Onda 1 (`M11.4`)** | `m11-4-wave1-polish` | Verificada (`T1`–`T3`) | 651/651 Aprovados | Aprovado (`PASS`) | Executada (`verification.md: PASS`; `ACCEPTANCE.md` pendente) | **Verificado (Aguardando Aceite)** |
+| **KS, *Dataset Shift* e Resíduos (`M11.2`)** | `m11-2-ks-drift-residuals` | Parcial (`run_experiment` OK; CLI adiada `D2`) | 642/642 Aprovados | Aprovado (`PASS`) | API Python validada; flags CLI adiadas (`VAL-ENH-008`) | **Aprovado c/ Ressalva (`D2`)** |
+| **Caracterização Ampliada (`M11.3`)** | `m11-3-dataset-characterization` | Concluída (`T1`–`T4`) | 647/647 Aprovados | Aprovado (`PASS`) | Executada (`main`: `6a8394f`) | **Aprovado** |
+| **Fechamento Onda 1 (`M11.4`)** | `m11-4-wave1-polish` | Concluída (`T1`–`T3`) | 651/651 Aprovados | Aprovado (`PASS`) | Integrada em `main` | **Aprovado** |
+| **Consolidação Documental (`M12`)** | `m12-documentation-consolidation` | Em execução (`docs/m12-consolidation-alignment`) | 651/651 base | Em andamento | Roteiro em `ACCEPTANCE.md` | **Em Execução** |
 | **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`PLANO_DE_VALIDACAO_DO_MVP.md`](./PLANO_DE_VALIDACAO_DO_MVP.md) / [`REGISTRO_DE_VALIDACAO_DO_MVP.md`](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | Em andamento (Pesquisador) | 651/651 base | — | Em execução contínua em dados reais | **Em Validação** |
 

@@ -154,7 +154,7 @@ T5 → T6
 
 ### T5: Consolidar governança SSOT e formalizar adiamento `D2` (`M12-09`, `M12-10`, `M12-11`, `M12-13`)
 
-- [ ] Implement & test T5
+- [x] Implement & test T5
 **What**: Consolidar `PROCESSO_DE_ACEITE_DE_MARCOS.md` (SSOT histórica + ressalva CLI `M11.2`), enxugar `ETAPA_ATUAL_ENGENHARIA.md`, rotular `AUDITORIA_TECNICA_DO_MVP.md` como snapshot histórico (24/11/2026), sincronizar as 22 fichas de `REGISTRO_DE_VALIDACAO_DO_MVP.md` + novo registro da pendência CLI `M11.2` (`D2`), corrigir `PLANO_DE_VALIDACAO_DO_MVP.md` (exit code `2` + `M11`) e atualizar `ROADMAP_EVOLUCAO.md`.
 **Where**: `docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md`
 **Depends on**: none

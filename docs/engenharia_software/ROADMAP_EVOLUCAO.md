@@ -1,14 +1,14 @@
 # Roadmap de Evolução e Avaliação Arquitetural — Experimental ML Framework
 
-**Data:** 24 de Novembro de 2026  
-**Estado:** Planejamento Pós-Auditoria do MVP (Etapa V)  
+**Data:** 28 de Novembro de 2026  
+**Estado:** Onda 1 Concluída (`M1`–`M11.4`, `651 testes`) — Consolidação Documental (`M12`) e Planejamento `Onda 2`  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [REGISTRO_DE_VALIDACAO_DO_MVP.md](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md)
 
 ---
 
 ## 1. Visão Geral e Premissas de Evolução
 
-Com a conclusão da implementação inicial dos marcos `M1` a `M7` e das entregas pós-MVP (`TA-POS.1` a `TA-POS.3` e 4 features incrementais, totalizando 611 testes automatizados), a evolução do `experimental-ml-framework` passa a ser guiada por duas diretrizes:
+Com a conclusão dos marcos `M1` a `M11.4` (`651 testes automatizados`), a evolução do `experimental-ml-framework` passa a ser guiada por duas diretrizes:
 
 1. **Rastreabilidade à Validação Empírica:** Nenhuma evolução é implementada de forma ad-hoc. Toda oportunidade de melhoria ou lacuna identificada em [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) e [REGISTRO_DE_VALIDACAO_DO_MVP.md](./REGISTRO_DE_VALIDACAO_DO_MVP.md) é convertida em marco formal sob a metodologia TLC Spec-Driven (`Specify → Design → Tasks → Execute → Verify → Acceptance`).
 2. **Preservação do Núcleo Científico e Decisão pelo Desenvolvedor:** O núcleo de particionamento, execução isolada, métricas e inferência estatística (Nadeau-Bengio, Wilcoxon, Holm-Bonferroni, Kuncheva, Pareto) permanece determinístico e livre de vazamento de dados (`XCUT-01`, `XCUT-03`). Revisões arquiteturais (como a evolução do subsistema de visualização científica avaliada na Seção 3) são apresentadas com análise de trade-offs para decisão explícita do desenvolvedor.
@@ -144,7 +144,7 @@ As evoluções priorizadas foram organizadas em quatro marcos coesos e sequencia
 | **Dependências** | Resposta do desenvolvedor às decisões `D1` (`ADR-003`) e `D2` (prefixo `cell_`) na `spec.md` do `M8`. |
 | **Impacto arquitetural** | **Baixo/Alinhamento.** Não introduz novas dependências externas nem altera contratos aprovados; apenas faz o código cumprir integralmente os contratos existentes (`ADR-003`, `CA-E4B-02`, `RF6.1`). |
 | **Complexidade estimada** | Média (6 a 8 tarefas atômicas TLC). |
-| **Prioridade** | **`P0` (Imediata — Primeiro marco a executar)**. |
+| **Prioridade** | **`P0` (Concluído e Aceito em `main`)**. |
 | **Critérios preliminares de aceitação** | `AC-M8-01` a `AC-M8-06` documentados em `.specs/features/m8-mvp-stabilization-contract-alignment/spec.md`. |
 | **Marcos relacionados** | Consolida entregas de `M2`, `M3`, `M4`, `M5`, `M6`, `M7` e `TA-POS.3`. |
 
@@ -162,7 +162,7 @@ As evoluções priorizadas foram organizadas em quatro marcos coesos e sequencia
 | **Dependências** | Conclusão do Marco `M8` e decisões `AD-030`, `AD-031` e `AD-032` (já deliberadas — marco implementado e verificado em `feat/m9-intra-fold-holdout`, aguardando aceite). |
 | **Impacto arquitetural** | **Médio.** Estende a Camada 1 de pré-processamento e adiciona separação explícita entre células `DEVELOPMENT_CV` e `FINAL_HOLDOUT` na consolidação estatística da Etapa 5. |
 | **Complexidade estimada** | Média-Alta (6 a 8 tarefas atômicas TLC). |
-| **Prioridade** | **`P1` (Logo após a estabilização de `M8`)**. |
+| **Prioridade** | **`P1` (Concluído e Integrado em `main`)**. |
 | **Critérios preliminares de aceitação** | Execução E2E bem-sucedida de dataset com `NaN` e variáveis categóricas via `DEFER_INTRA_FOLD` sem leakage; geração e consolidação separada de células `FINAL_HOLDOUT` sob `CV_AND_HOLDOUT`. |
 | **Marcos relacionados** | Completa requisitos residuais de `M2` (`RF1.4`), `M4` (`RF3.3`) e `M5` (`RF4.1`, `RF4.3`). |
 
@@ -180,7 +180,7 @@ As evoluções priorizadas foram organizadas em quatro marcos coesos e sequencia
 | **Dependências** | Aprovação de `AD-033`–`AD-036` e conclusão de `M8`/`M9` (já deliberadas — marco implementado e verificado em `feat/m10-visualization-reporting`, aguardando aceite). |
 | **Impacto arquitetural** | **Médio-Alto (Camada de Apresentação).** Introduz `matplotlib` na camada de renderização visual (Níveis 2-viz e 6), mantendo os módulos matemáticos e estatísticos 100% puros em Python + NumPy. |
 | **Complexidade estimada** | Média-Alta (7 a 9 tarefas atômicas TLC). |
-| **Prioridade** | **`P1`**. |
+| **Prioridade** | **`P1` (Concluído e Integrado em `main`)**. |
 | **Critérios preliminares de aceitação** | Figuras das Etapas 2 e 6 com textos UTF-8 acentuados, escalas numéricas exatas, barras de erro de IC 95%, linha $\Delta = 0$, fronteira de Pareto em coordenadas reais nos 3 formatos (`PNG`, `SVG`, `PDF`) e relatório completo em português. |
 | **Marcos relacionados** | Evolui `M3` (`exploratory-visual-redesign`) e `M7` (`m7-1`, `m7-2`, `m7-3`). |
 
@@ -197,7 +197,12 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 | **Problema que resolve** | Consolida o diagnóstico empírico de um experimento clássico individual na Onda 1: instrumenta `train_metrics` para diagnóstico de *overfitting* (`VAL-ENH-005`), adiciona testes KS (1 e 2 amostras / Lilliefors), detecção de *dataset shift* (`DEV` vs. `HOLDOUT`/Temporal) e análise de resíduos OOF (Normal vs. Student-$t$, Q-Q Plot) (`VAL-ENH-006`), amplia `profiling.py`/`features/stats.py` com assimetria, curtose, outliers, VIF, *Distance Correlation*, linearidade, dimensionalidade SVD $p/n$ e exportação de `dataset_meta_features` (`VAL-ENH-007`), expõe múltiplos objetivos de Pareto / `planned_pairs` na CLI (`VAL-ENH-004`), além de absorver correções que surgirem na validação contínua. |
 | **Escopo modular previsto** | `data/profiling.py`, `features/stats.py`, `orchestration/{types,execution}.py`, `statistics/`, `reporting/{tables,figures,report}.py`, `cli/cmd_stats.py`, `pipeline.py` (sem criar módulos redundantes, 100% NumPy puro no núcleo `XCUT-02`). |
 | **Fronteira metodológica** | Toda caracterização global permanece rotulada `EXPLORATORY_FULL_DATA` sem disparar seleção automática pré-split; comparação MLE completa (Gamma/Weibull/Beta iterativos) e *Meta-Learning* multi-dataset ficam explicitamente na **Onda 2**. |
-| **Prioridade** | **`P1` (Enquanto durar o ciclo de validação e fechamento da Onda 1)**. |
+| **Prioridade** | **`P1` (Concluído em `M11.1`–`M11.4`, `651 testes` — pendência CLI `M11.2` registrada em `VAL-ENH-008`)**. |
+
+### 4.4b. Pendências Pós-`M11` da Onda 1 (`M12` e `VAL-ENH-008`)
+
+1. **Marco `M12` (`m12-documentation-consolidation` — Em Execução):** Consolidação documental, exports públicos `M11.2` (`D1`), formalização de adiamentos/contratos (`D2`–`D5`) e reexecução dos 4 notebooks.
+2. **Exposição CLI de `M11.2` (`VAL-ENH-008` — Pendente / Adiada `D2`):** Implementar `--check-ks-drift` e `--analyze-oof-residuals` em `cmd_stats.py` / `cmd_quickrun.py` / `cmd_run.py` com testes de subprocesso.
 
 ---
 
