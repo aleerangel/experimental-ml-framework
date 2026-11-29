@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 - **Feature**: `m12-documentation-consolidation`
 - **Branch**: `docs/m12-consolidation-alignment`
 **Design**: none - decisões arquiteturais e contratuais `D1`–`D5` consolidadas diretamente em `spec.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-11-28 - user: "Aprovado"
 **Build**: none - pacote Python puro sem etapa de compilação separada
 **Run docs_integrity**: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/unit/test_notebooks_execution.py -v`
@@ -218,5 +218,5 @@ Proof: `.venv/bin/pytest tests/ -q`
 ## Handoff
 
 **Settled mid-build:** D1–D5 aprovadas pelo usuário; `aleerangel` confirmado como usuário GitHub; `M11.4` já integrado em `main`; `__pycache__` em `m1-integrity-review` não rastreado e preservado sob D5.
-**Dispatched:** none
+**Dispatched:** Verifier at 58eeba2 returned (FAIL: 2 findings); closed in 6cbbcb7; Round 2 proofs PASS at 6cbbcb7
 **Walked:** none
