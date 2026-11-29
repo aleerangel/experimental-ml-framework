@@ -132,7 +132,7 @@ T5 → T6
 
 ### T4: Alinhar contratos centrais, SRS, fundamentação e `README.md` (`M12-03`, `M12-07`, `M12-12`)
 
-- [ ] Implement & test T4
+- [x] Implement & test T4
 **What**: Atualizar `ARQUITETURA_E_CONTRATOS.md` (16 achados de `profiling.py`, `<=` em `§3.4` per `D3`, contratos `M9`–`M11.4`, remoção da duplicação `§7`), `ESPECIFICACAO_REQUISITOS.md` (`v2.3.0`), `REFERENCIAS_E_FUNDAMENTACAO.md` (`M11.2`/`M11.3` implementados) e `README.md` (`651 testes`, `< 160` linhas).
 **Where**: `docs/engenharia_software/ARQUITETURA_E_CONTRATOS.md`
 **Depends on**: T3

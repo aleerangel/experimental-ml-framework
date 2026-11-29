@@ -1,9 +1,9 @@
 # Especificação Arquitetural, Contratos Conceituais e Modelo de Dados — `experimental-ml-framework`
 
 > **Documento:** Arquitetura de Software, Contratos de Módulos, Modelo de Dados e Recorte de MVP<br/>
-> **Versão:** 1.3.0<br/>
-> **Data:** 17 de Novembro de 2026<br/>
-> **Status:** Consolidado e Aprovado — MVP (Onda 1) e Pós-MVP Concluídos e Aceitos (**611 testes automatizados**)<br/>
+> **Versão:** 1.4.0<br/>
+> **Data:** 28 de Novembro de 2026<br/>
+> **Status:** Consolidado e Aprovado — Onda 1 do MVP (`M1`–`M11.4`, **651 testes automatizados**)<br/>
 > **Documentos Relacionados:** [`ESPECIFICACAO_REQUISITOS.md`](./ESPECIFICACAO_REQUISITOS.md) | [`ETAPA_ATUAL_ENGENHARIA.md`](./ETAPA_ATUAL_ENGENHARIA.md) | [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md)
 
 ---
@@ -145,12 +145,12 @@ Separadamente do pipeline operacional, as relações de importação entre os pa
 3. **`data` (Nível 1 — Camada 1 / Etapa 1):** Ingestão tabular imutável com buffers na C-API (`load_dataset`, `DatasetBundle`), especificação estrutural e formatação CSV (`DatasetSchemaSpec`, `CsvFormatSpec`, `validate_csv_format_spec`, `detect_delimiter`, `detect_decimal`), tipagem física e semântica (`ColumnSemanticType`, `ColumnDescriptor`), integridade RFC 4180, identificadores estáveis (`ObservationId`), hashes tripartites (`dataset_hash`, `raw_source_hash`, `schema_hash`) e utilitários de consulta (`get_column_array`, `slice_bundle_by_observation_ids`, `slice_view_by_observation_ids`). Inclui triagem diagnóstica (`profile_dataset`, `DatasetProfile`, `ColumnProfile`, `ProfileConfig` com 15 achados padronizados), plano explícito de preparação (`create_preparation_plan`) e visão saneada (`sanitize_dataset` $\rightarrow$ `SanitizedDatasetView`). Depende apenas de `core`.
 4. **`validation` (Nível 2 — Camada 2 / Etapa 4A):** Funções `build_partition_plan` e `validate_partition_plan`, implementando as estratégias de divisão (`kfold_split`, `stratified_kfold_split`, `group_kfold_split`, `bootstrap_split`, `temporal_split`, `holdout_split`) com salvaguardas contra folds vazios e rejeição estrita de valores ausentes ou `NaN` em variáveis temporais. Depende de `core` e `data`.
 5. **`stages` (Nível 3 — Camada de Portões de Etapa):** Portões de integridade entre etapas (`verify_preparation_gate`, `verify_partition_gate`), verificação de digests cruzados (`source_plan_digest` vs `plan_digest`), validação integral dos papéis de splits persistidos (`TRAIN`, `VAL`, `EXCLUDED`) e reconstrução in-memory de visão saneada (`reconstruct_sanitized_view`). Depende de `core`, `data` e `validation`.
-6. **`features` (Nível 2 — Camada 1 / Etapa 2):** Funções `explore_features`, `render_exploratory_report`, `render_exploratory_target_chart`, `render_exploratory_redundancy_heatmap`, `render_exploratory_target_csv`, `render_exploratory_redundancy_csv`, `validate_scenarios`, `select_features_in_fold` (`VARIANCE_THRESHOLD`, `TOP_K_RELEVANCE`), `apply_feature_selection` e `compute_selection_stability` (além de `ExploratoryFeatureReport.ranked_target_features()` e `.summary()`). Depende de `core`, `data` e `metrics`.
-7. **`models` (Nível 2 — Camada 1 / Etapa 3A):** Estruturas declarativas `ModelSpec` e `ModelCapabilities`, e funções de execução isolada `instantiate_fresh_model`, `fit_model`, `predict_model`, `extract_model_diagnostics`, `fit_two_layer_preprocessing` e `apply_two_layer_preprocessing` (incluindo o roteamento sem vazamento de $(\mathbf{X}_{\text{train}}, \mathbf{X}_{\text{train}})$ e $(\mathbf{X}_{\text{eval}}, \mathbf{X}_{\text{train}})$ para funções externas de kernel pré-computado). Depende de `core`.
-8. **`tuning` (Nível 3 — Camada 1 / Etapa 3B):** Estrutura `HyperparameterSearchSpec` e funções executoras de busca aninhada (`run_nested_tuning`: fixa, `grid_search`, `random_search`) operando estritamente sobre partições internas do conjunto de treino externo. Depende de `core`, `metrics`, `validation`, `features` e `models`.
-9. **`orchestration` (Nível 4 — Camada 2 / Etapa 4B):** Funções `run_experiment_matrix`, `resume_experiment_matrix`, `execute_single_cell`, gerenciamento de estados (`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`, `CANCELLED`), isolamento de falhas (`FAULT_TOLERANT` / `FAIL_FAST`), paralelismo em dois níveis e leitura/escrita atômica em disco (`save_cell_artifacts`, `load_cell_artifacts`). Depende de `core`, `metrics`, `data`, `validation`, `features`, `models` e `tuning`.
-10. **`statistics` (Nível 5 — Camada 3 / Etapa 5):** Funções `consolidate_descriptive`, `evaluate_method_suitability`, testes de hipóteses (`paired_nadeau_bengio_test`, `paired_wilcoxon_test`, ajustes `adjust_pvalues_holm`, `adjust_pvalues_bh`), `compute_paired_cohens_d`, `compute_pareto_frontier`, `score_candidate_acquisition` e `synthesize_conclusions`. Depende de `core`, `metrics`, `validation` e `orchestration`.
-11. **`reporting` (Nível 6 — Camada 3 / Etapa 6):** Funções `select_report_content`, `build_table_model`, `build_figure_spec`, renderizadores (`render_table_csv`, `render_table_markdown`, `render_table_latex`, `render_figure`, `render_full_report`) e `build_reproducibility_package`. Consome em modo somente-leitura os artefatos produzidos pelos pacotes anteriores.
+6. **`features` (Nível 2 — Camada 1 / Etapa 2):** Funções `explore_features`, `build_dataset_meta_features`, `compute_vif`, `compute_distance_correlation`, `compute_linearity_score`, `render_exploratory_report` (`matplotlib` headless `Agg` via `AD-033`), `render_exploratory_target_chart`, `render_exploratory_redundancy_heatmap`, `render_exploratory_target_csv`, `render_exploratory_redundancy_csv`, `validate_scenarios`, `select_features_in_fold` (`VARIANCE_THRESHOLD`, `TOP_K_RELEVANCE`), `apply_feature_selection` e `compute_selection_stability` (além de `ExploratoryFeatureReport.ranked_target_features()` e `.summary()`). Depende de `core`, `data` e `metrics`.
+7. **`models` (Nível 2 — Camada 1 / Etapa 3A):** Estruturas declarativas `ModelSpec` e `ModelCapabilities`, funções de execução isolada `instantiate_fresh_model`, `fit_model`, `predict_model`, `extract_model_diagnostics`, `fit_two_layer_preprocessing` e `apply_two_layer_preprocessing` (incluindo `SimpleImputer`, `OrdinalCategoryEncoder`, `FrequencyCategoryEncoder` de `M9`, escalonadores em NumPy e roteamento sem vazamento para kernel pré-computado). Depende de `core`.
+8. **`tuning` (Nível 3 — Camada 1 / Etapa 3B):** Estrutura `HyperparameterSearchSpec` e funções executoras de busca aninhada (`run_nested_tuning` com cache intra-fold `inner_fold_cache` de `M11.4`: fixa, `grid_search`, `random_search`) operando estritamente sobre partições internas do conjunto de treino externo (com `Camada 1` + seleção dinâmica intra-fold conforme `ADR-003` / `AD-028`). Depende de `core`, `metrics`, `validation`, `features` e `models`.
+9. **`orchestration` (Nível 4 — Camada 2 / Etapa 4B):** Funções `run_experiment_matrix` (suportando `execution_backend="thread"|"process"` e `collect_train_metrics=False`), `resume_experiment_matrix`, `execute_single_cell` (incluindo células `DEV_CV` e `FINAL_HOLDOUT` em `CV_AND_HOLDOUT`), gerenciamento de estados (`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`, `CANCELLED`), isolamento de falhas (`FAULT_TOLERANT` / `FAIL_FAST`), paralelismo configurável e leitura/escrita atômica (`save_cell_artifacts`, `load_cell_artifacts` com padrão canônico `cell_<m>__<s>__<f>.json`). Depende de `core`, `metrics`, `data`, `validation`, `features`, `models` e `tuning`.
+10. **`statistics` (Nível 5 — Camada 3 / Etapa 5):** Funções `consolidate_descriptive` (isolando `DEV_CV` de `FINAL_HOLDOUT` e consolidando `aggregated_train_metrics`), `evaluate_method_suitability`, testes de hipóteses (`paired_nadeau_bengio_test`, `paired_wilcoxon_test`, ajustes `adjust_pvalues_holm`, `adjust_pvalues_bh`), `compute_paired_cohens_d`, `compute_pareto_frontier`, `score_candidate_acquisition`, `synthesize_conclusions` e diagnósticos opt-in `M11.2` (`ks_2samp`, `ks_normal_lilliefors`, `compare_normal_vs_student_t`, `compute_partition_ks_drift`, `analyze_oof_residuals_map`). Depende de `core`, `metrics`, `validation` e `orchestration`.
+11. **`reporting` (Nível 6 — Camada 3 / Etapa 6):** Funções `select_report_content`, `build_table_model` (preparação tabular via `pandas` em `reporting/tables.py` — `AD-034`), `build_figure_spec`, renderizadores (`render_table_csv`, `render_table_markdown`, `render_table_latex`, `render_figure` e `render_residuals_diagnostic_figure` via `matplotlib` `Agg` — `AD-033`, `render_full_report` em `pt-BR` com glossário) e `build_reproducibility_package`. Consome em modo somente-leitura os artefatos produzidos pelos pacotes anteriores.
 12. **`pipeline` (Nível 7 — Fachada Python de Alto Nível):** Módulo `src/experimental_ml/pipeline.py` expondo `run_experiment` e `ExperimentRunSummary` (reexportados sob demanda via PEP 562 em `experimental_ml/__init__.py`) para execução ponta a ponta das Etapas 1–6.
 13. **`cli` (Nível 7 — Interface de Linha de Comando Modularizada):** Comandos diretos (`init`, `quickrun` em `cmd_init.py`) e subcomandos de terminal organizados por etapa operacional (`cmd_data`, `cmd_features`, `cmd_models`, `cmd_partition`, `cmd_run`, `cmd_stats`, `cmd_report`).
 
@@ -267,9 +267,9 @@ Carregar a base de dados preservando sua integridade original, mapear papéis da
      * *Regressão:* distribuição empírica, média, desvio-padrão, assimetria, detecção de outliers e presença de nulos.
      * *Classificação:* frequências absolutas e relativas por classe, razão de desbalanceamento, detecção de classes raras, validação estrita de contagem de classes (`E1_TARGET_CLASS_COUNT_INVALID`) e exigência de mapeamento explícito para $\{0,1\}$ em alvo binário textual (`E1_TARGET_BINARY_UNMAPPED`).
    * **Perfil da Variável de Agrupamento (quando presente):** número total de grupos, distribuição de observações por grupo (mínimo, mediana, máximo), grupos com valores ausentes (`E1_GROUP_EMPTY_VALUES`) e identificação de grupos com número reduzido de amostras (`W1_GROUP_TOO_FEW_SAMPLES`).
-   * **Lista Classificada de Achados (`DiagnosticFinding`):** catálogo canônico fechado de 15 achados com severidade imutável e ordenação lexicográfica determinística (`CONFIRMED_ISSUE` antes de `HEURISTIC_WARNING`, depois código do achado e nome da coluna):
-     * `CONFIRMED_ISSUE` (8 achados): `E1_TARGET_ALL_MISSING`, `E1_TARGET_ZERO_VARIANCE`, `E1_TARGET_CLASS_COUNT_INVALID`, `E1_TARGET_BINARY_UNMAPPED`, `E1_GROUP_EMPTY_VALUES`, `E1_COLUMN_ALL_MISSING`, `E1_CONSTANT_FEATURE_COLUMN`, `E1_IDENTIFIER_COLUMN_SUSPECTED`.
-     * `HEURISTIC_WARNING` (7 achados): `W1_TARGET_HIGH_SKEW`, `W1_TARGET_OUTLIERS_PRESENT`, `W1_TARGET_CLASS_IMBALANCE`, `W1_TARGET_RARE_CLASSES`, `W1_GROUP_TOO_FEW_SAMPLES`, `W1_DUPLICATE_ROWS`, `W1_SCALE_DISPARITY_HIGH`.
+   * **Lista Classificada de Achados (`DiagnosticFinding`):** catálogo canônico fechado de 16 achados com severidade imutável e ordenação lexicográfica determinística (`CONFIRMED_ISSUE` antes de `HEURISTIC_WARNING`, depois código do achado e nome da coluna):
+     * `CONFIRMED_ISSUE` (9 achados): `E1_TARGET_MISSING`, `E1_GROUP_MISSING`, `E1_FEATURE_MISSING`, `E1_CONSTANT_COLUMN`, `E1_CATEGORICAL_UNENCODED`, `E1_TARGET_CLASS_COUNT_INVALID`, `E1_TARGET_BINARY_UNMAPPED`, `E1_TARGET_NOT_NUMERIC`, `E1_TARGET_ZERO_VARIANCE`.
+     * `HEURISTIC_WARNING` (7 achados): `W1_POSSIBLE_IDENTIFIER`, `W1_NEAR_CONSTANT_COLUMN`, `W1_SCALE_DISPARITY`, `W1_CLASS_IMBALANCE`, `W1_RARE_CLASS`, `W1_SMALL_GROUPS`, `W1_DUPLICATE_ROWS`.
    * **Garantia de Imutabilidade:** `profile_dataset(bundle, config)` não muta o `DatasetBundle` em nenhuma circunstância, preservando o `dataset_hash` idêntico antes e após a análise.
 
 3. **`PreparationPlan` (`configuration/preparation_plan.json` — Implementado no Sub-marco M2.2):**
@@ -406,7 +406,7 @@ Gerar e validar o plano de particionamento independente, garantir que todas as c
      * Interseção nula entre treino e validação em cada *fold* ($\text{Train}_k \cap \text{Val}_k = \emptyset$, considerando *out-of-bag* / avaliação externa no caso de `BOOTSTRAP`).
      * Interseção nula entre base de desenvolvimento e *Holdout Final* ($(\bigcup_k (\text{Train}_k \cup \text{Val}_k)) \cap \text{Holdout} = \emptyset$).
      * Isolamento estrito de grupos quando `group_col` for utilizado ($G \ge K$, $\text{Grupos}(\text{Train}_k) \cap \text{Grupos}(\text{Val}_k) = \emptyset$ e $\text{Grupos}(\text{Dev}) \cap \text{Grupos}(\text{Holdout}) = \emptyset$).
-     * Ordem cronológica estrita em estratégias temporais ($\max(t_{\text{train}}) < \min(t_{\text{val}})$).
+     * Ordem cronológica não-decrescente em estratégias temporais ($\max(t_{\text{train}}) \le \min(t_{\text{val}})$ em empates de *timestamp*, conforme decisão `REV-M2-10` — ordenação estável determinística por índice/ID).
 2. **Funções de Coordenação da Matriz (`run_experiment_matrix`, `resume_experiment_matrix`, `execute_single_cell`) e Máquina de Estados por Célula (`ExecutionCell`):**
    * **Sequência Exata de Operações Coordenadas em Cada Célula $(m, c, f)$ (`execute_single_cell`):**
      1. Recorta os subconjuntos `X_train, y_train` e `X_val, y_val` a partir da `SanitizedDatasetView` usando os `observation_id` definidos no `fold_id` do `PartitionPlan`;
@@ -615,7 +615,8 @@ experiments/run_<experiment_id>/
 ├── dataset_meta_features.json    # (Opcional, opt-in) Meta-features estruturais do dataset (Rivolli et al., 2022)
 ├── data/
 │   ├── dataset_descriptor.json   # Esquema, papéis das colunas, hash SHA-256, procedência e política de licença/privacidade
-│   └── dataset_profile.json      # Resultado completo do diagnóstico exploratório da Etapa 1
+│   ├── dataset_profile.json      # Resultado completo do diagnóstico exploratório da Etapa 1
+│   └── sanitized_view.json       # Descritor da SanitizedDatasetView e regras diferidas (DEFER_INTRA_FOLD)
 ├── configuration/
 │   ├── preparation_plan.json     # Regras explícitas de pré-processamento geral
 │   ├── scenarios.json            # Cenários fixos e regras de cenários dinâmicos + justificativas científicas
@@ -637,11 +638,13 @@ experiments/run_<experiment_id>/
 │   ├── report.md                 # Relatório científico completo (Markdown)
 │   └── report.html               # Relatório científico completo autocontido (HTML + CSS inline)
 ├── statistics/
-│   ├── descriptive_consolidation.json # Consolidações por fold, agregadas e pooled OOF + cobertura
+│   ├── descriptive_consolidation.json # Consolidações por fold, agregadas e pooled OOF + cobertura (e holdout/treino isolados)
 │   ├── method_suitability.json        # Adequação metodológica para o regime e partições
 │   ├── statistical_comparisons.json   # Testes pareados, tamanhos de efeito e p-valores ajustados
 │   ├── pareto_summary.json            # Análise multiobjetivo e Fronteira de Pareto
 │   ├── structured_conclusion.json     # Objeto StructuredConclusion rastreável
+│   ├── ks_drift_report.json           # (Opcional, opt-in M11.2) Diagnóstico KS de dataset shift DEV vs HOLDOUT/Temporal
+│   ├── oof_residuals_diagnostics.json # (Opcional, opt-in M11.2) Aderência Lilliefors e Normal vs Student-t em resíduos OOF
 │   └── statistics_manifest.json       # Manifesto e integridade da Etapa 5
 ├── tables/                       # Tabelas exportadas (.csv, .md, .tex)
 ├── figures/                      # Figuras exportadas (.png, .svg, .pdf)
@@ -707,252 +710,19 @@ A ordem de implementação respeita as dependências entre os módulos de `src/e
 
 ---
 
-### 7.1 Especificação Refinada do Marco M1 (Sub-entregas `M1.1`, `M1.2`, `M1.3` e `M1.4`)
+### 7.1 Histórico Consolidado de Marcos e Comandos Reprodutíveis
 
-O Marco M1 é dividido em **quatro entregas sequenciais e independentemente verificáveis**. Nenhuma entrega seguinte inicia antes que todos os testes da entrega anterior estejam passando.
+> **Fonte Única da Verdade (SSOT):** O histórico completo de entregas, contagens de testes, verificações TLC e decisões de aceite de todos os marcos (`M1` a `M11.4` e Pós-MVP) é mantido exclusivamente em [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos).
 
-#### Entrega M1.1 — Configuração do Projeto, Verificação de Compatibilidade e *Smoke Tests* (Concluída)
-* **Diagnóstico e Configuração Efetiva do Ambiente:**
-  * O ambiente virtual `.venv` foi configurado e isolado com base no interpretador Python 3.12 (`Python 3.12.15`).
-  * O empacotamento foi implementado via `pyproject.toml` com build backend Hatchling (`hatchling.build`), especificando `requires-python = ">=3.10"` e dependências de desenvolvimento `dev = ["pytest>=7.0.0"]`. A compatibilidade empírica foi validada no interpretador Python 3.12 local.
-* **Implementação e Resultados:**
-  * O layout de código `src/experimental_ml/` foi estruturado, expondo `__version__ = "0.1.0.dev0"`.
-  * A interface de linha de comando base foi implementada em `src/experimental_ml/cli/main.py` com `argparse` da biblioteca padrão, registrando o comando `expml` no PATH com tratamento das opções `--version` e `--help` (código de saída 0), e código de saída 2 para argumentos inválidos.
-  * A suíte `tests/test_smoke.py` foi implementada e aprovada com 100% de sucesso (12/12 testes via `pytest`), validando os critérios de `TA-M1.1` e a instalação editável (`pip install -e ".[dev]"`).
-
-#### Entrega M1.2 — Contratos, Implementação e Testes de `experimental_ml.core` (Concluída)
-* **Escopo (Modular e Sem Orientação a Objetos):**
-  * Tipos e validadores de identificadores imutáveis (`ExperimentId`, `PartitionPlanId`, `ScenarioId`, `ModelId`, `CellId`, `ComparisonId`, `ArtifactId`, `ObservationId`).
-  * Constantes e enumerações fundamentais (`TaskType`, `ExecutionStatus`, `FindingSeverity`, `MetricDirection`, `AggregationScope`, `MetricStatus`, `ErrorPolicy`).
-  * Funções puras de derivação hierárquica determinística de sementes (`derive_seeds`, `spawn_child_seeds`) baseadas em `numpy.random.SeedSequence`.
-  * Funções `config_hash` e `dataset_hash` seguindo estritamente o contrato de serialização canônica do **ADR-007**.
-  * Funções construtoras de registros de erro/alerta estruturados (`make_finding`, `make_warning`) e sinalizadores de violação de contrato.
-* **Testes Obrigatórios (`tests/unit/test_core.py`):**
-  * Invariância de `config_hash` à ordem de chaves de dicionários e à ordem de inserção em `set`/`frozenset`.
-  * Equivalência de `config_hash` entre strings Unicode em forma decomposta (NFD) e composta (NFC).
-  * Distinção estrita de `config_hash` entre `True` e `1`, `False` e `0`, `1` (`int`) e `1.0` (`float`), e `[1, 2]` (`list`) vs. `(1, 2)` (`tuple`).
-  * Equivalência de `config_hash` e `dataset_hash` entre `-0.0` e `+0.0`, e entre diferentes *payloads* binários de `NaN`, mantendo distinção entre `NaN`, `+Inf`, `-Inf` e `None`.
-  * Distinção de `dataset_hash` quando dois arrays possuem mesmos bytes brutos mas nomes de colunas, `dtypes` ou `observation_ids` distintos.
-* **Resultados e Verificação:**
-  * Implementação concluída com aprovação de 18/18 testes em `tests/unit/test_core.py`.
-  * Verificação mecânica independente realizada via TLC Spec-Driven (`proofs.md` e `verification.md` com veredito `PASS`).
-
-#### Entrega M1.3 — Contratos, Implementação e Testes de `experimental_ml.metrics` (Concluída)
-* **Escopo (Modular e Sem Orientação a Objetos):**
-  * Estruturas imutáveis `MetricValue`, `AggregatedMetricValue`, `MetricSpec` e catálogo modular `METRICS_CATALOG` (mapeando identificadores de métricas às respectivas funções puras e metadados).
-  * Implementação funcional das regras de propagação, agregação (`aggregate_fold_metrics`) e comparação (`is_better`, `rank_configurations`) para `MetricStatus.UNDEFINED_NAN` (**ADR-005**).
-  * Implementação vetorizada das 15 funções de métricas do MVP (8 de regressão/alinhamento e 7 de classificação).
-* **Critérios de Tolerância Numérica Específicos por Família (`tests/unit/test_metrics.py`):**
-
-| Família de Métricas | Métricas Incluídas | Tolerância Relativa (`rtol`) | Tolerância Absoluta (`atol`) | Casos de Teste e Degenerescências Obrigatórias |
-| :--- | :--- | :---: | :---: | :--- |
-| **Erros em Escala Direta (Regressão)** | `MAE`, `RMSE`, `MBE` (Viés Médio) | `1e-12` | `1e-12` | Vetores analíticos conhecidos; erro nulo ($\hat{y} = y \Rightarrow 0.0$); propriedade de homocedasticidade de escala ($\text{RMSE}(c y, c \hat{y}) = \|c\| \text{RMSE}(y, \hat{y})$ com `atol=0.0`). |
-| **Razões Adimensionais e Alinhamento** | `R2`, `RMSE_rel_pct`, `MAPE`, `Pearson`, `KTA` | `1e-10` | `1e-12` | Predição perfeita ($R^2=1, \text{Pearson}=1, \text{KTA}=1$); modelo constante igual à média ($R^2=0$); **casos degenerados:** variância zero em $y$ ou $\hat{y}$ (`R2`, `Pearson`), média nula $\bar{y}=0$ (`RMSE_rel_pct`), $y_i=0$ (`MAPE`), matriz de Gram nula $\|K\|_F=0$ (`KTA`) $\rightarrow$ todos devem retornar `MetricStatus.UNDEFINED_NAN` e `isnan(value)`. |
-| **Proporções Discretas (Classificação)** | `Accuracy`, `Balanced_Accuracy`, `Precision`, `Recall`, `F1` (macro/weighted) | `1e-14` | `1e-15` | Matrizes de confusão analíticas conhecidas (binária e multiclasse); **casos degenerados:** classe sem predições positivas ($TP+FP=0$ em `Precision`) ou classe ausente no conjunto avaliado ($TP+FN=0$ em `Recall` / `Balanced_Accuracy`) $\rightarrow$ retorno explícito de `MetricStatus.UNDEFINED_NAN` com alerta metodológico, sem coerção silenciosa para `0.0`. |
-| **Probabilísticas e Ordenação (Classificação)** | `ROC_AUC`, `Log_Loss` | `1e-9` | `1e-11` | Probabilidades bem calibradas, uniformes e invertidas; tratamento de probabilidades extremas $\{0, 1\}$ com *clipping* numérico documentado ($\epsilon = 10^{-15}$) no `Log_Loss`; **casos degenerados:** apenas uma classe presente em `y_true` para `ROC_AUC` ou probabilidades fora de $[0, 1]$ / não somando $1$ $\rightarrow$ `UNDEFINED_NAN` ou `DataIntegrityError` conforme o contrato. |
-
-* **Testes de Propagação de `UNDEFINED_NAN`:**
-  * Verificar que o comparador de candidatos (`is_better(cand_a, cand_b, direction)`) jamais seleciona um `MetricValue` com `UNDEFINED_NAN` sobre um `VALID`, independentemente de `direction` ser `MAXIMIZE` ou `MINIMIZE`.
-  * Verificar que `aggregate_fold_metrics` produz `VALID` quando $K/K$ *folds* são válidos, `PARTIAL_COVERAGE` (com `MethodologicalWarning`) quando $0 < k < K$ são válidos, e `UNDEFINED_NAN` quando $0/K$ são válidos.
-  * Verificar que o ordenador de ranking marca configurações `UNDEFINED_NAN` como `UNRANKABLE`, separadas das configurações válidas.
-* **Resultados e Verificação:**
-  * Implementação concluída com aprovação de 22/22 testes em `tests/unit/test_metrics.py`.
-  * Verificação independente via TLC Spec-Driven (`proofs.md` e `verification.md` com veredito `PASS`, 0 achados).
-  * Homologação formal aprovada sob `.specs/features/m1-3-metrics/`.
-
-#### Entrega M1.4 — Contratos, Ingestão Tabular, Imutabilidade e Esquemas de `experimental_ml.data` (Concluída)
-* **Escopo (Modular e Sem Orientação a Objetos):**
-  * `DatasetSchemaSpec`: frozen dataclass com normalização Unicode NFC nos nomes de colunas, disjunção estrita entre papéis de variáveis (`target_col`, `group_col`, `observation_id_col`, `time_col`, `ignore_cols`), tuplas imutáveis, dicionários encapsulados com `MappingProxyType` e bloqueio ativo a funcionalidades da Onda 2 (`MULTI_TARGET_REGRESSION`, múltiplos alvos e transformações).
-  * `ColumnSemanticType`: enumeração canônica com 6 membros (`NUMERIC_CONTINUOUS`, `NUMERIC_DISCRETE`, `CATEGORICAL`, `BOOLEAN`, `TEMPORAL`, `IDENTIFIER`).
-  * `ColumnDescriptor`: frozen dataclass com `__slots__` descrevendo índice, papel, tipo físico (`float64`, `int64`, `bool`, `object`), tipo semântico, sinalizador de tipo declarado (`is_semantic_declared`), contagem de valores ausentes e consumo em bytes.
-  * `DatasetBundle`: frozen dataclass com `__slots__` e posse exclusiva dos dados tabulares; arrays numéricos e booleanos respaldados por buffers `bytes` imutáveis na camada C do NumPy, recusando `setflags(write=True)` com `ValueError`; colunas `object` restritas a escalares imutáveis com `writeable=False`; dicionários encapsulados com `MappingProxyType`.
-  * Parsing e ingestão (`load_dataset`): suporte a delimitadores `,`, `;`, `\t`, `|`, múltiplos espaços e aspas RFC 4180; sniffer automático com verificação consistente em 100 linhas ($M \ge 2$); sobrescrita manual por delimitador explícito; rejeição explícita de linhas irregulares (*ragged rows*), arquivos vazios ($N = 0$) e cabeçalhos duplicados/inválidos; ingestão de memória a partir de `dict`, `ndarray` 2D, registros e duck-typed `DataFrame`.
-  * Identificadores de observação (`ObservationId`): geração determinística `obs_000000` quando omitido; validação estrita de unicidade e não-nulidade quando informado.
-  * Hashes tripartites canônicos: `dataset_hash` (digest de memória invariante a quebras de linha CRLF/LF, sensível à ordem das colunas e aos `observation_ids`), `raw_source_hash` (digest do arquivo físico ou da estrutura de memória) e `schema_hash` (`config_hash` do esquema).
-  * Utilitários seguros de consulta: `get_column_array` (view somente-leitura ou cópia mutável) e `slice_bundle_by_observation_ids` (preservando ordem requerida com recálculo determinístico do `dataset_hash`).
-* **Resultados e Verificação:**
-  * Implementação concluída com aprovação de 29/29 testes em `tests/unit/test_data_schemas.py`.
-  * Verificação mecânica independente via TLC Spec-Driven (`proofs.md` e `verification.md` com veredito `PASS`, 0 achados).
-  * Homologação formal aprovada sob `.specs/features/m1-4-datasets-schemas/`.
-
-#### Entrega M1.5 — Hardening e Saneamento da Fundação M1 (Concluída)
-* **Escopo:** Saneamento transversal dos 10 achados da Auditoria Geral de Integridade M1 (6 P0 e 4 P1 selecionados): framing binário de `dataset_hash` sensível a `observation_ids`, detecção centralizada de `NaN`/ausentes (`is_nan_scalar`, `is_missing_scalar`), preservação estrita de instâncias `ObservationId` em fatiamentos, whitelist de escalares em colunas `object` e captura de `OverflowError` em `int64`.
-* **Resultados e Verificação:** 15/15 checks determinísticos aprovados em `proofs.md`, verificação independente TLC com veredito `PASS` (0 findings) e aprovação de 4/4 testes de integração transversal em `tests/integration/test_m1_foundation_integration.py` (totalizando 96 testes aprovados). Homologação formal aprovada sob `.specs/features/m1-5-foundation-hardening/`.
-
-#### Entrega M2.1 — Triagem Estatística e Diagnóstico Estrutural de Datasets (Concluída)
-* **Escopo (Modular e Sem Orientação a Objetos):**
-  * `DatasetProfile`, `ColumnProfile` e `ProfileConfig`: estruturas imutáveis de diagnóstico e configuração de limiares heurísticos.
-  * Estatísticas descritivas completas para colunas numéricas (média, mediana, desvio padrão, min, max, quartis, IQR, skewness e contagem de outliers pelo critério $1.5 \times \text{IQR}$) e categóricas (frequências e proporções).
-  * Análise do alvo univariado: verificação de variância zero, ausentes, contagem de classes, razão de desbalanceamento e detecção de alvos binários não mapeados para $\{0,1\}$ (`E1_TARGET_BINARY_UNMAPPED`).
-  * Análise de grupos (`group_col`): detecção de grupos vazios (`E1_GROUP_EMPTY_VALUES`) e grupos com poucas amostras (`W1_GROUP_TOO_FEW_SAMPLES`).
-  * Detecção determinística de linhas duplicadas (excluindo apenas `observation_id`).
-  * Catálogo fechado de 15 achados diagnósticos com severidade imutável (8 `CONFIRMED_ISSUE` + 7 `HEURISTIC_WARNING`) e ordenação canônica determinística por severidade, código do achado e coluna.
-  * Função pura `profile_dataset(bundle, config)` exposta em `experimental_ml.data` (17 símbolos exportados em `__all__`), mantendo estrita imutabilidade e invariância do `dataset_hash`.
-* **Resultados e Verificação:**
-  * 12/12 checks determinísticos aprovados em `proofs.md` cobrindo os requisitos `PROF-01` a `PROF-12`.
-  * Verificação independente TLC (`verification.md` com veredito `PASS`, 0 findings e 0 erros em `validate_verification.py`).
-  * Aprovação de 12 testes unitários em `tests/unit/test_profiling.py` e 6 testes de integração em `tests/integration/test_profiling_integration.py`.
-  * Homologação formal aprovada sob `.specs/features/m2-diagnostics-partitioning/`.
-
-#### Entrega M2.2 — Plano de Preparação e Saneamento Determinístico (Concluída)
-* **Escopo:** Funções `create_preparation_plan` e `sanitize_dataset`, estruturas imutáveis `PreparationPlan`, `PreparationRule` e `SanitizedDatasetView`.
-* **Resultados e Verificação:** Regras determinísticas de saneamento pré-partição (`DROP_ROWS`, `EXCLUDE_COLUMN`, `MAP_BINARY_TARGET`, `DEFER_INTRA_FOLD`, `ACCEPT_AS_IS`), bloqueio com `ContractViolationError` para planos incompletos, e emissão de visão saneada com `candidate_feature_cols` e recálculo canônico de hash. Aprovado sob `.specs/features/m2-2-preparation-plan-sanitization/`.
-
-#### Entrega M2.3 — Motor de Particionamento Compartilhado e Validação Matemática (Concluída)
-* **Escopo:** Funções `build_partition_plan` e `validate_partition_plan` em `experimental_ml.validation`, cobrindo estratégias K-Fold, Stratified K-Fold, Group K-Fold, Bootstrap, Temporal e Holdout nos regimes `CV_ONLY`, `HOLDOUT_ONLY` e `CV_AND_HOLDOUT`.
-* **Resultados e Verificação:** Comprovação matemática de disjunção estrita ($\text{Train}_k \cap \text{Val}_k = \emptyset$), isolamento de grupos e monotonicidade temporal. Aprovado sob `.specs/features/m2-3-partitioning-engine/`.
-
-#### Entrega M2.4 — Persistência Atômica, Codecs Lossless e Portões de Estágio (Concluída)
-* **Escopo:** Codecs RFC 8259 em `data/codecs.py` e `validation/codecs.py`, matriz `splits.csv.gz` compactada deterministicamente com `gzip.GzipFile(mtime=0.0)` acompanhada de `splits.schema.json`, e portões `verify_preparation_gate` e `verify_partition_gate` em `stages/stage_gates.py`.
-* **Resultados e Verificação:** Determinismo de bytes bit a bit comprovado e bloqueio de artefatos com hash divergente. Aprovado sob `.specs/features/m2-4-artifacts-stage-gates/`.
-
-#### Entrega M2.5 — CLI de Dados e Partição e Homologação Ponta a Ponta (Concluída)
-* **Escopo:** Subcomandos `expml data profile`, `expml data sanitize`, `expml partition build` e `expml partition verify`, pureza de runtime sem `numpy`/`hashlib` nos metadados da CLI (`CLI-10`) e códigos de saída padronizados.
-* **Resultados e Verificação:** Homologação integrada multi-etapa via subprocessos isolados aprovada sob `.specs/features/m2-5-cli-end-to-end/` (176 testes no repositório).
-
-#### Hardening Pós-Auditoria de Integridade do Marco M2 (`REV-M2-01` a `REV-M2-11`) (Concluída)
-* **Escopo:** Resolução transversal de 11 achados de auditoria: prevenção de folds vazios em holdout/bootstrap, integridade de NaNs temporais, fidelidade de tipos JSON em `target_label_mapping`, APIs públicas `slice_view_by_observation_ids` e `reconstruct_sanitized_view`, exportação sob demanda via PEP 562 em `core` e emissão de `E1_TARGET_ZERO_VARIANCE`.
-* **Resultados e Verificação:** 17 testes de regressão dedicados em `tests/unit/test_m2_hardening_regression.py` (totalizando 193 testes aprovados com parecer PASS independente).
-
-#### Entrega M3.1 — Relatório Exploratório de Relações de Features (Concluída)
-* **Escopo:** Função pura `explore_features` sobre `SanitizedDatasetView`, métricas univariadas (Pearson, Spearman com empates fracionários por postos médios, Razão de Correlação $\eta$, V de Cramér), matriz simétrica de redundância preditor-preditor, rotulagem mandatória `scope = "EXPLORATORY_FULL_DATA"` e 3 avisos metodológicos mandatórios (`CA-E2-01`).
-* **Resultados e Verificação:** 10/10 checks aprovados, verificação independente TLC com veredito PASS e total de 208 testes aprovados sob `.specs/features/m3-1-exploratory-features/`.
-
-#### Entrega M3.2 — Definição e Validação de Cenários de Features (Concluída)
-* **Escopo:** Modelos declarativos imutáveis `FeatureScenario` (`FIXED` e `DYNAMIC`), catálogo validado contra esquema da `SanitizedDatasetView` (`validate_scenarios`), salvaguarda anti-leakage proibindo atributos pré-calculados em dinâmicos, persistência atômica (`save_scenarios`, `load_scenarios`) e portão de etapa `verify_scenarios_gate` em `stages`.
-* **Resultados e Verificação:** 8/8 checks aprovados e total de 218 testes aprovados sob `.specs/features/m3-2-feature-scenarios/`.
-
-#### Entrega M3.3 — Seleção Dinâmica Intra-fold e Estabilidade (Concluída)
-* **Escopo:** Modelo `SelectionResult`, contrato funcional puro `select_features_in_fold` com bypass imediato em modo `FIXED` e estratégias `VARIANCE_THRESHOLD` e `TOP_K_RELEVANCE` calculadas estritamente nos dados de treino da dobra, projeção em avaliação `apply_feature_selection`, modelo `SelectionStabilityReport` e métricas de estabilidade inter-dobras `compute_selection_stability` (similaridade de Jaccard e índice de consistência de Kuncheva corrigido para o acaso).
-* **Resultados e Verificação:** 8/8 checks aprovados e total de 228 testes aprovados sob `.specs/features/m3-3-intra-fold-selection/`.
-
-#### Entrega M3.4 — CLI de Features e Homologação Ponta a Ponta (Concluída)
-* **Escopo:** Subcomandos `expml features explore`, `expml features scenarios` e `expml features verify`, validação de pureza arquitetural sem NumPy/hashlib nos metadados da CLI (`CLI-10`), códigos de saída padronizados e homologação integrada da Etapa 2 via subprocessos independentes.
-* **Resultados e Verificação:** 8/8 checks aprovados e total de 236 testes aprovados sob `.specs/features/m3-4-cli-end-to-end/`.
-
-#### Saneamento Pós-Auditoria de Integridade do Marco M3 (`ACH-M3-01` a `ACH-M3-03`) (Concluída)
-* **Escopo:** Remoção do alias não-implementado `"MUTUAL_INFO_TOP_K"` restringindo a seleção supervisionada às estratégias validadas da Onda 1, sincronização formal das provas TLC em `proofs.md` e `verification.md`, e confirmação da invariância matemática contra alvos nulos na Onda 1 (`ACH-M3-02`).
-* **Resultados e Verificação:** Parecer formal PASS confirmado com zero erros em `validate_verification.py` e 236 testes aprovados.
-
-#### Entrega M4.1 — Contratos Funcionais, Registro de Modelos e Isolamento de Instâncias (Concluída)
-* **Escopo:** Contratos desacoplados (`ModelSpec`, `ModelCapabilities`, `ModelDiagnostics`), isolamento estrito de instâncias por identidade (`instantiate_fresh_model`, `_ActiveInstancesRegistry`), ciclo funcional puro (`fit_model`, `predict_model`, `extract_model_diagnostics`), validação de catálogo em memória (`validate_models_catalog`) e baselines canônicos de referência (`DummyBaselineModel`, `AnalyticalBiometricModel`).
-* **Resultados e Verificação:** Verificação independente via TLC (`proofs.md` e `verification.md` com veredito `PASS`) e homologação formal sob `.specs/features/m4-1-model-registry-contracts/`.
-
-#### Entrega M4.2 — Pré-processamento em Duas Camadas e Adaptador de Kernel sem Vazamento (Concluída)
-* **Escopo:** Pré-processamento em duas camadas (Camada 1: Cenário/Domínio; Camada 2: Modelo/Tecnologia), prevenção de duplicação acidental (`validate_two_layer_preprocessing`), ajuste estrito intra-fold (`fit_two_layer_preprocessing`, `apply_two_layer_preprocessing`), escalonadores puros em NumPy (`StandardScaler`, `MinMaxScaler`, etc.) e adaptador de kernel pré-computado sem vazamento de dados.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m4-2-two-layer-preprocessing/`.
-
-#### Entrega M4.3 — Otimização Aninhada de Hiperparâmetros (Concluída)
-* **Escopo:** Otimização aninhada de hiperparâmetros (`run_nested_tuning`) com validação cruzada aninhada (*Nested CV* com `K_inner ≥ 2`), estratégias determinísticas (`Fixed`, `Grid`, `Random` Search), confinamento estrito ao treino da dobra externa e desqualificação de candidatos degenerados com `UNDEFINED_NAN`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m4-3-nested-tuning/`.
-
-#### Entrega M4.4 — Persistência Atômica de Modelos, Portão Stage 3 e CLI `models` (Concluída)
-* **Escopo:** Persistência atômica de catálogo (`save_models_catalog`, `load_models_catalog` em `configuration/models.json`), resolução segura de fábricas de estimadores (`resolve_estimator_factory`), portão Stage 3 (`verify_models_gate`) em `stages` e subcomandos `expml models validate` e `expml models verify` em total conformidade com `CLI-10`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`), homologação formal sob `.specs/features/m4-4-model-persistence-cli/` e total de 348 testes aprovados.
-
-#### Entrega M5.1 — Contratos de Execução de Célula e Máquina de Estados (Concluída)
-* **Escopo:** Contratos de execução unitária (`CellCoordinate`, `CellExecutionSpec`, `execute_cell`), isolamento completo entre células, máquina de estados formal (`PENDING`, `RUNNING`, `COMPLETED`, `FAILED`), tempos desagregados (`TimingBreakdown`) e persistência atômica de predições e métricas por célula.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m5-1-cell-execution-contracts/`.
-
-#### Entrega M5.2 — Executor Matricial, Paralelismo e Checkpoint Incremental (Concluída)
-* **Escopo:** Grade cartesiana (`Modelos × Cenários × Folds`), orquestrador matricial (`run_experiment_matrix`), controle configurável de paralelismo (`outer_n_jobs`), políticas de falha (`FAULT_TOLERANT` vs `FAIL_FAST`), checkpoint incremental em disco e retomada verificada (`resume_experiment_matrix`).
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m5-2-matrix-executor-checkpointing/`.
-
-#### Entrega M5.3 — Consolidação Out-of-Fold e Portão Stage 4 (Concluída)
-* **Escopo:** Consolidação de predições out-of-fold (`consolidate_oof_predictions`) com ordenação lexicográfica canônica por `ObservationId`, estatísticas de comitê em avaliações repetidas, separação estrita de escopos de métricas (`POOLED_OOF` vs `FOLD_AGGREGATION`), persistência atômica de artefatos OOF e portão Stage 4 (`verify_runs_gate`).
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m5-3-oof-consolidation-stage-gate/`.
-
-#### Entrega M5.4 — CLI `expml run` e Homologação Ponta a Ponta (Concluída)
-* **Escopo:** Subcomandos `expml run start`, `expml run resume`, `expml run status` e `expml run verify`, reconstituição automática de insumos, supressão de tracebacks e hashes (`CLI-06`, `CLI-11`), pureza de runtime (`CLI-10`, `XCUT-02`) e homologação integrada de ponta a ponta.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m5-4-cli-run-end-to-end/`.
-
-#### Saneamento Pós-Auditoria de Integridade do Marco M5 (`ACH-M5-01` a `ACH-M5-03`) (Concluída)
-* **Escopo:** Correção de dispersão de comitê para `k = 1` (sem zero artificial), validação de integridade tripartite de hashes na retomada (`source_dataset_hash`, `partition_plan_id`) e discriminação formal entre execuções completas e parciais no portão `verify_runs_gate`.
-* **Resultados e Verificação:** Parecer formal PASS confirmado e suíte global consolidada com 471 testes automatizados 100% aprovados.
-
-#### Entrega M6.1 — Consolidação Descritiva e Adequação Metodológica (Concluída)
-* **Escopo:** Portão `validate_stage5_entry` (reconhecendo `CANCELLED` como estado terminal sem resultado utilizável), consolidador `consolidate_descriptive` com cobertura tripartite (`VALID`, `PARTIAL_COVERAGE`, `NO_COVERAGE`), estatísticas amostrais sem coerção para zero (`std = None` para `n_valid ≤ 1`) e avaliadores `evaluate_method_suitability` / `check_pairwise_comparison_eligibility` com isolamento estrito de `FINAL_HOLDOUT`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m6-1-descriptive-consolidation-suitability/`.
-
-#### Entrega M6.2 — Inferência Pareada, Tamanho de Efeito e Multiplicidade (Concluída)
-* **Escopo:** Distribuição Student-*t* pura em NumPy/Python (`_distributions.py` via fração continuada de Lentz, zero `scipy` — `XCUT-02`), `paired_nadeau_bengio_test` (com variância corrigida, tratamento de `S²_d = 0` e alerta de CV > 20%), `paired_wilcoxon_test` (DP exata para `n_eff ≤ 20`, modos `"wilcox"` e `"pratt"`, aproximação normal e alerta `J < 6`), `compute_paired_cohens_d`, ajustes `adjust_pvalues_holm` / `adjust_pvalues_bh` e orquestrador `run_statistical_comparisons` com filtragem de `UNDEFINED_NAN`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m6-2-paired-inference-multiplicity/`.
-
-#### Entrega M6.3 — Fronteira de Pareto, Aquisição e Síntese Estruturada (Concluída)
-* **Escopo:** `compute_pareto_frontier` (apenas configurações `VALID` e finitas), `score_candidate_acquisition` (`EXPECTED_IMPROVEMENT`, `UCB`, `LCB`, `EXPLOITATION`, `EXPLORATION` em NumPy puro) e `synthesize_conclusions` gerando `StructuredConclusion` rastreável aos números sem declarar equivalência por `p_adj ≥ α`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`) e homologação formal sob `.specs/features/m6-3-pareto-acquisition-synthesis/`.
-
-#### Entrega M6.4 — Persistência Atômica, Portão Stage 5 e CLI `expml stats` (Concluída)
-* **Escopo:** `save_statistics_artifacts` e `load_statistics_artifacts` com marcadores RFC 8259 para valores não-finitos, portão `verify_statistics_gate` em `stages` e subcomandos `expml stats run`, `expml stats status` e `expml stats verify` com conformidade `CLI-10` e `CLI-11`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`), homologação formal sob `.specs/features/m6-4-statistics-persistence-cli/` e total de 548 testes aprovados.
-
-#### Entrega M7.1 — Contratos de Relatório, Leitura Somente-Leitura e 7 Famílias de Tabelas (Concluída)
-* **Escopo:** `ArtifactProvenance` com caminhos exclusivamente relativos, `load_experiment_artifacts_readonly` (zero treinamento/ajuste de modelos — `CA-E6-01`), `select_report_content` (`FULL_LAB`, `ARTICLE_COMPACT`, `CUSTOM`), `build_table_model` (famílias A–G com paridade numérica exata, distinção `None`/`UNDEFINED_NAN`/`±Inf` e exclusão estrutural de `*_hash`), e renderizadores CSV, Markdown e LaTeX `booktabs`.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`), homologação formal sob `.specs/features/m7-1-reporting-contracts-tables/` e total de 559 testes aprovados.
-
-#### Entrega M7.2 — Figuras Determinísticas em NumPy Puro e Relatório Completo (Concluída)
-* **Escopo:** `build_figure_spec` e `render_figure` gerando bytes determinísticos em `"svg"`, `"png"` (chunk `pHYs` 300 DPI) e `"pdf"` (PDF 1.4) 100% sem `matplotlib`/`pillow`/`scipy` (`XCUT-02`), e `render_full_report` (Markdown e HTML autocontido com CSS inline offline) separando Declarações do Pesquisador, Fatos Computacionais e Interpretações Derivadas.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`), homologação formal sob `.specs/features/m7-2-figures-full-report/` e total de 567 testes aprovados.
-
-#### Entrega M7.3 — Pacote de Reprodutibilidade e Portão Stage 6 (Concluída)
-* **Escopo:** `PackageMode` (`FULL_PACKAGE`, `REDUCED_NO_RAW_DATA`), `build_reproducibility_package` (`tables/`, `figures/`, `reports/`, `reproducibility/` com `artifact_provenance.json`, `checksums.sha256` relativo, `environment.json`, `seeds.json`, `REPRODUCE.md` e proteção `force=False`), e `verify_report_gate` validando portabilidade após movimentação de diretório e detectando alteração de 1 byte (`DataIntegrityError`).
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`), homologação formal sob `.specs/features/m7-3-reproducibility-package-gate/` e total de 575 testes aprovados.
-
-#### Entrega M7.4 — CLI `expml report` e Homologação E2E Etapa 1 → 6 (Concluída)
-* **Escopo:** Subcomandos `expml report generate`, `expml report export` e `expml report verify` com conformidade `CLI-10` e `CLI-11` (sem hashes brutos no `stdout`), e teste E2E completo da Etapa 1 até a Etapa 6.
-* **Resultados e Verificação:** Verificação independente via TLC (`PASS`), homologação formal sob `.specs/features/m7-4-cli-report-end-to-end/` e total de 581 testes aprovados.
-
-#### Entrega Pós-MVP `TA-POS.1` — Mega Auditoria Técnica Transversal do MVP (Concluída)
-* **Escopo:** Auditoria independente abrangente cobrindo invariantes de todas as 6 etapas (M1 a M7), pureza `XCUT-02`, portões de estágio, neutralidade de domínio e consistência documental antes do congelamento do núcleo.
-* **Resultados e Verificação:** Veredito `PASS` com zero achados P0/P1 abertos, testes transversais em `tests/integration/test_mvp_audit_invariants.py` e homologação sob `.specs/features/pos-1-mega-auditoria-mvp/`.
-
-#### Entrega Pós-MVP `TA-POS.2` — Guia Definitivo do Pesquisador, Cookbook, Notebooks e Enxugamento do `README.md` (Concluída)
-* **Escopo:** Reestruturação da documentação em guias didáticos (`00_comecando_do_zero.md` a `03_interpretando_resultados.md`), 6 guias práticos (`guias_praticos/`), referências de API/CLI (`referencia/`), criação dos notebooks interativos pré-executados (`notebooks/`) e enxugamento do `README.md`.
-* **Resultados e Verificação:** Validação automatizada de links, trechos Python e CLI em `tests/unit/test_documentation_integrity.py` e homologação sob `.specs/features/pos-2-guia-pesquisador-cookbook/` e `.specs/features/pos-2b-notebooks-interativos/`.
-
-#### Entrega Pós-MVP `Pós-3` — Usabilidade, Fachada Python e Acessibilidade ao Pesquisador (Concluída)
-* **Escopo:** Fachada Python de entrada rápida (`run_experiment` e `ExperimentRunSummary` via PEP 562), comandos `expml init` e `expml quickrun`, flexibilização de flags de CLI (`--rules` opcional, `--metrics`, `--experiment-dir`), reorganização pedagógica (nível básico vs avançado) e consolidação dos 4 notebooks interativos (`01` a `04`).
-* **Resultados e Verificação:** Suíte completa com 598 testes automatizados aprovados (incluindo `tests/unit/test_usability_cli_and_facade.py` e `tests/unit/test_notebooks_execution.py`) e homologação sob `.specs/features/pos-3-usabilidade-acessibilidade-pesquisador/`.
-
-#### Entrega `csv-format-configuration` — Configuração e Detecção Automática de Formatação CSV (Concluída)
-* **Escopo:** Contrato `CsvFormatSpec` / `validate_csv_format_spec`, suporte a `decimal` (`"."`, `","`, `None`/`"auto"`), `quotechar`, `encoding` (`"utf-8-sig"`, codec explícito ou `"auto"` com fallback `cp1252`), `detect_decimal`, desempate inteligente em `detect_delimiter`, persistência de `csv_format` em `DatasetDescriptor` (`data/codecs.py` e `reconstruct_sanitized_view`), exposição em `run_experiment`, flags CLI em `expml data profile` / `expml quickrun` e bloco opcional `"csv_format"` em `schema.json` (com precedência da CLI).
-* **Resultados e Verificação:** Testes unitários e de integração (`tests/unit/data/test_csv_format.py` e `tests/unit/cli/test_csv_format_cli.py`), integridade documental (`tests/unit/test_documentation_integrity.py`) e verificação independente TLC com veredito `PASS` (604 testes) sob `.specs/features/csv-format-configuration/`.
-
-#### Entrega `exploratory-visual-redesign` — Redesenho Visual e Ranking Único da Etapa 2 (Concluída)
-* **Escopo:** Agregação única por atributo via `mean(|valor|)` em `ExploratoryFeatureReport.ranked_target_features()` e `.summary(top_n=15)`, remoção de SVGs na Etapa 2, gráficos PNG rotulados em Python/NumPy puro com fonte bitmap (`XCUT-02`), tabelas CSV completas (`render_exploratory_target_csv`, `render_exploratory_redundancy_csv`), Markdown limpo sem matriz gigante inline e HTML offline com CSS `@page`/`@media print` pronto para PDF (preservando `CA-E2-01` sem criar `scenarios.json`).
-* **Resultados e Verificação:** Testes unitários e de CLI (`tests/unit/features/test_exploratory_visualization.py`, `tests/unit/cli/test_exploratory_cli_visuals.py`), integridade documental (`tests/unit/test_documentation_integrity.py`) e verificação independente TLC sob `.specs/features/exploratory-visual-redesign/`.
-
-#### Entrega `sklearn-ensemble-diagnostics` — Sumarização Segura de Sub-estimadores em Diagnósticos (Concluída)
-* **Escopo:** Detecção de sub-estimadores em `src/experimental_ml/models/diagnostics.py` (`_is_subestimator`: instâncias do namespace `sklearn.*` ou com `fit` + `predict`/`transform` chamáveis, inclusive dentro de listas, tuplas, dicionários e `np.ndarray`) e sumarização imutável como `type(val).__name__`, preservando `ContractViolationError` (`AC-M41-06-03`) para objetos mutáveis arbitrários.
-* **Resultados e Verificação:** Testes unitários em `tests/unit/models/test_model_diagnostics.py` (`test_diag_ensemble_subestimators_summarized_immutably` e `test_m41_06_03_extract_model_diagnostics_unsupported_complex_rejection`), suíte completa com **611 testes aprovados** e verificação independente TLC (`PASS`) sob `.specs/features/sklearn-ensemble-diagnostics/`.
-
-#### Comandos Reprodutíveis de Instalação, Execução de Testes e Qualidade
 ```bash
 # 1. Criação do ambiente virtual e instalação em modo editável com dependências de teste
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -e ".[dev]"
 
-# 2. Verificação empírica das versões instaladas no ambiente
-.venv/bin/python -c "import sys, numpy, pytest; print(sys.version); print('numpy:', numpy.__version__, 'pytest:', pytest.__version__)"
-
-# 3. Execução da suíte completa de testes (598 verificações automatizadas com 100% de sucesso)
+# 2. Execução da suíte completa de testes (651 verificações automatizadas)
 .venv/bin/pytest tests/ -v --tb=short
-
-# 4. Execução de suítes modulares por domínio
-.venv/bin/pytest tests/test_smoke.py -v
-.venv/bin/pytest tests/unit/test_core.py -v
-.venv/bin/pytest tests/unit/test_metrics.py -v
-.venv/bin/pytest tests/unit/test_data_schemas.py -v
-.venv/bin/pytest tests/unit/data/ -v
-.venv/bin/pytest tests/unit/validation/ -v
-.venv/bin/pytest tests/unit/features/ -v
-.venv/bin/pytest tests/unit/models/ tests/unit/tuning/ -v
-.venv/bin/pytest tests/unit/orchestration/ tests/unit/statistics/ tests/unit/reporting/ -v
-.venv/bin/pytest tests/unit/cli/ tests/unit/stages/ -v
-.venv/bin/pytest tests/integration/ -v
 ```
-*(Nota: Os Marcos M1 a M7 — Onda 1 completa do MVP — encontram-se 100% concluídos, auditados na Mega Auditoria `TA-POS.1` e prontos para `TA-POS.2` e `CA02`).*
 
 ---
 
