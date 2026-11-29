@@ -9,7 +9,7 @@
 
 1. **Validação Visual dos Gráficos Exploratórios da Etapa 2:**
    - Executar `expml features explore` em um dataset com variáveis contendo acentos em português e nomes com mais de 25 caracteres.
-   - Abrir `reports/relevance_ranking.png` e `reports/redundancy_matrix.png` e confirmar:
+   - Abrir `reports/exploratory_target.png` e `reports/exploratory_redundancy.png` (ou equivalentes em `figures/`) e confirmar:
      - acentuação gráfica correta (`Correlação`, `Informação Mútua`, `Razão de Correlação`);
      - ausência de truncamento nos nomes de variáveis e ausência de colisão com a barra de cores.
 2. **Validação Visual das Figuras Científicas da Etapa 6 (`PNG 300 DPI`, `SVG`, `PDF`):**

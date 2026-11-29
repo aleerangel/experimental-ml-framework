@@ -34,13 +34,15 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
 ```json
 [
   {
-    "finding_code": "MISSING_TARGET",
+    "finding_code": "E1_TARGET_MISSING",
     "column": "alvo",
     "kind": "DROP_ROWS",
     "parameters": {}
   }
 ]
 ```
+- `finding_code`: códigos reais de `data/profiling.py` (ex.: `E1_TARGET_MISSING`, `E1_FEATURE_MISSING`, `E1_CATEGORICAL_UNENCODED`, `E1_CONSTANT_COLUMN`, `W1_SCALE_DISPARITY`).
+- `kind`: `"DROP_ROWS"`, `"EXCLUDE_COLUMN"`, `"MAP_BINARY_TARGET"`, `"DEFER_INTRA_FOLD"` (com `imputation_strategy` em `MEAN|MEDIAN|MODE` ou `encoding_strategy` em `ORDINAL|FREQUENCY` via `M9`) ou `"ACCEPT_AS_IS"`.
 
 ---
 
@@ -58,7 +60,7 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
   }
 ]
 ```
-- `mode`: `"FIXED"` (usa `selected_features`) ou `"DYNAMIC"` (usa `strategy_name`, ex.: `"TOP_K_RELEVANCE"` ou `"VARIANCE_THRESHOLD"`, e `strategy_params`).
+- `mode`: `"FIXED"` (usa `selected_features`) ou `"DYNAMIC"` (usa `strategy_name`, ex.: `"TOP_K_RELEVANCE"` ou `"VARIANCE_THRESHOLD"`, e `strategy_params`, ex.: `{"k": 5}` ou `{"threshold": 0.01}`; `selected_features` deve ser `[]`).
 
 ---
 
@@ -81,6 +83,7 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
 - **`estimator_factory`** aceita:
   - Identificadores embutidos: `"DUMMY_BASELINE_MEAN"`, `"DUMMY_BASELINE_MEDIAN"`, `"DUMMY_BASELINE_MOST_FREQUENT"`, `"ANALYTICAL_BIOMETRIC"`.
   - Caminho Python importável no formato `"modulo:ClasseOuFabrica"` (ex.: `"meu_pacote.modelos:MeuRegressor"`).
+- **Campos opcionais:** `preprocessing` (`layer1_steps` e `layer2_steps` com `transformer_type` em `STANDARD_SCALER`, `MINMAX_SCALER`, `MAXABS_SCALER`, `ROBUST_SCALER`, `ANGULAR_SCALER`, `IMPUTER`, `ORDINAL_ENCODER`, `FREQUENCY_ENCODER`) e `search_spec` (`search_type` em `FIXED|GRID_SEARCH|RANDOM_SEARCH`, `param_space`, `optimization_metric`, `direction`, `inner_cv_folds`).
 
 ---
 
@@ -94,8 +97,9 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
   "master_seed": 42
 }
 ```
-- `strategy`: `"KFOLD"`, `"STRATIFIED_KFOLD"`, `"GROUP_KFOLD"`, `"TEMPORAL"`, `"HOLDOUT"`.
+- `strategy`: `"KFOLD"`, `"STRATIFIED_KFOLD"`, `"GROUP_KFOLD"`, `"BOOTSTRAP"`, `"TEMPORAL"`, `"HOLDOUT"`.
 - `regime`: `"CV_ONLY"`, `"HOLDOUT_ONLY"`, `"CV_AND_HOLDOUT"`.
+- **Campos opcionais:** `holdout_fraction` (ex.: `0.2` em `HOLDOUT_ONLY` ou `CV_AND_HOLDOUT`), `group_col` (para `GROUP_KFOLD`), `time_col` (para `TEMPORAL`).
 
 ---
 
@@ -109,3 +113,4 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
   "alpha": 0.05
 }
 ```
+- **Campos opcionais:** `multiplicity_method` (`"HOLM_BONFERRONI"` | `"BENJAMINI_HOCHBERG"` | `"NONE"`), `planned_pairs` (para `comparison_scope="PLANNED_HYPOTHESES"`), `pareto_objectives` (lista de objetos `{"name", "source", "direction", "field_name"}`).

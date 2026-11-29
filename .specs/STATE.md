@@ -359,13 +359,12 @@
 
 ## Handoff
 
-- **Feature**: Submarco `M11.4` (`m11-4-wave1-polish` — `VAL-ENH-004`, `VAL-QUAL-004`, Desempenho) Implementado e Verificado (`PASS`)
-- **Phase / Task**: `M11.4` concluído (`T1`–`T3`, `651 passed`, `verification.md: PASS`). Aguardando aceite (`ACCEPTANCE.md`) e merge em `main`.
+- **Feature**: Marco `M12` (`m12-documentation-consolidation`) Concluído, Verificado (`PASS`) e Aprovado
+- **Phase / Task**: `M12` concluído (`T1`–`T6` + `6cbbcb7`, `651 passed`, `verification.md: PASS`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
 - **Completed**:
-  - `M8`, `M9`, `M10`, `M11.1`, `M11.2` e `M11.3` integrados em `main` (`6a8394f`).
-  - `M11.4` (`T1`–`T3`: `e22b431`, `47d7448`, `5ebc6ec`) implementado, provado (`proofs.md`) e verificado (`verification.md: PASS`, `C1`–`C3`), com `651 passed`.
-  - `VAL-ENH-004` e `VAL-QUAL-004` atualizados para `VERIFICADO (M11.4)` em `REGISTRO_DE_VALIDACAO_DO_MVP.md`.
-- **In-progress**: Homologação/aceite do `M11.4` (`ACCEPTANCE.md`) pelo desenvolvedor.
-- **Next step**: Push/merge da branch `feat/m11-4-wave1-polish` e validação experimental contínua da Onda 1 pelo pesquisador antes da Onda 2.
+  - `M8`, `M9`, `M10`, `M11.1`, `M11.2`, `M11.3` e `M11.4` integrados em `main`.
+  - `M12` (`docs/m12-consolidation-alignment`) aprovado e verificado (`D1`–`D5` cumpridas, `651 passed`).
+- **In-progress**: Merge da branch `docs/m12-consolidation-alignment` em `main` pelo desenvolvedor.
+- **Next step**: Validação experimental contínua da Onda 1 (`CA02`) e eventual implementação futura de `VAL-ENH-008` (flags CLI de `M11.2`, `D2`).
 - **Blockers**: none
-- **Branch**: feat/m11-4-wave1-polish
+- **Branch**: docs/m12-consolidation-alignment

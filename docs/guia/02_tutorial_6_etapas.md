@@ -25,7 +25,7 @@ flowchart LR
 | Nível | O Que Você Faz |
 | :--- | :--- |
 | **Mínimo Obrigatório (Básico)** | Informar `data`, `target` e `task` no `run_experiment` (ou gerar `schema.json` com `expml init`). Se não houver achados críticos, `rules` fica vazio automaticamente. |
-| **O Que Você Pode Customizar (Avançado)** | Configurar formatação do CSV (`CsvFormatSpec`: `delimiter`, `decimal` `"."`/`","`/`"auto"`, `encoding`, `has_header`, `column_names`, `quotechar`), ignorar colunas (`ignore_cols`), declarar coluna de grupo (`group_col`) ou tempo (`time_col`), e definir regras determinísticas explícitas de saneamento em `PreparationRule` / `rules.json`. |
+| **O Que Você Pode Customizar (Avançado)** | Configurar formatação do CSV (`CsvFormatSpec`: `delimiter`, `decimal` `"."`/`","`/`"auto"`, `encoding`, `has_header`, `column_names`, `quotechar`), ignorar colunas (`ignore_cols`), declarar coluna de grupo (`group_col`) ou tempo (`time_col`), e definir regras determinísticas explícitas de saneamento em `PreparationRule` / `rules.json` (incluindo `DEFER_INTRA_FOLD` para imputação `MEAN`/`MEDIAN`/`MODE` e codificação `ORDINAL`/`FREQUENCY` intra-fold no `M9`). |
 
 **Módulos:** `experimental_ml.data`, `experimental_ml.stages` (`verify_preparation_gate`)
 - `load_dataset` ingere a base em um `DatasetBundle` imutável com hashes SHA-256 tripartites (`raw_source_hash`, `schema_hash`, `dataset_hash`).
@@ -87,7 +87,7 @@ expml models verify --experiment-dir exp_dir
 | Nível | O Que Você Faz |
 | :--- | :--- |
 | **Mínimo Obrigatório (Básico)** | Informar `cv_folds=5` (ou `group_col` se houver amostras do mesmo sujeito/parcela) no `run_experiment`. |
-| **O Que Você Pode Customizar (Avançado)** | Escolher regime (`CV_ONLY`, `HOLDOUT_ONLY`, `CV_AND_HOLDOUT`), paralelismo (`-j`), política de falhas (`fault_tolerant` vs. `fail_fast`), seleção de métricas (`--metrics`) e retomada por checkpoint (`expml run resume --retry-failed`). |
+| **O Que Você Pode Customizar (Avançado)** | Escolher regime (`CV_ONLY`, `HOLDOUT_ONLY`, `CV_AND_HOLDOUT` com célula `FINAL_HOLDOUT` isolada), paralelismo (`-j`), política de falhas (`fault_tolerant` vs. `fail_fast`), seleção de métricas (`--metrics`), coleta opcional de erro em treino (`--collect-train-metrics`) e retomada por checkpoint (`expml run resume --retry-failed`). |
 
 ### Guia Rápido de Escolha da Validação (Subetapa 4A)
 

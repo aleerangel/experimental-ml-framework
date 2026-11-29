@@ -1,6 +1,6 @@
 # Registro Central de Validação Contínua do MVP
 
-**Última atualização:** 24 de Novembro de 2026  
+**Última atualização:** 28 de Novembro de 2026  
 **Estado da fase:** Validação Contínua do MVP ativa  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md) | [ROADMAP_EVOLUCAO.md](./ROADMAP_EVOLUCAO.md)
 
@@ -96,7 +96,8 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 | [`VAL-ENH-003`](#val-enh-003) | Execução, persistência e consolidação estatística de células `FINAL_HOLDOUT` no regime `CV_AND_HOLDOUT` | `ENHANCEMENT` | `P1` | `orchestration/`, `statistics/`, `reporting/` | Marco `M9` | `VERIFICADO (M9 — 31fefba)` |
 | [`VAL-ENH-004`](#val-enh-004) | Suporte a múltiplos objetivos de Pareto e `planned_pairs` em `stats_config.json` na CLI e na fachada `run_experiment` | `ENHANCEMENT` | `P2` | `cli/cmd_stats.py`, `pipeline.py`, `statistics/comparisons.py` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.4)` |
 | [`VAL-ENH-005`](#val-enh-005) | Avaliação de erro em treino (`train_metrics`) e visualização/comparação Treino vs. Teste (diagnóstico de overfitting) | `ENHANCEMENT` | `P1` | `orchestration/types.py`, `orchestration/execution.py`, `statistics/`, `reporting/` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.1 — 33ffe60)` |
-| [`VAL-ENH-006`](#val-enh-006) | Teste Kolmogorov-Smirnov (1 e 2 amostras / Lilliefors), detecção de *drift* entre partições e diagnóstico de resíduos (Q-Q Plot + Normal vs. Student-$t$) | `ENHANCEMENT` | `P1` | `data/profiling.py`, `validation/`, `statistics/`, `reporting/` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.2)` |
+| [`VAL-ENH-006`](#val-enh-006) | Teste Kolmogorov-Smirnov (1 e 2 amostras / Lilliefors), detecção de *drift* entre partições e diagnóstico de resíduos (Q-Q Plot + Normal vs. Student-$t$) | `ENHANCEMENT` | `P1` | `data/profiling.py`, `validation/`, `statistics/`, `reporting/` | Onda 1 (MVP Clássico) | `PARCIAL (M11.2 — API OK; CLI -> VAL-ENH-008)` |
+| [`VAL-ENH-008`](#val-enh-008) | Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`M11.2` / `D2`) | `ENHANCEMENT` | `P1` | `cli/cmd_stats.py`, `cli/cmd_quickrun.py`, `cli/cmd_run.py` | Tarefa Futura Pós-M12 (`D2`) | `ADIADO (D2 — PENDENTE)` |
 | [`VAL-ENH-007`](#val-enh-007) | Caracterização estatística ampliada dos datasets (assimetria, curtose, outliers, VIF, Distance Correlation, linearidade, SVD $p/n$) e exportação de `dataset_meta_features` | `ENHANCEMENT` | `P1` | `data/profiling.py`, `features/stats.py`, `reporting/` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.3)` |
 
 ---
@@ -121,7 +122,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P0`
 - **Dependências:** Relacionado a `VAL-BUG-005` (ordem de execução entre Camada 1, seleção dinâmica de atributos e Camada 2 conforme `ADR-003`).
 - **Destino:** Marco `M9` (`m9-intra-fold-imputation-encoding-holdout`). Caso o desenvolvedor deseje uma proteção imediata já em `M8`, pode-se emitir um erro explícito orientativo ou implementar o `IMPUTER` numérico básico.
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `VERIFICADO (M9 — 94ace9a)`
 - **Decisão e justificativa:** Recomendado estruturar a solução completa no Marco `M9` (Specify → Design → Tasks → Execute), pois requer definir o contrato exato de expansão de colunas para variáveis categóricas (ou restrição a encoding ordinal/numérico no MVP) e a ligação automática entre `SanitizedDatasetView.deferred_rules` e a Camada 1 de pré-processamento.
 
 ---
@@ -140,7 +141,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P0`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — 6b6806b)`
 - **Decisão e justificativa:** Correção direta e de baixo risco no Marco `M8`, acompanhada de teste de integração usando a saída real de `dataset_profile_to_dict`.
 
 ---
@@ -159,7 +160,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P0`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — 6b6806b)`
 - **Decisão e justificativa:** Correção essencial no Marco `M8` para conectar a extração de diagnósticos já existente nas células à camada de relatórios da Etapa 6.
 
 ---
@@ -180,7 +181,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P0`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — a1e3f34)`
 - **Decisão e justificativa:** Correção pontual e determinística recomendada para o Marco `M8`.
 
 ---
@@ -202,7 +203,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Relacionado a `VAL-BUG-001`.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `DECISÃO REGISTRADA (D1 — Opção A / M8)`
+- **Status:** `ENCERRADO (M8 — a8290b6)`
 - **Decisão e justificativa:** **Decisão D1 (Opção A — Cumprimento estrito do `ADR-003`):** a seleção dinâmica de atributos deve ocorrer dentro de cada sub-fold interno durante o tuning (incluindo a execução da Camada 1 e de `select_features_in_fold` usando exclusivamente os dados de treino daquele sub-fold); após a escolha dos melhores hiperparâmetros, Camada 1 e seleção dinâmica devem ser reajustadas no treino completo do fold externo antes da avaliação no fold de teste; e restrições de estratificação, agrupamento e temporalidade devem ser propagadas para `split_inner_folds`. Registrado em `.specs/STATE.md` (`AD-028`) e em `.specs/features/m8-mvp-stabilization-contract-alignment/spec.md`.
 
 ---
@@ -224,7 +225,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Impacto:** Alto na apresentação científica dos resultados.
 - **Prioridade:** `P1`
 - **Dependências:** Diretamente conectado à avaliação arquitetural do Subsistema de Visualização (`VAL-ENH-001` / Marco `M10`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `VERIFICADO (M10 — 36c795d)`
 - **Destino:** Marco `M10` (`m10-scientific-visualization-reporting-redesign`).
 - **Decisão e justificativa:** Em vez de remendar o rasterizador manual de pixels e streams PDF crus em `reporting/figures.py`, recomenda-se tratar este item no Marco `M10` adotando uma arquitetura desacoplada de visualização (com `matplotlib` na camada de apresentação/relatórios, conforme análise na Seção 3 de `ROADMAP_EVOLUCAO.md`).
 
@@ -248,7 +249,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — d4619b6)`
 - **Decisão e justificativa:** Correção recomendada para o Marco `M8`.
 
 ---
@@ -267,7 +268,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Requer separação clara na Etapa 5 (`statistics/consolidation.py`) para que células `FINAL_HOLDOUT` não sejam misturadas aos $K$ folds de `DEVELOPMENT_CV` no cálculo da variância de Nadeau-Bengio.
 - **Destino:** Marco `M9` (`m9-intra-fold-imputation-encoding-holdout`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `VERIFICADO (M9 — 31fefba)`
 - **Decisão e justificativa:** Recomendado planejar no Marco `M9`, pois exige definir o contrato de consolidação separada entre métricas de `DEVELOPMENT_CV` e métricas de `FINAL_HOLDOUT` nas Etapas 5 e 6.
 
 ---
@@ -292,7 +293,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — 57ab6f3)`
 - **Decisão e justificativa:** Correção simples e de alto valor analítico para o Marco `M8`.
 
 ---
@@ -314,7 +315,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P2`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `DECISÃO REGISTRADA (D2 — Normalização sem retrocompatibilidade / M8)`
+- **Status:** `ENCERRADO (M8 — c1ade82)`
 - **Decisão e justificativa:** **Decisão D2 (Normalização sem retrocompatibilidade):** adotar `cell_<m>__<s>__<f>.json` como único padrão canônico de gravação e leitura, sem implementar suporte, migração automática ou aceitação pelo loader para o padrão legado `cell_cell_<m>__<s>__<f>.json`, atualizando armazenamento, carregamento, documentação e testes em `M8` (além da verificação de `scenarios_hash`/`models_hash` e `threading.Lock`). Registrado em `.specs/STATE.md` (`AD-029`) e em `.specs/features/m8-mvp-stabilization-contract-alignment/spec.md`.
 
 ---
@@ -333,7 +334,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P2`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8`.
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — a18cb82)`
 - **Decisão e justificativa:** Ajuste de 1 linha nos scripts de `.agent/` e `.agents/` durante o Marco `M8`.
 
 ---
@@ -356,7 +357,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Relacionado a `VAL-BUG-006` e `VAL-ENH-001`.
 - **Destino:** Marco `M10` (`m10-scientific-visualization-reporting-redesign`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `VERIFICADO (M10 — 79a806e)`
 - **Decisão e justificativa:** Integrar ao redesenho do subsistema de visualização científica no Marco `M10`.
 
 ---
@@ -378,7 +379,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Relacionado ao Marco `M10`.
 - **Destino:** Marco `M10` (`m10-scientific-visualization-reporting-redesign`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `VERIFICADO (M10 — e0fcab8)`
 - **Decisão e justificativa:** Consolidar junto à reformulação de relatórios e visualização no Marco `M10`.
 
 ---
@@ -400,7 +401,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P2`
 - **Dependências:** Nenhuma.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `ENCERRADO (M8 — a18cb82)`
 - **Decisão e justificativa:** Melhoria rápida e de baixo impacto para o Marco `M8`.
 
 ---
@@ -424,7 +425,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P2`
 - **Dependências:** Nenhuma.
 - **Destino:** Itens 1 a 4 atualizados factualmente na Etapa VII desta atividade; item 5 (`ARQUITETURA_E_CONTRATOS.md`) reservado para alinhamento autorizado pelo desenvolvedor no Marco `M8` (em respeito à regra 2.2 de não alterar contratos ou ADRs unilateralmente).
-- **Status:** `PARCIALMENTE CORRIGIDO / AGUARDANDO DECISÃO`
+- **Status:** `VERIFICADO (M11.4 / M12)`
 - **Decisão e justificativa:** Atualizações factuais de catálogo e histórico aplicadas; revisão de identificadores em `ARQUITETURA_E_CONTRATOS.md` submetida à aprovação do desenvolvedor.
 
 ---
@@ -443,7 +444,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Requer revisão formal de ADR / `XCUT-02` aprovada pelo desenvolvedor para autorizar `matplotlib` (e opcionalmente `pandas`) exclusivamente na camada de apresentação/relatórios.
 - **Destino:** Marco `M10` (`m10-scientific-visualization-reporting-redesign`).
-- **Status:** `PLANEJADO (Aguardando Decisão Arquitetural)`
+- **Status:** `VERIFICADO (M10 — 5fc348c)`
 - **Decisão e justificativa:** Especificação preliminar elaborada em `.specs/features/m10-scientific-visualization-reporting-redesign/spec.md`.
 
 ---
@@ -462,7 +463,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Resolve `VAL-BUG-001`.
 - **Destino:** Marco `M9` (`m9-intra-fold-imputation-encoding-holdout`).
-- **Status:** `PLANEJADO (Aguardando Aprovação de Escopo)`
+- **Status:** `VERIFICADO (M9 — 4a2ae0a)`
 - **Decisão e justificativa:** Especificação preliminar elaborada em `.specs/features/m9-intra-fold-imputation-encoding-holdout/spec.md`.
 
 ---
@@ -481,7 +482,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Resolve `VAL-BUG-008`.
 - **Destino:** Marco `M9` (`m9-intra-fold-imputation-encoding-holdout`).
-- **Status:** `PLANEJADO (Aguardando Aprovação de Escopo)`
+- **Status:** `VERIFICADO (M9 — 31fefba)`
 - **Decisão e justificativa:** Agrupado no Marco `M9` junto às melhorias de execução intra-fold da Etapa 4B.
 
 ---
@@ -500,7 +501,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P2`
 - **Dependências:** Relacionado a `VAL-BUG-007` e `VAL-BUG-009`.
 - **Destino:** Marco `M8` (`m8-mvp-stabilization-contract-alignment`).
-- **Status:** `PLANEJADO (Aguardando Aprovação de Escopo)`
+- **Status:** `VERIFICADO (M11.4)`
 - **Decisão e justificativa:** Incluído na especificação preliminar do Marco `M8`.
 
 ---
@@ -519,7 +520,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** A visualização gráfica depende do subsistema de figuras da Etapa 6 (`VAL-ENH-001` / Marco `M10`), podendo a coleta de `train_metrics` na Etapa 4B ser preparada em `M9` ou `M10`.
 - **Destino:** Marco `M11` (coleta de `train_metrics` em `orchestration` e visualização comparativa em `reporting`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `VERIFICADO (M11.1 — 33ffe60)`
 - **Decisão e justificativa:** Classificado como `ENHANCEMENT` (funcionalidade não prevista nos contratos originais da Onda 1, não se tratando de bug do MVP). Adiado do `M10` por decisão do desenvolvedor (`AD-036`) para marco dedicado posterior (`M11`).
 
 ---
@@ -545,7 +546,7 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Subsistema visual Matplotlib (`M10`).
 - **Destino:** Marco `M11` (junto com `VAL-ENH-005`).
-- **Status:** `IDENTIFICADO (Aguardando Decisão)`
+- **Status:** `PARCIAL (M11.2 — API OK; CLI -> VAL-ENH-008)`
 - **Decisão e justificativa:** Proposto e aprovado pelo desenvolvedor para registro no roadmap com fundamentação bibliográfica explícita, para planejamento no próximo ciclo (`M11`).
 
 ---
@@ -570,8 +571,27 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Prioridade:** `P1`
 - **Dependências:** Subsistema visual/tabular (`M10`).
 - **Destino:** Marco `M11` (Fechamento Diagnóstico do MVP Onda 1).
-- **Status:** `PLANEJADO (Aguardando Aprovação de Escopo)`
+- **Status:** `VERIFICADO (M11.3)`
 - **Decisão e justificativa:** Aprovado para compor o fechamento do MVP clássico (`M11`), deixando o motor de *Meta-Learning / Algorithm Selection* multi-dataset e o ajuste MLE iterativo multi-distribuição para a Onda 2.
+
+---
+
+### `VAL-ENH-008`
+- **Identificador único:** `VAL-ENH-008`
+- **Título:** Exposição CLI das flags `--check-ks-drift` e `--analyze-oof-residuals` (`M11.2` / `D2`)
+- **Categoria:** `ENHANCEMENT`
+- **Data de identificação:** 2026-11-28
+- **Módulo afetado:** `src/experimental_ml/cli/cmd_stats.py`, `src/experimental_ml/cli/cmd_quickrun.py`, `src/experimental_ml/cli/cmd_run.py`
+- **Descrição:** O requisito de exposição via CLI presente em `.specs/features/m11-2-ks-drift-residuals/spec.md` (linha 20) e `design.md` (linha 26) não foi implementado na entrega original de `M11.2`, que expôs `check_ks_drift` e `analyze_oof_residuals` apenas via `run_experiment` (`pipeline.py`).
+- **Comportamento observado:** As flags `--check-ks-drift` e `--analyze-oof-residuals` não existem no parser da CLI `expml`.
+- **Comportamento esperado:** Expor `--check-ks-drift` e `--analyze-oof-residuals` na CLI (`cmd_stats.py` / `cmd_quickrun.py` / `cmd_run.py`) com testes dedicados de subprocesso.
+- **Evidências:** `.specs/features/m11-2-ks-drift-residuals/spec.md:L20`, `design.md:L26`, `verification.md:L13-14`.
+- **Impacto:** Médio (paridade entre API Python e CLI `expml`).
+- **Prioridade:** `P1`
+- **Dependências:** Núcleo `M11.2` já implementado em `statistics/distributions_diagnostics.py` e `reporting/figures.py`.
+- **Destino:** Tarefa futura dedicada pós-`M12` (decisão formal `D2`).
+- **Status:** `ADIADO (D2 — PENDENTE)`
+- **Decisão e justificativa:** Conforme decisão `D2` do desenvolvedor (2026-11-28), o requisito CLI é preservado como não implementado e formalmente adiado para tarefa futura, sem mascarar o escopo de `M11.2`.
 
 ---
 
@@ -594,6 +614,6 @@ Sempre que um novo achado for identificado durante os testes contínuos do desen
 - **Prioridade:** `<P0 | P1 | P2>`
 - **Dependências:** <Outros achados, ADRs ou marcos relacionados>
 - **Destino:** `<Marco M8 | Marco M9 | Marco M10 | Revisão de ADR | Onda 2 | Limitação Conhecida>`
-- **Status:** `<IDENTIFICADO | EM INVESTIGAÇÃO | CLASSIFICADO | DECIDIDO | ENCAMINHADO | VERIFICADO | ENCERRADO>`
+- **Status:** `VERIFICADO (M11.3)`
 - **Decisão e justificativa:** <Decisão do desenvolvedor e fundamentação técnica>
 ```

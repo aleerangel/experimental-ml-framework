@@ -2,9 +2,10 @@
 
 - **Submarco:** `M11.2` (`m11-2-ks-drift-residuals`)
 - **Branch:** `feat/m11-2-ks-drift-residuals`
-- **Status:** `VERIFICADO (PASS)` (Aguardando aceite do consumidor em `ACCEPTANCE.md` e merge em `main`)
+- **Status:** `VERIFICADO PARCIAL (PASS na API Python; CLI adiada — D2 / VAL-ENH-008)`
 - **Suíte de Testes:** `642 passed in 82.01s` (`.venv/bin/pytest tests/ -q`)
 - **Verificador Independente:** [`verification.md`](./verification.md) — `C1`–`C3` aprovados (`PASS`)
+- **Pendência Formal (`D2`):** A exposição via CLI (`--check-ks-drift`, `--analyze-oof-residuals`) especificada em `spec.md:20` e `design.md:26` **não foi implementada** nesta entrega e foi formalmente adiada para tarefa futura (`VAL-ENH-008` em `REGISTRO_DE_VALIDACAO_DO_MVP.md` e `ROADMAP_EVOLUCAO.md`).
 
 ---
 

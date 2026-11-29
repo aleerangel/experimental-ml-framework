@@ -1,5 +1,8 @@
 # Auditoria Técnica e Documental do MVP — Experimental ML Framework
 
+> [!NOTE]
+> **Snapshot Histórico (Pré-M8..M11.4):** Este documento preserva integralmente a fotografia técnica levantada em **24 de Novembro de 2026** (commit `874125a`, `611 passed`). Os achados `P0`/`P1`/`P2` aqui diagnosticados foram posteriormente encaminhados nos marcos `M8`–`M12` e são rastreados em [`REGISTRO_DE_VALIDACAO_DO_MVP.md`](./REGISTRO_DE_VALIDACAO_DO_MVP.md).
+
 **Data da auditoria:** 24 de Novembro de 2026  
 **Commit auditado (`HEAD`):** `874125a` (`main`)  
 **Suíte automatizada no momento da auditoria:** `611 passed` (`pytest tests/`)  

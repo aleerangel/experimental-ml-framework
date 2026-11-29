@@ -26,6 +26,7 @@ Executa sequencialmente todas as 6 etapas a partir de uma pasta inicializada.
 | `--experiment-dir DIR` / `--exp-dir DIR` | Sim | Diretório do experimento inicializado. |
 | `--data CSV` | Não | Caminho alternativo para o arquivo CSV de entrada. |
 | `--metrics M1 [M2 ...]` | Não | Lista explícita de métricas a calcular e consolidar. |
+| `--collect-train-metrics` | Não | Avalia e consolida métricas de treino (*in-sample*) isoladas de `DEV_CV` (`M11.1`). |
 | `--delimiter DELIM` | Não | Delimitador de colunas (`,`, `;`, `\t`, `|`, `whitespace`). Sobrescreve `schema.json`. |
 | `--decimal {., ,, auto}` | Não | Separador decimal (`.`, `,` ou `auto`). Sobrescreve `schema.json`. |
 | `--encoding CODEC` | Não | Codificação do arquivo (`utf-8-sig`, `latin-1`, `cp1252` ou `auto`). |
@@ -159,6 +160,7 @@ Executa a matriz completa `(modelo × cenário × dobra)` com checkpointing atô
 | `--error-policy` | Não | Política de tratamento de erro por célula: `fault_tolerant` (padrão — isola células falhas como `FAILED` sem interromper as demais) ou `fail_fast` (aborta na primeira falha). |
 | `--no-oof` | Não | Desativa a consolidação automática de predições *out-of-fold* (OOF) ao final. |
 | `--metrics M1 [M2 ...]` | Não | Lista opcional de métricas de `METRICS_CATALOG` (se omitida, usa padrões seguros por tarefa). |
+| `--collect-train-metrics` | Não | Avalia e consolida métricas de treino (*in-sample*) isoladas de `DEV_CV` (`M11.1`). |
 | `--force` | Não | Sobrescreve o diretório de execução caso já exista. |
 
 ### `expml run resume`
