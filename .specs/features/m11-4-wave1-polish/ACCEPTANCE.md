@@ -11,7 +11,7 @@
 
 ## 2. Passos de Validação
 1. **Pareto e Pares Planejados via `run_experiment` (`VAL-ENH-004`):**
-   - Executar `run_experiment(..., comparison_scope=ComparisonScope.PLANNED_HYPOTHESES, planned_pairs=(...), pareto_objectives=(...))`.
+   - Executar `run_experiment(..., comparison_scope=ComparisonScope.PLANNED_PAIRS, planned_pairs=(...), pareto_objectives=(...))`.
    - Confirmar em `statistics/statistical_comparisons.json` que apenas os pares planejados foram avaliados e em `statistics/pareto_summary.json` que os objetivos configurados foram usados.
 2. **Desempenho (`Nested CV` e `ProcessPoolExecutor`):**
    - Confirmar que `run_nested_tuning` com múltiplos candidatos não altera resultados numéricos e que `run_experiment_matrix(..., outer_n_jobs=2, execution_backend="process")` executa e persiste células normalmente com estimadores serializáveis.

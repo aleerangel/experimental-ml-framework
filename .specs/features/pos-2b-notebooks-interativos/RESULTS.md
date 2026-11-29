@@ -14,3 +14,7 @@
 - `check_proofs.py pos-2b-notebooks-interativos`: **2 pass, 0 fail** (`HEAD: 03f657f`)
 - `.venv/bin/pytest tests/ -q`: **596 passed in 17.68s**
 - `verification.md`: **PASS** (`Independent Verifier 6e87c763-608d-414a-b2fc-d5918eab25f1`)
+
+---
+
+> **Nota de Atualização (`AD-022B` / `pos-3` / `M12`):** Os nomes e escopos dos 4 notebooks desta entrega foram posteriormente reorganizados em `pos-3` para `notebooks/01_primeiro_experimento_do_zero.ipynb`, `02_classificacao_e_grupos_na_pratica.ipynb`, `03_tour_6_etapas.ipynb` e `04_avancado_variantes_lssvm_prognose_florestal.ipynb` (reexecutados em `M12` com outputs Matplotlib em `pt-BR`).

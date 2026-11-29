@@ -9,8 +9,8 @@
 
 1. **Validação de Imputação e Encoding Intra-Fold (`DEFER_INTRA_FOLD`):**
    - Perfilar um dataset contendo `NaN` em colunas numéricas e uma coluna categórica em texto.
-   - Configurar `prep_rules.json` com `kind: "DEFER_INTRA_FOLD"` e `imputation_strategy: "MEDIAN"`.
-   - Executar `expml data prepare`, `expml partition build`, `expml run execute`, `expml stats compute` e `expml report generate`.
+   - Configurar `rules.json` com `kind: "DEFER_INTRA_FOLD"` e `imputation_strategy: "MEDIAN"`.
+   - Executar `expml data sanitize`, `expml partition build`, `expml run start`, `expml stats run` e `expml report generate`.
    - Confirmar que todas as células completam com status `COMPLETED` e que os parâmetros de imputação foram calculados isoladamente em cada fold de treino.
 2. **Validação de `CV_AND_HOLDOUT` (`FINAL_HOLDOUT`):**
    - Configurar `partition_spec.json` com `"outer_scheme": "CV_AND_HOLDOUT"`, `"n_splits": 5` e `"holdout_fraction": 0.2`.

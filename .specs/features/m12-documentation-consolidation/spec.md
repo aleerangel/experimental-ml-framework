@@ -8,10 +8,10 @@ A auditoria integral de 369 arquivos documentais do `experimental-ml-framework` 
 
 ## Goals
 
-- [ ] Eliminar 100% das contradições `P0` e defasagens `P1` em `README.md`, `docs/`, `notebooks/` e marcos ativos (`.specs/features/m8`–`m11.4` e `pos-*`).
-- [ ] Estabelecer Fontes Únicas da Verdade (SSOT) sem duplicação histórica entre `ARQUITETURA_E_CONTRATOS.md`, `ETAPA_ATUAL_ENGENHARIA.md` e `PROCESSO_DE_ACEITE_DE_MARCOS.md`.
-- [ ] Alinhar `statistics/__all__` e `reporting/__all__` aos símbolos públicos de `M11.2` (`D1`) e validar 100% da suíte automatizada (`pytest tests/`).
-- [ ] Formalizar o adiamento das flags CLI de `M11.2` (`D2`) e preservar integralmente `.specs/features/m1`–`m7` (`D5`).
+- [x] Eliminar 100% das contradições `P0` e defasagens `P1` em `README.md`, `docs/`, `notebooks/` e marcos ativos (`.specs/features/m8`–`m11.4` e `pos-*`).
+- [x] Estabelecer Fontes Únicas da Verdade (SSOT) sem duplicação histórica entre `ARQUITETURA_E_CONTRATOS.md`, `ETAPA_ATUAL_ENGENHARIA.md` e `PROCESSO_DE_ACEITE_DE_MARCOS.md`.
+- [x] Alinhar `statistics/__all__` e `reporting/__all__` aos símbolos públicos de `M11.2` (`D1`) e validar 100% da suíte automatizada (`pytest tests/`).
+- [x] Formalizar o adiamento das flags CLI de `M11.2` (`D2`) e preservar integralmente `.specs/features/m1`–`m7` (`D5`).
 
 ## Out of Scope
 
@@ -121,5 +121,5 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | M12-11 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-INC-04`) | Execute | Done |
 | M12-12 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-INC-05`) | Execute | Done |
 | M12-13 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-PEN-01`) | Execute | Done |
-| M12-14 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-HIS-01`) | Specify | Pending |
-| M12-15 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-HIS-02`) | Specify | Pending |
+| M12-14 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-HIS-01`) | Execute | Done |
+| M12-15 | P1: Governança SSOT, Registro de Adiamentos e Preservação Histórica (`DOC-HIS-02`) | Execute | Done |

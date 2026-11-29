@@ -176,7 +176,7 @@ T5 → T6
 
 ### T6: Higiene TLC em `m8`–`m11.4` e `pos-*`, mantendo `m1`–`m7` intactos (`M12-12`, `M12-13`, `M12-14`, `M12-15`)
 
-- [ ] Implement & test T6
+- [x] Implement & test T6
 **What**: Atualizar `m8/spec.md:79` para `UNDEFINED_NAN` (`D4`), registrar formalmente o adiamento CLI em `m11-2/RESULTS.md` e `ACCEPTANCE.md` (`D2`), corrigir `ACCEPTANCE.md` e `Handoff` em `M9`–`M11.4`, atualizar `pos-1`, `pos-2b`, `pos-3` e `exploratory-features-visualization`, verificar preservação integral de `m1`–`m7` (`D5`), e executar a suíte completa de testes.
 **Where**: `.specs/features/m8-mvp-stabilization-contract-alignment/spec.md`
 **Depends on**: T5
@@ -185,11 +185,11 @@ T5 → T6
 
 **Done when**:
 
-- [ ] `m8/spec.md:79` especifica `(float("nan"), MetricStatus.UNDEFINED_NAN)` (`D4`)
-- [ ] `m11-2/RESULTS.md` e `ACCEPTANCE.md` registram explicitamente a pendência CLI (`D2`)
-- [ ] `ACCEPTANCE.md` de `M9`–`M11.4` corrigidos e notas de supersessão adicionadas em `pos-2b` e `exploratory-features-visualization`
-- [ ] `git diff .specs/features/m[1-7]*` retorna vazio (`D5`)
-- [ ] Gate check passes: `.venv/bin/pytest tests/ -q` (100% passando)
+- [x] `m8/spec.md:79` especifica `(float("nan"), MetricStatus.UNDEFINED_NAN)` (`D4`)
+- [x] `m11-2/RESULTS.md` e `ACCEPTANCE.md` registram explicitamente a pendência CLI (`D2`)
+- [x] `ACCEPTANCE.md` de `M9`–`M11.4` corrigidos e notas de supersessão adicionadas em `pos-2b` e `exploratory-features-visualization`
+- [x] `git diff .specs/features/m[1-7]-*` retorna vazio (`D5`)
+- [x] Gate check passes: `.venv/bin/pytest tests/ -q` (100% passando)
 
 **Tests**: none
 **Gate**: build
@@ -208,7 +208,7 @@ Proof: run docs_integrity | test_documentation_integrity.py
 Proof: run docs_integrity | test_notebooks_execution.py
 
 **C4** - `.specs/features/m1`–`m7` permanecem sem nenhuma modificação ou arquivo novo após toda a execução (`M12-14`, AC 4)
-Proof: `test -z "$(git diff .specs/features/m[1-7]*)" && test -z "$(git status --porcelain .specs/features/m[1-7]*)"`
+Proof: `test -z "$(git diff .specs/features/m[1-7]-*)" && test -z "$(git status --porcelain .specs/features/m[1-7]-*)"`
 
 **C5** - Suíte completa do framework passa integralmente após todas as alterações (`M12-01`–`M12-15`)
 Proof: `.venv/bin/pytest tests/ -q`
