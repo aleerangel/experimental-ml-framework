@@ -7,6 +7,7 @@ Provides immutable publication contracts, read-only Stage 1-5 loaders,
 from experimental_ml.reporting.figures import (
     build_figure_spec,
     render_figure,
+    render_residuals_diagnostic_figure,
 )
 from experimental_ml.reporting.loader import (
     load_experiment_artifacts_readonly,
@@ -60,6 +61,7 @@ __all__ = [
     "render_table_latex",
     "build_figure_spec",
     "render_figure",
+    "render_residuals_diagnostic_figure",
     "render_full_report",
     "build_reproducibility_package",
 ]

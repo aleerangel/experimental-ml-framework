@@ -81,3 +81,26 @@ def test_m11_4_docs_symbols_synced() -> None:
     for sym in ("compute_vif", "ks_2samp", "build_dataset_meta_features", "render_residuals_diagnostic_figure"):
         assert sym in api_text
 
+    import experimental_ml.reporting as rep
+    import experimental_ml.statistics as stats
+
+    expected_m11_2_stats = (
+        "KSTestResult",
+        "ResidualDistributionFit",
+        "FeatureDriftRecord",
+        "PartitionDriftReport",
+        "OofResidualsDiagnosticEntry",
+        "ks_2samp",
+        "ks_normal_lilliefors",
+        "compare_normal_vs_student_t",
+        "compute_partition_ks_drift",
+        "analyze_oof_residuals_map",
+    )
+    for sym in expected_m11_2_stats:
+        assert sym in stats.__all__
+        assert hasattr(stats, sym)
+    assert "partition_drift_to_dict" not in stats.__all__
+    assert "oof_residuals_to_dict" not in stats.__all__
+    assert "render_residuals_diagnostic_figure" in rep.__all__
+    assert hasattr(rep, "render_residuals_diagnostic_figure")
+
