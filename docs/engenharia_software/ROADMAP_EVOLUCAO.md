@@ -55,6 +55,7 @@ Conforme exigido pelo processo de engenharia, as evoluções mapeadas dividem-se
 ### 2.6. Categoria 6 — Melhorias de Experiência de Uso (CLI e API)
 1. **Template de Classificação com 2 Modelos em `expml init` (`VAL-QUAL-003`):** Incluir um segundo modelo comparativo ao inicializar experimentos de classificação binária ou multiclasse, garantindo que o primeiro `expml quickrun` já demonstre comparações estatísticas pareadas.
 2. **Enriquecimento das Tabelas B e C e Glossário Estatístico em Português no Relatório (`VAL-QUAL-002`):** Exibir estratégia, parâmetros e justificativa científica na Tabela B; hiperparâmetros, pré-processamento e tuning na Tabela C; e padronizar `report.md`/`report.html` em português com guia de leitura estatística.
+3. **Simplificação Ergonômica da API Python por Etapa *(Backlog — Próximas Etapas)*:** Reduzir o *boilerplate* em scripts Python para uso granular (ex.: atalhos/fachadas de alto nível por etapa que executam, persistem e geram relatórios/gráficos em um diretório de experimento, espelhando a praticidade da CLI).
 
 ### 2.7. Categoria 7 — Melhorias de Visualização e Relatórios
 1. **Redesenho do Subsistema de Visualização Científica das Etapas 2 e 6 (`VAL-BUG-006`, `VAL-QUAL-001`, `VAL-ENH-001`):** Substituição dos renderizadores manuais de pixels/bytes por uma arquitetura desacoplada com suporte a `matplotlib` (e `pandas` na camada de apresentação tabular), detalhada na Seção 3 abaixo.
@@ -64,6 +65,7 @@ Conforme exigido pelo processo de engenharia, as evoluções mapeadas dividem-se
 ### 2.8. Categoria 8 — Melhorias de Documentação e Ferramentas de Desenvolvimento
 1. **Correção do Caminho de `PROCESSO_DE_ACEITE_DE_MARCOS.md` em `validate_verification.py` (`VAL-BUG-011`):** Ajustar a linha 370 do script TLC em `.agent/` e `.agents/` para incluir o prefixo `docs/`.
 2. **Sincronização de Nomenclatura em `ARQUITETURA_E_CONTRATOS.md` e Expansão de `cli_schemas_json.md` (`VAL-QUAL-004`):** Alinhar nomes de códigos de achados (§3.1) e enums (§3.4) com o código implementado após autorização do desenvolvedor.
+3. **Roteiro Didático Completo (Script Python e CLI) com Paridade Documental (`RNF07`):** Elaborar roteiro completo em blocos independentes (Etapas 1–6, permitindo parar após as Etapas 1–2) voltado a alunos de Iniciação Científica, ensinando todas as configurações necessárias, explicando a estrutura do experimento e localização dos artefatos por etapa, e garantindo paridade estrita entre documentação de CLI, documentação Python e código implementado. *(Aprovada em Engenharia de Requisitos; pronta para planejamento/TLC)*.
 
 ---
 
