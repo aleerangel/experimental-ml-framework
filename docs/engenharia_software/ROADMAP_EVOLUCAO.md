@@ -207,24 +207,37 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 | **Fronteira metodológica** | Toda caracterização global permanece rotulada `EXPLORATORY_FULL_DATA` sem disparar seleção automática pré-split; comparação MLE completa (Gamma/Weibull/Beta iterativos) e *Meta-Learning* multi-dataset ficam explicitamente na **Onda 2**. |
 | **Prioridade** | **`P1` (Concluído em `M11.1`–`M11.4`, `651 testes` — pendência CLI `M11.2` registrada em `VAL-ENH-008`)**. |
 
-### 4.4b. Marcos Finais Planejados para Conclusão da Onda 1 (`M13`–`M15`)
+### 4.4b. Marcos Finais Planejados para Conclusão da Onda 1 (`M13`–`M15`, `M17`)
 
-O Marco `M12` (`m12-documentation-consolidation`) foi concluído, aprovado e integrado em `main` (`08f64fa`). As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais independentes (aprovados em `2026-11-30`), com **prioridade de execução definida para `M14` → `M13` → `M15`**, a serem formalizados e executados via ciclo TLC:
+Os Marcos `M12` (`08f64fa`), `M14` (`7423716`) e `M16` (`1474fb8`) foram concluídos, aprovados e integrados em `main`. As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais independentes (aprovados em `2026-11-30`), com **prioridade de execução definida para `M17` → `M13` → `M15`**, a serem formalizados e executados via ciclo TLC:
 
-#### 1. Marco `M13` — Exposição CLI dos Diagnósticos KS e Resíduos OOF (`VAL-ENH-008`)
+#### 1. Marco `M17` — Consolidação e Enxugamento da Documentação do Pesquisador (`RNF07`) — *Próximo Marco Prioritário*
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador** | `M17` (branch sugerida: `docs/m17-researcher-docs-consolidation`) |
+| **Motivação / Objetivo** | Eliminar a fragmentação atual (20 arquivos em `docs/` fora de `engenharia_software/`), consolidando a documentação ativa do pesquisador em **5 documentos principais na raiz de `docs/`** + `docs/REFERENCIAS_E_FUNDAMENTACAO.md`, mantendo integralmente os requisitos `RNF07` voltados a alunos de Iniciação Científica. |
+| **Estado Atual** | 20 arquivos distribuídos entre `docs/guia/`, `docs/guias_praticos/` (`01`–`09`), `docs/referencia/`, `docs/README.md` e `docs/REFERENCIAS_E_FUNDAMENTACAO.md`, com `test_documentation_integrity.py` acoplado aos caminhos do `M16`. |
+| **Escopo** | • Consolidar na raiz de `docs/`: (1) `docs/README.md`, (2) `docs/guia_pratico_6_etapas.md` (unificando `00`, `01`, `02` e `04` em blocos independentes Etapas 1–6 com parada/inspeção/retomada em Python e CLI + smoke test), (3) `docs/guia_resultados_estatistica.md` (`03` + essencial prático de `09`), (4) `docs/referencia_cli_configuracoes.md` (`cli_catalogo`, `cli_schemas_json` e `configuracoes_completas` com todas as configurações obrigatórias/opcionais e mapa de diretórios/artefatos, sem duplicar o passo a passo), (5) `docs/referencia_api_python.md` (`api_python.md` enxuta e alinhada a `src/`).<br/>• Remover da árvore ativa `docs/guia/`, `docs/referencia/` e `docs/guias_praticos/` (preservados no histórico Git).<br/>• Atualizar links em `README.md`, `docs/` e `notebooks/03_tour_6_etapas.ipynb`, além de atualizar `tests/unit/test_documentation_integrity.py` para validar os novos caminhos e todas as regras `RNF07`. |
+| **Fora do Escopo** | Enxugamento de `docs/engenharia_software/`, reescrita dos guias práticos/tópicos avançados e enxugamento/melhoria dos `notebooks/` (alocados na Categoria 8, item 5 / Onda 2). |
+| **Requisitos / Módulos** | `RNF07`, `ROADMAP_EVOLUCAO.md` (Cat. 8, item 4), `CLI-06`, `CLI-10`, `CLI-11` — `docs/`, `README.md`, `notebooks/03_tour_6_etapas.ipynb`, `tests/unit/test_documentation_integrity.py`. |
+| **Dependências e Riscos** | Sem dependências bloqueantes; mitigar risco de perda de detalhes `RNF07` e links quebrados via `test_documentation_integrity.py` e checagem de paridade CLI ↔ Python ↔ `src/`. |
+| **Critérios de Aceite** | Exatamente 5 documentos do pesquisador na raiz de `docs/` + `REFERENCIAS_E_FUNDAMENTACAO.md`; paridade estrita CLI ↔ Python ↔ `src/`; `pytest tests/unit/test_documentation_integrity.py` 100% aprovado; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### 2. Marco `M13` — Exposição CLI dos Diagnósticos KS e Resíduos OOF (`VAL-ENH-008`)
 
 | Campo | Definição |
 | :--- | :--- |
 | **Identificador** | `M13` (branch sugerida: `feat/m13-m11-2-cli-parity`) |
 | **Motivação / Objetivo** | Eliminar a ressalva `D2` (`VAL-ENH-008`) do Marco `M11.2`, garantindo paridade entre `run_experiment` e a CLI `expml` para `check_ks_drift` e `analyze_oof_residuals` (opt-in, `False` por padrão — `AD-039`). |
 | **Estado Atual** | Núcleo estatístico/visual e API Python (`pipeline.py`) prontos em `main`; flags ausentes na CLI. |
-| **Escopo** | Expor `--check-ks-drift` e `--analyze-oof-residuals` em `expml stats run` e `expml quickrun` (mantendo `expml run` focado na Etapa 4B), reconstruindo `SanitizedDatasetView` em `cmd_stats.py` quando `--check-ks-drift` estiver ativo, com testes de subprocesso e atualização de `cli_catalogo.md` e `REGISTRO_DE_VALIDACAO_DO_MVP.md`. |
+| **Escopo** | Expor `--check-ks-drift` e `--analyze-oof-residuals` em `expml stats run` e `expml quickrun` (mantendo `expml run` focado na Etapa 4B), reconstruindo `SanitizedDatasetView` em `cmd_stats.py` quando `--check-ks-drift` estiver ativo, com testes de subprocesso e atualização da referência CLI consolidada (`docs/referencia_cli_configuracoes.md`) e `REGISTRO_DE_VALIDACAO_DO_MVP.md`. |
 | **Fora do Escopo** | Alterações nos algoritmos de `distributions_diagnostics.py`, mudança do padrão opt-in `False` ou novos gráficos além dos já entregues em `M11.2`. |
-| **Requisitos / Módulos** | `VAL-ENH-008`, `VAL-ENH-006`, `AD-039`, `CLI-06`, `CLI-10`, `CLI-11` — `cli/{main.py, cmd_stats.py, cmd_init.py}`, `docs/referencia/cli_catalogo.md`, `tests/`. |
+| **Requisitos / Módulos** | `VAL-ENH-008`, `VAL-ENH-006`, `AD-039`, `CLI-06`, `CLI-10`, `CLI-11` — `cli/{main.py, cmd_stats.py, cmd_init.py}`, `docs/referencia_cli_configuracoes.md`, `tests/`. |
 | **Dependências e Riscos** | Depende apenas do núcleo `M11.2` em `main`; tratar erro de integridade ou ausência de `raw_source` ao reconstruir `SanitizedDatasetView` em `cmd_stats.py` com código de saída `2` (`CLI-06`). |
 | **Critérios de Aceite** | `expml stats run` e `expml quickrun` com as flags geram `ks_drift_report.json` e `oof_residuals_diagnostics.json` consumíveis por `expml report`; sem flags, o comportamento padrão não muda; `CLI-10` e `CLI-11` preservados; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
-#### 2. Marco `M14` — Visualização Exploratória Univariada e Relação com o Alvo (`SPEC-EXP-VIS`) — *Concluído em `main`*
+#### 3. Marco `M14` — Visualização Exploratória Univariada e Relação com o Alvo (`SPEC-EXP-VIS`) — *Concluído em `main`*
 
 | Campo | Definição |
 | :--- | :--- |
@@ -237,7 +250,7 @@ O Marco `M12` (`m12-documentation-consolidation`) foi concluído, aprovado e int
 | **Dependências e Riscos** | Evitar dependência circular entre `data` (Nível 1) e `features` (Nível 2) mantendo helpers visuais isolados na borda (`cli`/`pipeline`); limitar alta cardinalidade e tratar colunas constantes/`NaN`. |
 | **Critérios de Aceite** | Etapa 1 gera PNGs e `.md`/`.html` preservando `dataset_hash` e `dataset_profile.json`; Etapa 2 gera PNGs de Relação com o Alvo integrados a `exploratory_features.{md,html}` sem criar `scenarios.json`; testes unitários, CLI e AST (`XCUT-02`) aprovados; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
-#### 3. Marco `M15` — Controle de Paralelismo em Dois Níveis (`inner_model_threads` — `RF4.4`)
+#### 4. Marco `M15` — Controle de Paralelismo em Dois Níveis (`inner_model_threads` — `RF4.4`)
 
 | Campo | Definição |
 | :--- | :--- |
@@ -272,9 +285,11 @@ flowchart TD
     M8["Marcos M8–M10: Estabilização, Intra-Fold e Visualização<br/>(Concluídos em main)"]
     M11["Marcos M11.1–M12: Diagnósticos Onda 1 e Consolidação<br/>(Concluídos em main — 08f64fa)"]
     M14["Marco M14: Visualização Exploratória (RF1.8 / RF2.1)<br/>(Concluído em main — 7423716)"]
-    M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008)"]
+    M16["Marco M16: Roteiro Didático e Paridade (RNF07)<br/>(Concluído em main — 1474fb8)"]
+    M17["Marco M17 (Próximo Prioritário): Consolidação Documental Pesquisador (RNF07)"]
+    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4)"]
     Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação da Onda 1)"]
 
-    Auditoria --> M8 --> M11 --> M14 --> M13 --> M15 --> Onda2
+    Auditoria --> M8 --> M11 --> M14 --> M16 --> M17 --> M13 --> M15 --> Onda2
 ```
