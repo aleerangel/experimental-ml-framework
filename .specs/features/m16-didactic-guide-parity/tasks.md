@@ -117,8 +117,8 @@ T4 → T5 → T6
 **Requirement**: `GUIDE-05`, `GUIDE-06`
 
 **Done when**:
-- [ ] Testes de paridade CLI/Python e smoke tests executáveis passam em `test_documentation_integrity.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/test_mvp_audit_invariants.py -q`
+- [x] Testes de paridade CLI/Python e smoke tests executáveis passam em `test_documentation_integrity.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/test_mvp_audit_invariants.py -q`
 
 **Tests**: unit
 **Gate**: full

@@ -84,7 +84,7 @@ Disponíveis em `expml data profile`, `expml features explore`, `expml quickrun`
 
 | Opção (CLI / Python) | Obrigatório? | Valores Válidos | Padrão | Efeito |
 | :--- | :---: | :--- | :---: | :--- |
-| `--no-plots` / `generate_plots` | Não | Flag CLI / `bool` | Plots ativos (`True`) | Desativa PNGs e relatórios `.md`/`.html` da Etapa 1 e gráficos Grupo 2 da Etapa 2 |
+| `--no-plots` (`no_plots`) / `generate_plots` | Não | Flag CLI / `bool` | Plots ativos (`True`) | Desativa PNGs e relatórios `.md`/`.html` da Etapa 1 e gráficos Grupo 2 da Etapa 2 |
 | `--top-n` / `top_n` / `plot_top_n` | Não | `int >= 1` | `10` | Máximo de preditores plotados (ordem original na Etapa 1 + alvo; ranking `mean_abs` na Etapa 2) |
 | `--columns` / `columns` | Não | Lista de nomes válidos de colunas | `None` | Seleciona colunas explícitas (incompatível com `--all`) |
 | `--all` / `select_all` | Não | Flag CLI / `bool` | `False` | Plota todas as colunas elegíveis (na Etapa 2, categóricos >15 categorias são omitidos e registrados) |
@@ -187,7 +187,7 @@ Cada passo (`PreprocessingStepSpec`) exige `step_id` (`str`), `transformer_type`
 
 ---
 
-## 8. Configurações da Etapa 6 (`reporting` / `expml report`)
+## 8. Configurações da Etapa 6 (`reporting` / `ReportContentSelection` / `expml report`)
 
 | Parâmetro / Flag CLI | Obrigatório? | Valores Válidos | Padrão |
 | :--- | :---: | :--- | :---: |

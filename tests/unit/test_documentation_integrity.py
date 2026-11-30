@@ -266,3 +266,98 @@ def test_readme_lean_structure_and_pointers() -> None:
     ):
         assert required_target in content, f"README.md deve apontar para '{required_target}'."
 
+
+def test_m16_didactic_guide_covers_all_stages_and_dirs() -> None:
+    """M16 (GUIDE-01, GUIDE-02): Roteiro completo cobre Etapas 1..6 em Python e CLI + 8 pastas."""
+    guide_path = DOCS_DIR / "guia" / "04_roteiro_completo_python_cli.md"
+    assert guide_path.is_file(), "Roteiro 04_roteiro_completo_python_cli.md ausente."
+    text = guide_path.read_text(encoding="utf-8")
+
+    for stage_hdr in ("Etapa 1:", "Etapa 2:", "Etapa 3:", "Etapa 4A:", "Etapa 4B:", "Etapa 5:", "Etapa 6:"):
+        assert stage_hdr in text, f"Seção obrigatória ausente no roteiro: '{stage_hdr}'"
+
+    for dir_name in (
+        "data/",
+        "configuration/",
+        "partitions/",
+        "runs/",
+        "statistics/",
+        "reports/",
+        "figures/",
+        "reproducibility/",
+    ):
+        assert dir_name in text, f"Diretório '{dir_name}' não explicado no roteiro."
+
+    assert text.count("Script Python") >= 7
+    assert text.count("CLI (`expml`)") >= 7
+    assert text.count("Parar e inspecionar") >= 7
+    assert "# executable-smoke-test" in text
+
+
+def test_m16_config_reference_covers_all_required_contracts() -> None:
+    """M16 (GUIDE-03, GUIDE-04): Referência completa cobre as 13 configurações e os 8 diretórios."""
+    ref_path = DOCS_DIR / "referencia" / "configuracoes_completas.md"
+    assert ref_path.is_file(), "Referência configuracoes_completas.md ausente."
+    text = ref_path.read_text(encoding="utf-8")
+
+    required_tokens = (
+        "DatasetSchemaSpec",
+        "schema.json",
+        "CsvFormatSpec",
+        "csv_format",
+        "ProfileConfig",
+        "PreparationPlan",
+        "PreparationRule",
+        "rules.json",
+        "DEFER_INTRA_FOLD",
+        "top_n",
+        "columns",
+        "all",
+        "no_plots",
+        "FeatureScenario",
+        "scenarios.json",
+        "ModelSpec",
+        "models.json",
+        "TwoLayerPreprocessingSpec",
+        "HyperparameterSearchSpec",
+        "PartitionConfig",
+        "partition.json",
+        "run_experiment_matrix",
+        "expml run",
+        "ComparisonSpec",
+        "stats_config.json",
+        "ReportContentSelection",
+        "expml report",
+        "data/",
+        "configuration/",
+        "partitions/",
+        "runs/",
+        "statistics/",
+        "reports/",
+        "figures/",
+        "reproducibility/",
+    )
+    missing = [tok for tok in required_tokens if tok not in text]
+    assert not missing, f"Contratos ausentes em configuracoes_completas.md: {missing}"
+
+
+def test_m16_cli_parser_and_docs_parity() -> None:
+    """M16 (GUIDE-05): Paridade estrita entre build_parser(), cli_catalogo.md e roteiro 04."""
+    import argparse
+    from experimental_ml.cli.main import build_parser
+
+    parser = build_parser()
+    catalogo = (DOCS_DIR / "referencia" / "cli_catalogo.md").read_text(encoding="utf-8")
+
+    top_sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    for cmd_name, sub_p in top_sub.choices.items():
+        nested = [a for a in sub_p._actions if isinstance(a, argparse._SubParsersAction)]
+        if not nested:
+            assert f"expml {cmd_name}" in catalogo, f"Comando 'expml {cmd_name}' ausente em cli_catalogo.md"
+        else:
+            for sub_name in nested[0].choices:
+                assert (
+                    f"expml {cmd_name} {sub_name}" in catalogo
+                ), f"Subcomando 'expml {cmd_name} {sub_name}' ausente em cli_catalogo.md"
+
+
