@@ -5,7 +5,7 @@
 ![Version](https://img.shields.io/badge/Version-0.1.0.dev0-informational)
 ![Status](https://img.shields.io/badge/Fase%20Atual-Valida%C3%A7%C3%A3o%20do%20MVP%20%26%20Escopo%20Onda%202-yellow)
 
-Framework científico agnóstico para condução, auditoria e publicação de experimentos em Aprendizado de Máquina (*Machine Learning* — ML) sobre dados tabulares. Projetado com núcleo científico em Python padrão e NumPy (`XCUT-02`) e camada de apresentação em Matplotlib/Pandas (`M10`), o projeto prioriza a integridade metodológica, o determinismo numérico e a reprodutibilidade integral de resultados científicos.
+Framework científico agnóstico para condução, auditoria e publicação de experimentos em Aprendizado de Máquina (*Machine Learning* — ML) sobre dados tabulares. Projetado com núcleo científico em Python padrão e NumPy e camada de apresentação em Matplotlib/Pandas, o projeto prioriza a integridade metodológica, o determinismo numérico e a reprodutibilidade integral de resultados científicos.
 
 Um dos principais objetivos do framework é **democratizar o acesso à pesquisa científica rigorosa para novos pesquisadores, especialmente alunos de Iniciação Científica (IC)**, reduzindo barreiras técnicas e prevenindo armadilhas metodológicas comuns. Este projeto foi desenvolvido durante a Iniciação Científica na **Universidade Federal do Espírito Santo (UFES)**, no âmbito do **Projeto QUAIS (*Quantum Artificial Intelligence for Science*)**, em parceria com o **Instituto Kunumi**.
 
