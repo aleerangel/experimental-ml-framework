@@ -478,8 +478,15 @@ reports_dir.mkdir(parents=True, exist_ok=True)
 (reports_dir / "report.html").write_text(
     render_full_report(loaded, fmt="html", selection=selection), encoding="utf-8"
 )
-build_reproducibility_package(exp_dir, exp_dir / "reproducibility_pkg", mode=PackageMode.REDUCED_NO_RAW_DATA, overwrite=True)
-verify_report_gate(exp_dir)
+build_reproducibility_package(
+    loaded,
+    exp_dir / "reproducibility_pkg",
+    mode=PackageMode.REDUCED_NO_RAW_DATA,
+    selection=selection,
+    source_experiment_dir=exp_dir,
+    force=True,
+)
+verify_report_gate(exp_dir / "reproducibility_pkg")
 ```
 
 ### Bloco Independente 6 — CLI (`expml`)
