@@ -1,6 +1,6 @@
 # Registro Central de Validação Contínua do MVP
 
-**Última atualização:** 28 de Novembro de 2026  
+**Última atualização:** 30 de Novembro de 2026  
 **Estado da fase:** Validação Contínua do MVP ativa  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md) | [ROADMAP_EVOLUCAO.md](./ROADMAP_EVOLUCAO.md)
 
@@ -97,8 +97,9 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 | [`VAL-ENH-004`](#val-enh-004) | Suporte a múltiplos objetivos de Pareto e `planned_pairs` em `stats_config.json` na CLI e na fachada `run_experiment` | `ENHANCEMENT` | `P2` | `cli/cmd_stats.py`, `pipeline.py`, `statistics/comparisons.py` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.4)` |
 | [`VAL-ENH-005`](#val-enh-005) | Avaliação de erro em treino (`train_metrics`) e visualização/comparação Treino vs. Teste (diagnóstico de overfitting) | `ENHANCEMENT` | `P1` | `orchestration/types.py`, `orchestration/execution.py`, `statistics/`, `reporting/` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.1 — 33ffe60)` |
 | [`VAL-ENH-006`](#val-enh-006) | Teste Kolmogorov-Smirnov (1 e 2 amostras / Lilliefors), detecção de *drift* entre partições e diagnóstico de resíduos (Q-Q Plot + Normal vs. Student-$t$) | `ENHANCEMENT` | `P1` | `data/profiling.py`, `validation/`, `statistics/`, `reporting/` | Onda 1 (MVP Clássico) | `PARCIAL (M11.2 — API OK; CLI -> VAL-ENH-008)` |
-| [`VAL-ENH-008`](#val-enh-008) | Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`M11.2` / `D2`) | `ENHANCEMENT` | `P1` | `cli/cmd_stats.py`, `cli/cmd_quickrun.py`, `cli/cmd_run.py` | Tarefa Futura Pós-M12 (`D2`) | `ADIADO (D2 — PENDENTE)` |
+| [`VAL-ENH-008`](#val-enh-008) | Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`M11.2` / `D2`) | `ENHANCEMENT` | `P1` | `cli/cmd_stats.py`, `cli/cmd_init.py`, `cli/main.py` | Marco `M13` (`feat/m13-m11-2-cli-parity`) | `PLANEJADO (M13)` |
 | [`VAL-ENH-007`](#val-enh-007) | Caracterização estatística ampliada dos datasets (assimetria, curtose, outliers, VIF, Distance Correlation, linearidade, SVD $p/n$) e exportação de `dataset_meta_features` | `ENHANCEMENT` | `P1` | `data/profiling.py`, `features/stats.py`, `reporting/` | Onda 1 (MVP Clássico) | `VERIFICADO (M11.3)` |
+| [`VAL-ENH-009`](#val-enh-009) | Controle de threads internas por modelo (`inner_model_threads` — `RF4.4`) | `ENHANCEMENT` | `P1` | `orchestration/`, `models/execution.py`, `pipeline.py`, `cli/` | Marco `M15` (`feat/m15-inner-model-threads`) | `PLANEJADO (M15)` |
 
 ---
 
@@ -581,17 +582,36 @@ Ao receber qualquer relato desse tipo, o agente executará automaticamente o pro
 - **Título:** Exposição CLI das flags `--check-ks-drift` e `--analyze-oof-residuals` (`M11.2` / `D2`)
 - **Categoria:** `ENHANCEMENT`
 - **Data de identificação:** 2026-11-28
-- **Módulo afetado:** `src/experimental_ml/cli/cmd_stats.py`, `src/experimental_ml/cli/cmd_quickrun.py`, `src/experimental_ml/cli/cmd_run.py`
+- **Módulo afetado:** `src/experimental_ml/cli/main.py`, `src/experimental_ml/cli/cmd_stats.py`, `src/experimental_ml/cli/cmd_init.py`
 - **Descrição:** O requisito de exposição via CLI presente em `.specs/features/m11-2-ks-drift-residuals/spec.md` (linha 20) e `design.md` (linha 26) não foi implementado na entrega original de `M11.2`, que expôs `check_ks_drift` e `analyze_oof_residuals` apenas via `run_experiment` (`pipeline.py`).
 - **Comportamento observado:** As flags `--check-ks-drift` e `--analyze-oof-residuals` não existem no parser da CLI `expml`.
-- **Comportamento esperado:** Expor `--check-ks-drift` e `--analyze-oof-residuals` na CLI (`cmd_stats.py` / `cmd_quickrun.py` / `cmd_run.py`) com testes dedicados de subprocesso.
+- **Comportamento esperado:** Expor `--check-ks-drift` e `--analyze-oof-residuals` (opt-in, `False` por padrão) em `expml stats run` e `expml quickrun` (mantendo `expml run` focado na Etapa 4B), com testes dedicados de subprocesso.
 - **Evidências:** `.specs/features/m11-2-ks-drift-residuals/spec.md:L20`, `design.md:L26`, `verification.md:L13-14`.
 - **Impacto:** Médio (paridade entre API Python e CLI `expml`).
 - **Prioridade:** `P1`
 - **Dependências:** Núcleo `M11.2` já implementado em `statistics/distributions_diagnostics.py` e `reporting/figures.py`.
-- **Destino:** Tarefa futura dedicada pós-`M12` (decisão formal `D2`).
-- **Status:** `ADIADO (D2 — PENDENTE)`
-- **Decisão e justificativa:** Conforme decisão `D2` do desenvolvedor (2026-11-28), o requisito CLI é preservado como não implementado e formalmente adiado para tarefa futura, sem mascarar o escopo de `M11.2`.
+- **Destino:** Marco `M13` (`feat/m13-m11-2-cli-parity`).
+- **Status:** `PLANEJADO (M13)`
+- **Decisão e justificativa:** Conforme decisão `D2` do desenvolvedor (2026-11-28) e aprovação do planejamento de fechamento da Onda 1 (2026-11-30), a exposição CLI é planejada como Marco `M13` em `expml stats run` e `expml quickrun`.
+
+---
+
+### `VAL-ENH-009`
+- **Identificador único:** `VAL-ENH-009`
+- **Título:** Controle de paralelismo em dois níveis (`inner_model_threads` — `RF4.4`)
+- **Categoria:** `ENHANCEMENT`
+- **Data de identificação:** 2026-11-30
+- **Módulo afetado:** `src/experimental_ml/orchestration/`, `src/experimental_ml/models/execution.py`, `src/experimental_ml/pipeline.py`, `src/experimental_ml/cli/`
+- **Descrição:** O requisito `RF4.4` (`ESPECIFICACAO_REQUISITOS.md`) e o contrato `ParallelismConfig` (`ARQUITETURA_E_CONTRATOS.md §3.5`) definem controle de paralelismo em dois níveis (`outer_n_jobs` e `inner_model_threads`). Embora `outer_n_jobs` esteja implementado (`ThreadPoolExecutor` e `ProcessPoolExecutor` opt-in do `M11.4`), o parâmetro `inner_model_threads` ainda não existe no código-fonte.
+- **Comportamento observado:** `inner_model_threads` não é aceito nem propagado em `orchestration/engine.py`, `models/execution.py`, `pipeline.py` ou na CLI `expml`.
+- **Comportamento esperado:** Suportar `inner_model_threads` de ponta a ponta (CLI, `run_experiment` e orquestração), limitando `n_jobs` em estimadores compatíveis e controlando variáveis de ambiente BLAS/OpenMP (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`) em workers de `ProcessPoolExecutor`, evitando *thread oversubscription* sem comprometer `XCUT-02` e `XCUT-03`.
+- **Evidências:** `docs/engenharia_software/ESPECIFICACAO_REQUISITOS.md` (`RF4.4`), `docs/engenharia_software/ARQUITETURA_E_CONTRATOS.md` (§3.5), ausência em `src/experimental_ml/`.
+- **Impacto:** Médio-Alto para execução paralela em máquinas multi-core com estimadores paralelizáveis (ex.: `RandomForest`).
+- **Prioridade:** `P1`
+- **Dependências:** Motor de execução paralela `outer_n_jobs` / `ProcessPoolExecutor` (`M11.4`).
+- **Destino:** Marco `M15` (`feat/m15-inner-model-threads`).
+- **Status:** `PLANEJADO (M15)`
+- **Decisão e justificativa:** Aprovado pelo desenvolvedor em 2026-11-30 para compor o fechamento da Onda 1 como Marco `M15`, com controle explícito de `n_jobs` nos estimadores e limitação de variáveis de ambiente BLAS/OpenMP em workers de `ProcessPoolExecutor`.
 
 ---
 

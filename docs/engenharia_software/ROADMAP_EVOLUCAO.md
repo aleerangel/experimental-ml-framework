@@ -1,7 +1,7 @@
 # Roadmap de Evolução e Avaliação Arquitetural — Experimental ML Framework
 
-**Data:** 28 de Novembro de 2026  
-**Estado:** Onda 1 Concluída (`M1`–`M11.4`, `651 testes`) — Consolidação Documental (`M12`) e Planejamento `Onda 2`  
+**Data:** 30 de Novembro de 2026  
+**Estado:** `M1`–`M12` Concluídos e Integrados em `main` (`651 testes`) — Planejamento de Fechamento da Onda 1 (`M13`–`M15`)  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [REGISTRO_DE_VALIDACAO_DO_MVP.md](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md)
 
 ---
@@ -17,12 +17,15 @@ Com a conclusão dos marcos `M1` a `M11.4` (`651 testes automatizados`), a evolu
 
 ## 2. Categorização Completa das Evoluções Identificadas (Etapa V)
 
+> [!NOTE]
+> **Contexto Histórico (Pré-`M8`–`M12`):** As subseções `2.1`–`2.8` e a Seção `3` preservam o levantamento original da auditoria que deu origem aos marcos `M8`–`M12` (já concluídos em `main`). Os únicos itens da Onda 1 ainda pendentes de execução após `M12` estão consolidados na Seção [`4.4b`](#44b-marcos-finais-planejados-para-conclusão-da-onda-1-m13m15) (`M13`, `M14` e `M15`).
+
 Conforme exigido pelo processo de engenharia, as evoluções mapeadas dividem-se em oito categorias distintas:
 
 ### 2.1. Categoria 1 — Funcionalidades Originalmente Planejadas e Ainda Pendentes
-1. **Imputação (`IMPUTER`) e Codificação Categórica Intra-Fold conectadas a `DEFER_INTRA_FOLD` (`RF1.4`, `RF3.3` — `VAL-BUG-001`, `VAL-ENH-002`):** A Etapa 1 já valida e grava regras `DEFER_INTRA_FOLD` em `SanitizedDatasetView.deferred_rules`, mas a Etapa 3/4B ainda não instancia o transformador `IMPUTER` nem aplica codificação categórica dentro dos folds.
-2. **Execução e Consolidação de Células `FINAL_HOLDOUT` no Regime `CV_AND_HOLDOUT` (`RF4.1`, `RF4.3` — `VAL-BUG-008`, `VAL-ENH-003`):** A Etapa 4A separa `holdout_ids` disjuntos de `development_ids`, mas a Etapa 4B executa apenas os $K$ folds de desenvolvimento.
-3. **Controle de `inner_model_threads` no Paralelismo em Dois Níveis (`RF4.4` — `VAL-BUG-010`):** O paralelismo externo (`outer_n_jobs`) está ativo, mas a limitação explícita de threads internas por estimador (`n_jobs` do scikit-learn / variáveis BLAS) ainda não é injetada automaticamente.
+1. **Imputação (`IMPUTER`) e Codificação Categórica Intra-Fold conectadas a `DEFER_INTRA_FOLD` (`RF1.4`, `RF3.3` — `VAL-BUG-001`, `VAL-ENH-002`):** A Etapa 1 já valida e grava regras `DEFER_INTRA_FOLD` em `SanitizedDatasetView.deferred_rules`, mas a Etapa 3/4B ainda não instancia o transformador `IMPUTER` nem aplica codificação categórica dentro dos folds. *(Concluído no Marco `M9`)*.
+2. **Execução e Consolidação de Células `FINAL_HOLDOUT` no Regime `CV_AND_HOLDOUT` (`RF4.1`, `RF4.3` — `VAL-BUG-008`, `VAL-ENH-003`):** A Etapa 4A separa `holdout_ids` disjuntos de `development_ids`, mas a Etapa 4B executa apenas os $K$ folds de desenvolvimento. *(Concluído no Marco `M9`)*.
+3. **Controle de `inner_model_threads` no Paralelismo em Dois Níveis (`RF4.4` — `VAL-ENH-009`):** O paralelismo externo (`outer_n_jobs`) está ativo, mas a limitação explícita de threads internas por estimador (`n_jobs` do scikit-learn / variáveis BLAS/OpenMP) ainda não é injetada automaticamente. *(Planejado para o Marco `M15`)*.
 4. **Métodos Estatísticos e Quânticos da Onda 2 (`ESPECIFICACAO_REQUISITOS.md` / `REFERENCIAS_E_FUNDAMENTACAO.md`):**
    - Teste global de Friedman + post-hoc de Nemenyi e Diagramas de Diferença Crítica (Demšar, 2006);
    - Intervalos de confiança via Bootstrap BCa, $g$ de Hedges, $\delta$ de Cliff e estimador de estabilidade de Nogueira et al. (2018);
@@ -200,11 +203,48 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 | **Fronteira metodológica** | Toda caracterização global permanece rotulada `EXPLORATORY_FULL_DATA` sem disparar seleção automática pré-split; comparação MLE completa (Gamma/Weibull/Beta iterativos) e *Meta-Learning* multi-dataset ficam explicitamente na **Onda 2**. |
 | **Prioridade** | **`P1` (Concluído em `M11.1`–`M11.4`, `651 testes` — pendência CLI `M11.2` registrada em `VAL-ENH-008`)**. |
 
-### 4.4b. Pendências Pós-`M11` da Onda 1 (`M12` e `VAL-ENH-008`)
+### 4.4b. Marcos Finais Planejados para Conclusão da Onda 1 (`M13`–`M15`)
 
-1. **Marco `M12` (`m12-documentation-consolidation` — Em Execução):** Consolidação documental, exports públicos `M11.2` (`D1`), formalização de adiamentos/contratos (`D2`–`D5`) e reexecução dos 4 notebooks.
-2. **Exposição CLI de `M11.2` (`VAL-ENH-008` — Pendente / Adiada `D2`):** Implementar `--check-ks-drift` e `--analyze-oof-residuals` em `cmd_stats.py` / `cmd_quickrun.py` / `cmd_run.py` com testes de subprocesso.
-3. **Visualização Exploratória Univariada e Relação com o Alvo (`SPEC-EXP-VIS` — Aprovada em Engenharia de Requisitos, pronta para TLC):** Implementar perfil univariado na Etapa 1 (`RF1.8`) e gráficos de relação com o alvo na Etapa 2 (`RF2.1`), reaproveitando a infraestrutura visual existente (`features/visualization.py`).
+O Marco `M12` (`m12-documentation-consolidation`) foi concluído, aprovado e integrado em `main` (`08f64fa`). As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais sequenciais e independentes (aprovados em `2026-11-30`), a serem formalizados e executados via ciclo TLC:
+
+#### 1. Marco `M13` — Exposição CLI dos Diagnósticos KS e Resíduos OOF (`VAL-ENH-008`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador** | `M13` (branch sugerida: `feat/m13-m11-2-cli-parity`) |
+| **Motivação / Objetivo** | Eliminar a ressalva `D2` (`VAL-ENH-008`) do Marco `M11.2`, garantindo paridade entre `run_experiment` e a CLI `expml` para `check_ks_drift` e `analyze_oof_residuals` (opt-in, `False` por padrão — `AD-039`). |
+| **Estado Atual** | Núcleo estatístico/visual e API Python (`pipeline.py`) prontos em `main`; flags ausentes na CLI. |
+| **Escopo** | Expor `--check-ks-drift` e `--analyze-oof-residuals` em `expml stats run` e `expml quickrun` (mantendo `expml run` focado na Etapa 4B), reconstruindo `SanitizedDatasetView` em `cmd_stats.py` quando `--check-ks-drift` estiver ativo, com testes de subprocesso e atualização de `cli_catalogo.md` e `REGISTRO_DE_VALIDACAO_DO_MVP.md`. |
+| **Fora do Escopo** | Alterações nos algoritmos de `distributions_diagnostics.py`, mudança do padrão opt-in `False` ou novos gráficos além dos já entregues em `M11.2`. |
+| **Requisitos / Módulos** | `VAL-ENH-008`, `VAL-ENH-006`, `AD-039`, `CLI-06`, `CLI-10`, `CLI-11` — `cli/{main.py, cmd_stats.py, cmd_init.py}`, `docs/referencia/cli_catalogo.md`, `tests/`. |
+| **Dependências e Riscos** | Depende apenas do núcleo `M11.2` em `main`; tratar erro de integridade ou ausência de `raw_source` ao reconstruir `SanitizedDatasetView` em `cmd_stats.py` com código de saída `2` (`CLI-06`). |
+| **Critérios de Aceite** | `expml stats run` e `expml quickrun` com as flags geram `ks_drift_report.json` e `oof_residuals_diagnostics.json` consumíveis por `expml report`; sem flags, o comportamento padrão não muda; `CLI-10` e `CLI-11` preservados; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### 2. Marco `M14` — Visualização Exploratória Univariada e Relação com o Alvo (`SPEC-EXP-VIS`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador** | `M14` (branch sugerida: `feat/m14-exploratory-visualizations`) |
+| **Motivação / Objetivo** | Atender aos requisitos `RF1.8` e `RF2.1` (Grupo 2), permitindo inspeção visual de distribuições univariadas na Etapa 1 e de relações preditor × alvo na Etapa 2, reutilizando a infraestrutura Matplotlib OO (`AD-033`). |
+| **Estado Atual** | Etapa 1 emite apenas JSONs; Etapa 2 emite apenas os 2 gráficos agregados (`exploratory_target_associations.png`, `exploratory_redundancy_heatmap.png`), 2 CSVs e `exploratory_features.{md,html}`. |
+| **Escopo** | • **Etapa 1 (`RF1.8`):** PNGs univariados (histograma + boxplot para numéricos/alvo regressão; barras de frequência com limite em alta cardinalidade; proporção de classes) com seleção por ordem original até `top_n` ou `columns`/`all`, tratamento seguro de `NaN`/constantes e relatório `.md`/`.html`.<br/>• **Etapa 2 (`RF2.1` Grupo 2):** PNGs de Relação com o Alvo (dispersão em regressão; boxplots por classe / barras de proporção em classificação), selecionando até `top_n` pelo ranking `mean_abs` ou `columns`/`all`, integrados a `exploratory_features.{md,html}` com aviso explícito de que associação visual ≠ importância preditiva.<br/>• Exposição na CLI (`expml data profile`, `expml features explore`, `expml quickrun`) e em `run_experiment`. |
+| **Fora do Escopo** | Camada gráfica paralela, alteração de `dataset_hash`/`dataset_profile.json` ou criação automática de `scenarios.json` (`CA-E2-01`), e destaque de candidatas a descarte (alocado na Onda 2). |
+| **Requisitos / Módulos** | `RF1.8`, `RF2.1`, `AD-033`, `CA-E1-01`, `CA-E2-01`, `XCUT-02`, `CLI-10`, `CLI-11` — `features/visualization.py`, `data/`, `cli/{main.py, cmd_data.py, cmd_features.py, cmd_init.py}`, `pipeline.py`, `docs/`, `tests/`. |
+| **Dependências e Riscos** | Evitar dependência circular entre `data` (Nível 1) e `features` (Nível 2) mantendo helpers visuais isolados na borda (`cli`/`pipeline`); limitar alta cardinalidade e tratar colunas constantes/`NaN`. |
+| **Critérios de Aceite** | Etapa 1 gera PNGs e `.md`/`.html` preservando `dataset_hash` e `dataset_profile.json`; Etapa 2 gera PNGs de Relação com o Alvo integrados a `exploratory_features.{md,html}` sem criar `scenarios.json`; testes unitários, CLI e AST (`XCUT-02`) aprovados; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### 3. Marco `M15` — Controle de Paralelismo em Dois Níveis (`inner_model_threads` — `RF4.4`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador** | `M15` (branch sugerida: `feat/m15-inner-model-threads`) |
+| **Motivação / Objetivo** | Cumprir `RF4.4` e `ARQUITETURA_E_CONTRATOS.md §3.5` (`ParallelismConfig`), evitando *thread oversubscription* quando `outer_n_jobs > 1` coexiste com estimadores paralelizáveis ou bibliotecas BLAS/OpenMP. |
+| **Estado Atual** | Apenas `outer_n_jobs` existe em `orchestration/engine.py` e `cli/cmd_run.py`; `inner_model_threads` não existe em `src/experimental_ml/`. |
+| **Escopo** | Propagar `inner_model_threads` de ponta a ponta (`cli` → `pipeline.py` → `orchestration` → `models/execution.py`), aplicando limite `n_jobs` em estimadores compatíveis (com padrão seguro quando `outer_n_jobs > 1` e `inner_model_threads=None`) e limitando variáveis de ambiente BLAS/OpenMP (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`) em workers de `ProcessPoolExecutor`. |
+| **Fora do Escopo** | Execução distribuída multi-nó/cluster (pós-MVP). |
+| **Requisitos / Módulos** | `RF4.4`, `VAL-ENH-009`, `ARQUITETURA §3.5`, `XCUT-02`, `XCUT-03`, `RNF07` — `orchestration/{types.py, engine.py, execution.py}`, `models/execution.py`, `pipeline.py`, `cli/{main.py, cmd_run.py, cmd_init.py}`, `docs/referencia/`, `tests/`. |
+| **Dependências e Riscos** | Depende do motor paralelo (`M11.4`) em `main`; configurar variáveis BLAS/OpenMP apenas no escopo de workers isolados (`ProcessPoolExecutor`) sem mutar globalmente processos externos nem quebrar determinismo (`XCUT-03`). |
+| **Critérios de Aceite** | `inner_model_threads` validado (`<= 0` rejeitado) e propagado ponta a ponta; estimadores com `n_jobs` recebem o limite efetivo; variáveis BLAS/OpenMP limitadas em workers de `ProcessPoolExecutor`; reprodutibilidade (`XCUT-03`) e pureza (`XCUT-02`) preservadas; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
 ---
 
@@ -225,12 +265,12 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 ```mermaid
 flowchart TD
     Auditoria["Auditoria Geral e Base de Validação Contínua<br/>(Concluída em 24/11/2026)"]
-    M8["Marco M8 (P0): Estabilização do MVP (Concluído)"]
-    M9["Marco M9 (P1): Intra-Fold e FINAL_HOLDOUT (Concluído)"]
-    M10["Marco M10 (P1): Visualização Matplotlib e Relatórios pt-BR (Verificado)"]
-    ValCont["Validação Experimental Contínua pelo Pesquisador<br/>(Correções & Melhorias da Onda 1 sob demanda)"]
-    Onda1Fech["Evoluções Diagnósticas da Onda 1<br/>(Treino vs. Teste, KS/Drift/Resíduos, Caracterização)"]
-    Onda2["Onda 2 (P2 - Pós-Homologação da Onda 1):<br/>Friedman/Nemenyi, Meta-Learning, MLE Avançado, Conforme e QML"]
+    M8["Marcos M8–M10: Estabilização, Intra-Fold e Visualização<br/>(Concluídos em main)"]
+    M11["Marcos M11.1–M12: Diagnósticos Onda 1 e Consolidação<br/>(Concluídos em main — 08f64fa)"]
+    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008)"]
+    M14["Marco M14 (Planejado): Visualização Exploratória (RF1.8 / RF2.1)"]
+    M15["Marco M15 (Planejado): inner_model_threads (RF4.4)"]
+    Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação da Onda 1)"]
 
-    Auditoria --> M8 --> M9 --> M10 --> ValCont --> Onda1Fech --> Onda2
+    Auditoria --> M8 --> M11 --> M13 --> M14 --> M15 --> Onda2
 ```
