@@ -6,14 +6,18 @@ Complies with EXPLR-01..EXPLR-06, CA-E2-01, AD-033 (Matplotlib Agg lazy import),
 from __future__ import annotations
 
 import csv
+from dataclasses import dataclass
+import hashlib
 import html
 import io
 import math
+from pathlib import Path
+import re
 from typing import Any, Sequence
 
 import numpy as np
 
-from experimental_ml.core.enums import MetricStatus
+from experimental_ml.core.enums import MetricStatus, TaskType
 from experimental_ml.core.findings import ConfigurationError
 from experimental_ml.features.types import ExploratoryFeatureReport
 
@@ -666,3 +670,389 @@ def render_exploratory_report(
         "</body></html>",
     ])
     return "\n".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# M14 (SPEC-EXP-VIS): Shared helpers, Stage 1 Univariate & Stage 2 Target Rel
+# ---------------------------------------------------------------------------
+
+_SAFE_COL_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def _sanitize_col_filename(col_name: str, existing_slugs: set[str] | None = None) -> str:
+    """Return a deterministic filesystem-safe slug for a column name."""
+    slug = _SAFE_COL_RE.sub("_", col_name).strip("_") or "col"
+    if existing_slugs is not None:
+        if slug in existing_slugs:
+            digest = hashlib.sha256(col_name.encode("utf-8")).hexdigest()[:6]
+            slug = f"{slug}_{digest}"
+        existing_slugs.add(slug)
+    return slug
+
+
+def _validate_selection_args(
+    top_n: int,
+    columns: Sequence[str] | None,
+    select_all: bool,
+) -> None:
+    if top_n < 1:
+        raise ConfigurationError(f"top_n must be >= 1, got {top_n}")
+    if columns is not None and select_all:
+        raise ConfigurationError("Cannot specify both 'columns' and 'all' simultaneously.")
+
+
+def _semantic_type_value(semantic_type: Any) -> str:
+    return semantic_type.value if hasattr(semantic_type, "value") else str(semantic_type)
+
+
+def _is_numeric_semantic(semantic_type: Any) -> bool:
+    return _semantic_type_value(semantic_type) in {
+        "NUMERIC_CONTINUOUS",
+        "NUMERIC_DISCRETE",
+    }
+
+
+def _split_numeric_non_nan(arr: np.ndarray) -> np.ndarray:
+    """Extract finite float64 values from numeric or object arrays."""
+    vals: list[float] = []
+    for item in arr:
+        if item is None:
+            continue
+        if isinstance(item, bool):
+            vals.append(1.0 if item else 0.0)
+            continue
+        try:
+            f = float(item)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(f):
+            vals.append(f)
+    return np.asarray(vals, dtype=np.float64)
+
+
+def _extract_categorical_tokens(arr: np.ndarray) -> list[str]:
+    """Extract non-missing string tokens from categorical or boolean arrays."""
+    tokens: list[str] = []
+    for item in arr:
+        if item is None:
+            continue
+        if isinstance(item, float) and not math.isfinite(item):
+            continue
+        s = str(item)
+        if s.lower() in {"nan", "none", ""}:
+            continue
+        tokens.append(s)
+    return tokens
+
+
+@dataclass(frozen=True, slots=True)
+class Stage1VisualArtifacts:
+    """Paths to generated Stage 1 univariate figures and reports."""
+
+    selected_columns: tuple[str, ...]
+    figure_paths: tuple[Path, ...]
+    markdown_path: Path
+    html_path: Path
+
+
+def select_univariate_columns(
+    bundle_or_view: Any,
+    *,
+    top_n: int = 10,
+    columns: Sequence[str] | None = None,
+    select_all: bool = False,
+) -> list[str]:
+    """Select columns for Stage 1 univariate profiling (RF1.8)."""
+    _validate_selection_args(top_n, columns, select_all)
+    available = set(bundle_or_view.columns.keys())
+    target_col = bundle_or_view.schema.target_col
+
+    if columns is not None:
+        ordered: list[str] = []
+        seen: set[str] = set()
+        for c in columns:
+            if c not in available:
+                raise ConfigurationError(f"Unknown column '{c}' requested for univariate profiling.")
+            if c not in seen:
+                ordered.append(c)
+                seen.add(c)
+        return ordered
+
+    if select_all:
+        ordered = [c for c in bundle_or_view.feature_cols if c in available]
+        if target_col and target_col in available and target_col not in ordered:
+            ordered.append(target_col)
+        return ordered
+
+    ordered = []
+    if target_col and target_col in available:
+        ordered.append(target_col)
+    for c in bundle_or_view.feature_cols[:top_n]:
+        if c in available and c not in ordered:
+            ordered.append(c)
+    return ordered
+
+
+def render_univariate_profile_chart(
+    arr: np.ndarray,
+    col_name: str,
+    semantic_type: Any,
+    *,
+    is_target: bool = False,
+    task_type: TaskType | None = None,
+    max_categories: int = 15,
+) -> bytes:
+    """Render a Stage 1 univariate PNG chart (histogram+boxplot or frequency/proportion bars)."""
+    if max_categories < 1:
+        raise ConfigurationError(f"max_categories must be >= 1, got {max_categories}")
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    role = "Alvo" if is_target else "Preditor"
+    is_cls_target = is_target and task_type in (
+        TaskType.BINARY_CLASSIFICATION,
+        TaskType.MULTICLASS_CLASSIFICATION,
+    )
+    use_numeric = (
+        not is_cls_target
+        and (
+            (is_target and task_type == TaskType.REGRESSION)
+            or _is_numeric_semantic(semantic_type)
+        )
+    )
+
+    if use_numeric:
+        vals = _split_numeric_non_nan(arr)
+        fig, (ax_hist, ax_box) = plt.subplots(
+            2, 1, figsize=(7.2, 4.4), gridspec_kw={"height_ratios": [3.0, 1.0]}, sharex=True
+        )
+        if vals.size == 0:
+            ax_hist.axis("off")
+            ax_box.axis("off")
+            ax_hist.set_title(f"{role}: {col_name}", fontsize=11, fontweight="bold", loc="left")
+            ax_hist.text(
+                0.02, 0.5, "Sem valores numéricos válidos (100% ausentes/NaN).",
+                fontsize=10, color="#6b7280", transform=ax_hist.transAxes,
+            )
+        elif float(np.min(vals)) == float(np.max(vals)):
+            const_v = float(vals[0])
+            ax_hist.axvline(const_v, color="#2563eb", linewidth=2.5)
+            ax_hist.set_ylabel("Frequência")
+            ax_hist.set_title(
+                f"{role}: {col_name} (Constante = {const_v:g}, n={vals.size})",
+                fontsize=11, fontweight="bold", loc="left",
+            )
+            ax_box.plot([const_v], [0], marker="|", markersize=16, color="#1e293b")
+            ax_box.set_yticks([])
+            ax_box.set_xlabel(col_name)
+        else:
+            n_bins = min(30, max(8, int(math.sqrt(vals.size))))
+            ax_hist.hist(vals, bins=n_bins, color="#3b82f6", edgecolor="#1e293b", alpha=0.82)
+            ax_hist.set_ylabel("Frequência")
+            ax_hist.grid(axis="y", linestyle="--", alpha=0.3, color="#9ca3af")
+            ax_hist.spines["top"].set_visible(False)
+            ax_hist.spines["right"].set_visible(False)
+            ax_hist.set_title(
+                f"Perfil Univariado ({role}): {col_name} (n={vals.size})",
+                fontsize=11, fontweight="bold", loc="left",
+            )
+            ax_box.boxplot(
+                vals, vert=False, widths=0.5, patch_artist=True,
+                boxprops={"facecolor": "#93c5fd", "edgecolor": "#1e293b"},
+                medianprops={"color": "#dc2626", "linewidth": 1.6},
+            )
+            ax_box.set_yticks([])
+            ax_box.set_xlabel(col_name)
+            ax_box.spines["top"].set_visible(False)
+            ax_box.spines["right"].set_visible(False)
+        fig.tight_layout()
+        data = _fig_to_png_bytes(fig)
+        plt.close(fig)
+        return data
+
+    # Categorical / boolean or classification target
+    tokens = _extract_categorical_tokens(arr)
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    if not tokens:
+        ax.axis("off")
+        ax.set_title(f"{role}: {col_name}", fontsize=11, fontweight="bold", loc="left")
+        ax.text(0.02, 0.5, "Sem valores válidos disponíveis.", fontsize=10, color="#6b7280", transform=ax.transAxes)
+        data = _fig_to_png_bytes(fig)
+        plt.close(fig)
+        return data
+
+    counts: dict[str, int] = {}
+    for t in tokens:
+        counts[t] = counts.get(t, 0) + 1
+    sorted_items = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    if not is_cls_target and len(sorted_items) > max_categories:
+        kept = sorted_items[:max_categories]
+        others_sum = sum(v for _, v in sorted_items[max_categories:])
+        kept.append(("Outros", others_sum))
+        sorted_items = kept
+
+    labels = [k for k, _ in sorted_items]
+    total = float(len(tokens))
+    values = [v / total if is_cls_target else float(v) for _, v in sorted_items]
+    y_pos = np.arange(len(labels))
+    fig.set_size_inches(7.6, max(3.2, 1.3 + 0.36 * len(labels)))
+    ax.barh(y_pos, values, color="#0ea5e9" if not is_cls_target else "#10b981", edgecolor="#1e293b", height=0.6)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(labels, fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("Proporção" if is_cls_target else "Frequência absoluta")
+    if is_cls_target:
+        ax.set_xlim(0.0, max(1.0, max(values) * 1.18))
+    else:
+        ax.set_xlim(0.0, max(values) * 1.18)
+    for y, val in zip(y_pos, values):
+        txt = f"{val:.1%}" if is_cls_target else f"{int(val)}"
+        ax.text(val * 1.01 + 1e-9, y, txt, va="center", ha="left", fontsize=8, color="#374151")
+    ax.grid(axis="x", linestyle="--", alpha=0.3, color="#9ca3af")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    kind_lbl = "Proporção de Classes" if is_cls_target else "Frequência"
+    ax.set_title(
+        f"Perfil Univariado ({role} — {kind_lbl}): {col_name}",
+        fontsize=11, fontweight="bold", loc="left",
+    )
+    fig.tight_layout()
+    data = _fig_to_png_bytes(fig)
+    plt.close(fig)
+    return data
+
+
+def render_stage1_profile_report(
+    profile: Any,
+    *,
+    figure_entries: Sequence[tuple[str, str, str]],
+    fmt: str = "markdown",
+) -> str:
+    """Render Stage 1 univariate profile report in Markdown or HTML (without raw hashes)."""
+    fmt_norm = fmt.strip().lower()
+    if fmt_norm not in ("markdown", "html"):
+        raise ConfigurationError(f"Unsupported report format '{fmt}'; expected 'markdown' or 'html'.")
+
+    target_name = getattr(getattr(profile, "target", None), "column_name", "N/A")
+    n_rows = getattr(profile, "n_rows", 0)
+    n_cols = getattr(profile, "n_cols", 0)
+    findings = getattr(profile, "findings", ())
+
+    if fmt_norm == "markdown":
+        lines = [
+            f"# Relatório de Perfil Univariado (Etapa 1) — `{target_name}`",
+            "",
+            f"- **Dimensões:** {n_rows} observações × {n_cols} colunas",
+            f"- **Achados diagnósticos:** {len(findings)}",
+            "",
+        ]
+        if findings:
+            lines.extend(["## 1. Achados Diagnósticos", ""])
+            for f in findings:
+                col = f.context.get("column") if getattr(f, "context", None) else None
+                loc = f"coluna `{col}`" if col else "nível de dataset"
+                lines.append(f"- **[{f.severity.value}] `{f.code}`** ({loc}): {f.message}")
+            lines.append("")
+
+        lines.extend(["## 2. Gráficos Univariados", ""])
+        for col_name, rel_path, role_label in figure_entries:
+            lines.append(f"### `{col_name}` ({role_label})")
+            lines.append("")
+            lines.append(f"![Perfil univariado de {col_name}]({rel_path})")
+            lines.append("")
+        return "\n".join(lines)
+
+    parts = [
+        "<!DOCTYPE html>",
+        '<html lang="pt-BR"><head><meta charset="utf-8">',
+        f"<title>Perfil Univariado (Etapa 1) — {html.escape(str(target_name))}</title>",
+        f"<style>{_HTML_CSS}</style></head><body>",
+        f"<h1>Relatório de Perfil Univariado (Etapa 1) — <code>{html.escape(str(target_name))}</code></h1>",
+        f"<p><strong>Dimensões:</strong> {n_rows} observações × {n_cols} colunas | "
+        f"<strong>Achados diagnósticos:</strong> {len(findings)}</p>",
+    ]
+    if findings:
+        parts.append("<h2>1. Achados Diagnósticos</h2><ul>")
+        for f in findings:
+            col = f.context.get("column") if getattr(f, "context", None) else None
+            loc = f"coluna <code>{html.escape(str(col))}</code>" if col else "nível de dataset"
+            parts.append(
+                f"<li><strong>[{html.escape(f.severity.value)}] <code>{html.escape(f.code)}</code></strong> "
+                f"({loc}): {html.escape(f.message)}</li>"
+            )
+        parts.append("</ul>")
+    parts.append("<h2>2. Gráficos Univariados</h2>")
+    for col_name, rel_path, role_label in figure_entries:
+        cap = f"{col_name} ({role_label})"
+        parts.append(
+            f'<figure class="chart-card"><img src="{html.escape(rel_path)}" alt="{html.escape(cap)}"/>'
+            f"<figcaption>{html.escape(cap)}</figcaption></figure>"
+        )
+    parts.append("</body></html>")
+    return "\n".join(parts)
+
+
+def generate_stage1_profile_visuals(
+    bundle_or_view: Any,
+    profile: Any,
+    output_dir: Path | str,
+    *,
+    top_n: int = 10,
+    columns: Sequence[str] | None = None,
+    select_all: bool = False,
+    max_categories: int = 15,
+) -> Stage1VisualArtifacts:
+    """Generate Stage 1 univariate PNG charts and Markdown/HTML reports."""
+    selected = select_univariate_columns(
+        bundle_or_view, top_n=top_n, columns=columns, select_all=select_all
+    )
+    out_path = Path(output_dir)
+    figures_dir = out_path / "figures"
+    reports_dir = out_path / "reports"
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
+
+    target_col = bundle_or_view.schema.target_col
+    task_type = bundle_or_view.schema.task_type
+    used_slugs: set[str] = set()
+    fig_paths: list[Path] = []
+    fig_entries: list[tuple[str, str, str]] = []
+
+    for col_name in selected:
+        slug = _sanitize_col_filename(col_name, used_slugs)
+        png_path = figures_dir / f"profile_{slug}.png"
+        desc = bundle_or_view.descriptors[col_name]
+        is_target = col_name == target_col
+        png_bytes = render_univariate_profile_chart(
+            bundle_or_view.columns[col_name],
+            col_name,
+            desc.semantic_type,
+            is_target=is_target,
+            task_type=task_type,
+            max_categories=max_categories,
+        )
+        png_path.write_bytes(png_bytes)
+        fig_paths.append(png_path)
+        role_label = "Alvo" if is_target else "Preditor"
+        fig_entries.append((col_name, f"../figures/{png_path.name}", role_label))
+
+    md_path = reports_dir / "dataset_profile.md"
+    html_path = reports_dir / "dataset_profile.html"
+    md_path.write_text(
+        render_stage1_profile_report(profile, figure_entries=fig_entries, fmt="markdown"),
+        encoding="utf-8",
+    )
+    html_path.write_text(
+        render_stage1_profile_report(profile, figure_entries=fig_entries, fmt="html"),
+        encoding="utf-8",
+    )
+
+    return Stage1VisualArtifacts(
+        selected_columns=tuple(selected),
+        figure_paths=tuple(fig_paths),
+        markdown_path=md_path,
+        html_path=html_path,
+    )
