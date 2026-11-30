@@ -34,6 +34,7 @@ Executa sequencialmente todas as 6 etapas a partir de uma pasta inicializada.
 | `--column-names COL ...` | Não | Nomes explícitos de colunas (útil com `--no-header`). |
 | `--quotechar CHAR` | Não | Caractere de aspas (padrão: `"`). |
 | `--force` | Não | Sobrescreve artefatos de execuções anteriores (habilitado por padrão: `default=True`). |
+| `--no-plots` | Não | Desativa a geração de gráficos univariados da Etapa 1 e de Relação com o Alvo (Grupo 2) da Etapa 2 (`M14`). |
 
 ---
 
@@ -66,6 +67,10 @@ Ingere a base tabular bruta, calcula os hashes tripartites (`raw_source_hash`, `
 | `--column-names COL ...` | Não | Nomes explícitos de colunas (útil com `--no-header`). |
 | `--quotechar CHAR` | Não | Caractere de aspas (padrão: `"`). |
 | `--force` | Não | Sobrescreve artefatos existentes no diretório de saída (padrão: bloqueado). |
+| `--no-plots` | Não | Desativa a geração dos gráficos univariados (`figures/profile_*.png`) e dos relatórios `reports/dataset_profile.{md,html}` (`RF1.8` / `M14`). |
+| `--top-n N` | Não | Número máximo de preditores plotados na ordem original além do alvo (padrão: `10`). |
+| `--columns COL ...` | Não | Lista explícita de colunas (separadas por vírgula ou espaço) para plotagem univariada. |
+| `--all` | Não | Plota todos os preditores e a coluna-alvo. |
 
 ### `expml data sanitize`
 Aplica regras determinísticas pré-partição e materializa a visão saneada (`preparation_plan.json` e `sanitized_view.json`).
@@ -87,6 +92,10 @@ Executa análise exploratória univariada rotulada compulsoriamente como `EXPLOR
 | :--- | :---: | :--- |
 | `--experiment-dir EXPERIMENT_DIR` | Sim | Diretório do experimento contendo os artefatos da Etapa 1. |
 | `--force` | Não | Sobrescreve o relatório exploratório anterior. |
+| `--no-plots` | Não | Desativa a geração dos gráficos individuais de Relação com o Alvo (`figures/target_rel_*.png`, `RF2.1` Grupo 2 / `M14`). |
+| `--top-n N` | Não | Número máximo de preditores para gráficos Grupo 2 ordenados por `mean_abs` (padrão: `10`). |
+| `--columns COL ...` | Não | Lista explícita de preditores (separados por vírgula ou espaço) para gráficos Grupo 2. |
+| `--all` | Não | Gera gráficos Grupo 2 para todos os preditores (omitindo categóricos com >15 categorias). |
 
 ### `expml features scenarios`
 Valida e persiste o catálogo de cenários `FIXED` e `DYNAMIC` (`scenarios.json`).

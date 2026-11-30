@@ -142,8 +142,8 @@ T5 → T6
 **Requirement**: `VIS-08`
 
 **Done when**:
-- [ ] Documentação de CLI, API Python e SRS (`RF1.8`, `RF2.1`) atualizada
-- [ ] Gate check passes: `.venv/bin/pytest -q`
+- [x] Documentação de CLI, API Python e SRS (`RF1.8`, `RF2.1`) atualizada
+- [x] Gate check passes: `.venv/bin/pytest -q`
 
 **Tests**: integration
 **Gate**: build
@@ -183,7 +183,7 @@ Proof: run stage2_vis | test_target_relationship_omits_high_cardinality_without_
 Proof: run stage2_vis | test_exploratory_report_includes_methodological_notice PASSED
 
 **C8** - Invariantes AST (`XCUT-02`, `data/` isolado de `features/` e `matplotlib`), `CLI-10`, `CLI-11` e integridade documental preservados (VIS-08)
-Proof: run invariants | test_matplotlib_only_in_allowed_border_modules PASSED
+Proof: run invariants | test_audit_xcut02_runtime_purity_ast PASSED
 
 ---
 
