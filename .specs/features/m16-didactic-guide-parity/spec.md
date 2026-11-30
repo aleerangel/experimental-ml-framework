@@ -101,14 +101,14 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| GUIDE-01 | P1: Roteiro Didático Blocos Independentes (Etapas 1–6) | Specify | Pending |
-| GUIDE-02 | P1: Roteiro Didático Blocos Independentes (Etapas 1–6) | Specify | Pending |
-| GUIDE-03 | P1: Referência Completa de Configurações | Specify | Pending |
-| GUIDE-04 | P1: Mapa de Diretórios e Artefatos por Etapa | Specify | Pending |
-| GUIDE-05 | P1: Paridade Estrita e Consistência Documental | Specify | Pending |
-| GUIDE-06 | P1: Paridade Estrita e Consistência Documental | Specify | Pending |
+| GUIDE-01 | P1: Roteiro Didático Blocos Independentes (Etapas 1–6) | Execute | Verified |
+| GUIDE-02 | P1: Roteiro Didático Blocos Independentes (Etapas 1–6) | Execute | Verified |
+| GUIDE-03 | P1: Referência Completa de Configurações | Execute | Verified |
+| GUIDE-04 | P1: Mapa de Diretórios e Artefatos por Etapa | Execute | Verified |
+| GUIDE-05 | P1: Paridade Estrita e Consistência Documental | Execute | Verified |
+| GUIDE-06 | P1: Paridade Estrita e Consistência Documental | Execute | Verified |
 
-**Coverage:** 6 total, 0 mapped to tasks, 6 unmapped ⚠️
+**Coverage:** 6 total, 6 mapped to tasks, 0 unmapped
 
 ---
 

@@ -168,6 +168,6 @@ Proof: run invariants | test_audit_stage_gates_cli_and_domain_neutrality PASSED
 ## Handoff
 
 - **Feature**: `m16-didactic-guide-parity` (`M16` / `RNF07`)
-- **Phase**: Tasks (aguardando aprovação do usuário para iniciar Execute)
-- **Dispatched**: none
-- **Next**: Aprovação de `tasks.md` pelo usuário, seguida de `validate_tasks.py m16-didactic-guide-parity --execute` e execução sequencial `T1` → `T6`.
+- **Phase**: Complete (Verificação `PASS` e Aceite `APROVADO`)
+- **Dispatched**: Verifier (`self`) at `aea071d` — returned (`PASS`)
+- **Next**: Aguardar instrução para merge de `M14` e `M16` em `main` ou início dos próximos marcos (`M13`, `M15`).

@@ -365,14 +365,23 @@
 - **Date**: 2026-11-30
 - **Status**: active
 
+### AD-042: Roteiro Didático em Blocos Independentes e Paridade Documental (`M16` / `RNF07`)
+- **Decision**: Publicar `docs/guia/04_roteiro_completo_python_cli.md` (blocos independentes e retomáveis para Etapas `1`, `2`, `3`, `4A`, `4B`, `5`, `6` em Script Python e CLI `expml`, com dados sintéticos `RNF02`/`AD-012`) e `docs/referencia/configuracoes_completas.md` (todas as 13 configurações obrigatório vs. opcional e mapa dos 8 diretórios com "o que abrir primeiro"), alinhando `cli_schemas_json.md` e `02_tutorial_6_etapas.md` e impondo checagem automatizada de paridade em `tests/unit/test_documentation_integrity.py` sem alterar `src/`.
+- **Reason**: Atender `RNF07` e `ROADMAP_EVOLUCAO.md` Categoria 8 item 3 para alunos de Iniciação Científica antes dos marcos `M13` e `M15`.
+- **Trade-off**: Quando `M13` e `M15` forem implementados, suas novas flags CLI/API deverão ser adicionadas ao guia e à referência.
+- **Scope**: `docs/guia/`, `docs/referencia/`, `docs/README.md`, `README.md`, `tests/unit/test_documentation_integrity.py`.
+- **Date**: 2026-11-30
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: Marco `M14` (`m14-exploratory-visualizations`) Concluído, Verificado (`PASS`) e Aprovado
-- **Phase / Task**: `M14` concluído (`T1`–`T6`, `665 passed`, `verification.md: PASS`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
+- **Feature**: Marco `M16` (`m16-didactic-guide-parity`) Concluído, Verificado (`PASS`) e Aprovado
+- **Phase / Task**: `M16` concluído (`T1`–`T6`, `668 passed`, `verification.md: PASS`, `RESULTS.md: APROVADO`). Pronto para merge em `main` (junto/após `M14`).
 - **Completed**:
   - `M1`–`M12` integrados em `main`.
-  - `M14` (`feat/m14-exploratory-visualizations`) implementado, verificado (`PASS`) e aprovado (`665 passed`).
-- **In-progress**: Merge da branch `feat/m14-exploratory-visualizations` em `main` pelo desenvolvedor.
-- **Next step**: Iniciar Marco `M13` (`VAL-ENH-008`, paridade CLI `M11.2`) após autorização.
+  - `M14` (`feat/m14-exploratory-visualizations`) concluído e aprovado (`665 passed`).
+  - `M16` (`docs/m16-didactic-guide-parity`) concluído, verificado (`PASS`) e aprovado (`668 passed`, zero alterações em `src/`).
+- **In-progress**: Merge das branches `feat/m14-exploratory-visualizations` e `docs/m16-didactic-guide-parity` em `main` pelo desenvolvedor.
+- **Next step**: Iniciar Marco `M13` (`VAL-ENH-008`) ou `M15` (`VAL-ENH-009`) após autorização.
 - **Blockers**: none
-- **Branch**: feat/m14-exploratory-visualizations
+- **Branch**: docs/m16-didactic-guide-parity
