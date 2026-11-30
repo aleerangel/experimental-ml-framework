@@ -147,6 +147,10 @@ def build_parser() -> argparse.ArgumentParser:
     explore_p = feat_subparsers.add_parser("explore", help="Run exploratory feature analysis.")
     explore_p.add_argument("--experiment-dir", required=True, help="Path to experiment directory.")
     explore_p.add_argument("--force", action="store_true", help="Overwrite existing output artifacts.")
+    explore_p.add_argument("--no-plots", action="store_true", help="Disable Grupo 2 target-relationship PNG generation.")
+    explore_p.add_argument("--top-n", type=int, default=10, help="Max predictors for Grupo 2 charts ordered by mean_abs (default: 10).")
+    explore_p.add_argument("--columns", nargs="+", default=None, help="Explicit predictor names (comma or space separated) for Grupo 2 charts.")
+    explore_p.add_argument("--all", dest="select_all", action="store_true", help="Generate Grupo 2 charts for all predictors.")
 
     # features scenarios
     scenarios_p = feat_subparsers.add_parser("scenarios", help="Validate and save feature scenarios.")

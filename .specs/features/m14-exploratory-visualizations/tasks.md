@@ -109,9 +109,9 @@ T5 → T6
 **Requirement**: `VIS-05`, `VIS-06`, `VIS-07`, `VIS-08`
 
 **Done when**:
-- [ ] `expml features explore` gera `figures/target_rel_*.png` integrados a `exploratory_features.{md,html}` por padrão e omite Grupo 2 com `--no-plots`
-- [ ] `configuration/scenarios.json` não é criado automaticamente (`CA-E2-01`)
-- [ ] Gate check passes: `.venv/bin/pytest tests/integration/features/test_m14_features_explore_visuals.py -q`
+- [x] `expml features explore` gera `figures/target_rel_*.png` integrados a `exploratory_features.{md,html}` por padrão e omite Grupo 2 com `--no-plots`
+- [x] `configuration/scenarios.json` não é criado automaticamente (`CA-E2-01`)
+- [x] Gate check passes: `.venv/bin/pytest tests/integration/features/test_m14_features_explore_visuals.py -q`
 
 **Tests**: integration
 **Gate**: full

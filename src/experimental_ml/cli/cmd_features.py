@@ -18,11 +18,13 @@ from experimental_ml.features.scenarios import (
     validate_scenarios,
 )
 from experimental_ml.features.visualization import (
+    generate_stage2_target_relationship_visuals,
     render_exploratory_redundancy_csv,
     render_exploratory_redundancy_heatmap,
     render_exploratory_report,
     render_exploratory_target_chart,
     render_exploratory_target_csv,
+    select_target_relationship_columns,
 )
 from experimental_ml.stages.stage_gates import (
     EXPLORATORY_FEATURES_REL_PATH,
@@ -58,6 +60,23 @@ def handle_features_explore(args: argparse.Namespace) -> int:
     # Execute exploratory feature analysis
     report = explore_features(view)
 
+    no_plots = bool(getattr(args, "no_plots", False))
+    top_n = int(getattr(args, "top_n", 10))
+    raw_cols = getattr(args, "columns", None)
+    columns: list[str] | None = None
+    if raw_cols is not None:
+        parsed: list[str] = []
+        for entry in ([raw_cols] if isinstance(raw_cols, str) else raw_cols):
+            for part in str(entry).split(","):
+                s = part.strip()
+                if s:
+                    parsed.append(s)
+        columns = parsed or None
+    select_all = bool(getattr(args, "select_all", False))
+
+    if not no_plots:
+        select_target_relationship_columns(report, view, top_n=top_n, columns=columns, select_all=select_all)
+
     # Persist report atomically
     report_dict = report.to_dict()
     write_json_atomic(report_path, report_dict, overwrite=True)
@@ -74,6 +93,23 @@ def handle_features_explore(args: argparse.Namespace) -> int:
     bar_png_path.write_bytes(render_exploratory_target_chart(report, fmt="png"))
     hm_png_path.write_bytes(render_exploratory_redundancy_heatmap(report, fmt="png"))
 
+    target_rel_figures: list[tuple[str, str, str]] = []
+    omitted_target_figures: tuple[tuple[str, str], ...] = ()
+    if not no_plots:
+        g2_res = generate_stage2_target_relationship_visuals(
+            view,
+            report,
+            figures_dir,
+            top_n=top_n,
+            columns=columns,
+            select_all=select_all,
+        )
+        target_rel_figures = [
+            (feat, f"../figures/{png_path.name}", kind)
+            for feat, png_path, kind in g2_res.generated
+        ]
+        omitted_target_figures = g2_res.omitted
+
     target_csv_path = reports_dir / "exploratory_target_associations.csv"
     matrix_csv_path = reports_dir / "exploratory_redundancy_matrix.csv"
     target_csv_path.write_text(render_exploratory_target_csv(report), encoding="utf-8")
@@ -86,11 +122,23 @@ def handle_features_explore(args: argparse.Namespace) -> int:
     md_path = reports_dir / "exploratory_features.md"
     html_path = reports_dir / "exploratory_features.html"
     md_path.write_text(
-        render_exploratory_report(report, fmt="markdown", figure_paths=rel_figs),
+        render_exploratory_report(
+            report,
+            fmt="markdown",
+            figure_paths=rel_figs,
+            target_rel_figures=target_rel_figures,
+            omitted_target_figures=omitted_target_figures,
+        ),
         encoding="utf-8",
     )
     html_path.write_text(
-        render_exploratory_report(report, fmt="html", figure_paths=rel_figs),
+        render_exploratory_report(
+            report,
+            fmt="html",
+            figure_paths=rel_figs,
+            target_rel_figures=target_rel_figures,
+            omitted_target_figures=omitted_target_figures,
+        ),
         encoding="utf-8",
     )
 
