@@ -496,6 +496,8 @@ def render_exploratory_report(
     *,
     top_n: int = 15,
     figure_paths: Sequence[str] = (),
+    target_rel_figures: Sequence[tuple[str, str, str]] = (),
+    omitted_target_figures: Sequence[tuple[str, str]] = (),
 ) -> str:
     """Render Stage 2 exploratory feature report into clean Markdown or print/PDF-ready HTML."""
     fmt_norm = fmt.strip().lower()
@@ -571,6 +573,23 @@ def render_exploratory_report(
         ])
         for fp in figure_paths:
             lines.append(f"- ![Gráfico exploratório]({fp})")
+
+        if target_rel_figures or omitted_target_figures:
+            lines.extend([
+                "",
+                "### 3.1. Relação Individual Preditor × Alvo (Grupo 2)",
+                "",
+                "> [!NOTE]",
+                "> **Aviso Metodológico:** Associação visual ou condicional com o alvo não equivale à importância preditiva e não substitui avaliação multivariada intra-fold.",
+                "",
+            ])
+            for feat_name, rel_path, chart_kind in target_rel_figures:
+                lines.append(f"- **`{feat_name}` ({chart_kind}):**")
+                lines.append(f"  ![Relação {feat_name} com o alvo]({rel_path})")
+            if omitted_target_figures:
+                lines.extend(["", "**Gráficos omitidos:**", ""])
+                for feat_name, reason in omitted_target_figures:
+                    lines.append(f"- `{feat_name}`: {reason}")
 
         lines.extend([
             "",
@@ -659,6 +678,25 @@ def render_exploratory_report(
             f'<figure class="chart-card"><img src="{html.escape(fp)}" alt="{html.escape(cap)}"/>'
             f"<figcaption>{html.escape(cap)}</figcaption></figure>"
         )
+
+    if target_rel_figures or omitted_target_figures:
+        parts.append("<h3>3.1. Relação Individual Preditor × Alvo (Grupo 2)</h3>")
+        parts.append(
+            '<div class="warning-box"><strong>Aviso Metodológico:</strong> '
+            "Associação visual ou condicional com o alvo não equivale à importância preditiva "
+            "e não substitui avaliação multivariada intra-fold.</div>"
+        )
+        for feat_name, rel_path, chart_kind in target_rel_figures:
+            cap = f"{feat_name} × {target_name} ({chart_kind})"
+            parts.append(
+                f'<figure class="chart-card"><img src="{html.escape(rel_path)}" alt="{html.escape(cap)}"/>'
+                f"<figcaption>{html.escape(cap)}</figcaption></figure>"
+            )
+        if omitted_target_figures:
+            parts.append("<p><strong>Gráficos omitidos:</strong></p><ul>")
+            for feat_name, reason in omitted_target_figures:
+                parts.append(f"<li><code>{html.escape(feat_name)}</code>: {html.escape(reason)}</li>")
+            parts.append("</ul>")
 
     parts.extend([
         "<h2>4. Como Usar Estes Indicadores para Montar Cenários (<code>scenarios.json</code>)</h2>",
@@ -755,6 +793,27 @@ class Stage1VisualArtifacts:
     html_path: Path
 
 
+def _get_feature_cols(bundle_or_view: Any) -> tuple[str, ...]:
+    cols = getattr(bundle_or_view, "feature_cols", None)
+    if cols is None:
+        cols = getattr(bundle_or_view, "candidate_feature_cols", ())
+    return tuple(cols)
+
+
+def _get_semantic_type(bundle_or_view: Any, col_name: str) -> Any:
+    descs = getattr(bundle_or_view, "descriptors", None)
+    if descs is None:
+        descs = getattr(bundle_or_view, "column_descriptors", {})
+    if col_name in descs:
+        return descs[col_name].semantic_type
+    arr = bundle_or_view.columns[col_name]
+    if np.issubdtype(arr.dtype, np.bool_):
+        return "BOOLEAN"
+    if np.issubdtype(arr.dtype, np.number):
+        return "NUMERIC_CONTINUOUS"
+    return "CATEGORICAL"
+
+
 def select_univariate_columns(
     bundle_or_view: Any,
     *,
@@ -766,6 +825,7 @@ def select_univariate_columns(
     _validate_selection_args(top_n, columns, select_all)
     available = set(bundle_or_view.columns.keys())
     target_col = bundle_or_view.schema.target_col
+    feature_cols = _get_feature_cols(bundle_or_view)
 
     if columns is not None:
         ordered: list[str] = []
@@ -779,7 +839,7 @@ def select_univariate_columns(
         return ordered
 
     if select_all:
-        ordered = [c for c in bundle_or_view.feature_cols if c in available]
+        ordered = [c for c in feature_cols if c in available]
         if target_col and target_col in available and target_col not in ordered:
             ordered.append(target_col)
         return ordered
@@ -787,7 +847,7 @@ def select_univariate_columns(
     ordered = []
     if target_col and target_col in available:
         ordered.append(target_col)
-    for c in bundle_or_view.feature_cols[:top_n]:
+    for c in feature_cols[:top_n]:
         if c in available and c not in ordered:
             ordered.append(c)
     return ordered
@@ -1024,12 +1084,12 @@ def generate_stage1_profile_visuals(
     for col_name in selected:
         slug = _sanitize_col_filename(col_name, used_slugs)
         png_path = figures_dir / f"profile_{slug}.png"
-        desc = bundle_or_view.descriptors[col_name]
+        sem_type = _get_semantic_type(bundle_or_view, col_name)
         is_target = col_name == target_col
         png_bytes = render_univariate_profile_chart(
             bundle_or_view.columns[col_name],
             col_name,
-            desc.semantic_type,
+            sem_type,
             is_target=is_target,
             task_type=task_type,
             max_categories=max_categories,
@@ -1055,4 +1115,302 @@ def generate_stage1_profile_visuals(
         figure_paths=tuple(fig_paths),
         markdown_path=md_path,
         html_path=html_path,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Stage2TargetVisualsResult:
+    """Result of Stage 2 target-relationship (Grupo 2) figure generation."""
+
+    selected_columns: tuple[str, ...]
+    generated: tuple[tuple[str, Path, str], ...]
+    omitted: tuple[tuple[str, str], ...]
+
+
+def select_target_relationship_columns(
+    report: ExploratoryFeatureReport,
+    view: Any,
+    *,
+    top_n: int = 10,
+    columns: Sequence[str] | None = None,
+    select_all: bool = False,
+) -> list[str]:
+    """Select predictors for Stage 2 Grupo 2 target-relationship charts (RF2.1)."""
+    _validate_selection_args(top_n, columns, select_all)
+    feature_cols = _get_feature_cols(view)
+    available = set(feature_cols)
+
+    if columns is not None:
+        ordered: list[str] = []
+        seen: set[str] = set()
+        for c in columns:
+            if c not in available:
+                raise ConfigurationError(f"Unknown predictor column '{c}' requested for target relationship.")
+            if c not in seen:
+                ordered.append(c)
+                seen.add(c)
+        return ordered
+
+    if select_all:
+        return list(feature_cols)
+
+    valid_ranked, _ = report.ranked_target_features()
+    ordered = [feat for feat, _, _ in valid_ranked if feat in available][:top_n]
+    if not ordered:
+        ordered = list(feature_cols[:top_n])
+    return ordered
+
+
+def _is_missing_scalar(val: Any) -> bool:
+    if val is None:
+        return True
+    if isinstance(val, float) and not math.isfinite(val):
+        return True
+    if isinstance(val, str) and val.strip().lower() in {"", "nan", "none"}:
+        return True
+    return False
+
+
+def _paired_numeric_arrays(x_arr: np.ndarray, y_arr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    xs: list[float] = []
+    ys: list[float] = []
+    for xv, yv in zip(x_arr, y_arr):
+        if _is_missing_scalar(xv) or _is_missing_scalar(yv):
+            continue
+        try:
+            xf = float(xv)
+            yf = float(yv)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(xf) and math.isfinite(yf):
+            xs.append(xf)
+            ys.append(yf)
+    return np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+
+
+def _paired_grouped_numeric(cat_arr: np.ndarray, num_arr: np.ndarray) -> dict[str, list[float]]:
+    groups: dict[str, list[float]] = {}
+    for cv, nv in zip(cat_arr, num_arr):
+        if _is_missing_scalar(cv) or _is_missing_scalar(nv):
+            continue
+        try:
+            nf = float(nv)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(nf):
+            continue
+        key = str(cv)
+        groups.setdefault(key, []).append(nf)
+    return groups
+
+
+def _paired_categorical_tokens(x_arr: np.ndarray, y_arr: np.ndarray) -> list[tuple[str, str]]:
+    pairs: list[tuple[str, str]] = []
+    for xv, yv in zip(x_arr, y_arr):
+        if _is_missing_scalar(xv) or _is_missing_scalar(yv):
+            continue
+        pairs.append((str(xv), str(yv)))
+    return pairs
+
+
+def render_target_relationship_chart(
+    x_arr: np.ndarray,
+    y_arr: np.ndarray,
+    feature_name: str,
+    target_name: str,
+    *,
+    feature_semantic_type: Any,
+    task_type: TaskType,
+    max_categories: int = 15,
+) -> tuple[bytes | None, str | None]:
+    """Render Stage 2 Grupo 2 target-relationship PNG or return omission reason."""
+    if max_categories < 1:
+        raise ConfigurationError(f"max_categories must be >= 1, got {max_categories}")
+
+    is_numeric_feat = _is_numeric_semantic(feature_semantic_type)
+    is_regression = task_type == TaskType.REGRESSION
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    if is_regression and is_numeric_feat:
+        xs, ys = _paired_numeric_arrays(x_arr, y_arr)
+        if xs.size == 0:
+            return None, "Sem pares numéricos válidos após exclusão de valores ausentes."
+        fig, ax = plt.subplots(figsize=(6.8, 4.4))
+        ax.scatter(xs, ys, alpha=0.65, s=22, color="#2563eb", edgecolors="#1e293b", linewidths=0.3)
+        ax.set_xlabel(feature_name)
+        ax.set_ylabel(target_name)
+        ax.set_title(f"{feature_name} × {target_name} (Dispersão, n={xs.size})", fontsize=11, fontweight="bold", loc="left")
+        ax.grid(True, linestyle="--", alpha=0.3, color="#9ca3af")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        fig.tight_layout()
+        data = _fig_to_png_bytes(fig)
+        plt.close(fig)
+        return data, None
+
+    if is_regression and not is_numeric_feat:
+        groups = _paired_grouped_numeric(x_arr, y_arr)
+        if not groups:
+            return None, "Sem pares válidos categoria × alvo disponíveis."
+        if len(groups) > max_categories:
+            return (
+                None,
+                f"Cardinalidade ({len(groups)} categorias) superior ao limite de {max_categories} — "
+                "gráfico omitido sem conversão numérica nem agrupamento arbitrário.",
+            )
+        cats = sorted(groups.keys())
+        data_series = [groups[c] for c in cats]
+        fig, ax = plt.subplots(figsize=(max(6.8, 1.2 + 0.55 * len(cats)), 4.4))
+        ax.boxplot(
+            data_series,
+            tick_labels=cats,
+            patch_artist=True,
+            boxprops={"facecolor": "#93c5fd", "edgecolor": "#1e293b"},
+            medianprops={"color": "#dc2626", "linewidth": 1.6},
+        )
+        ax.set_xlabel(feature_name)
+        ax.set_ylabel(target_name)
+        ax.set_title(f"{target_name} por {feature_name} (Boxplot por categoria)", fontsize=11, fontweight="bold", loc="left")
+        if len(cats) > 5:
+            ax.tick_params(axis="x", rotation=30)
+        ax.grid(axis="y", linestyle="--", alpha=0.3, color="#9ca3af")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        fig.tight_layout()
+        data = _fig_to_png_bytes(fig)
+        plt.close(fig)
+        return data, None
+
+    if not is_regression and is_numeric_feat:
+        groups = _paired_grouped_numeric(y_arr, x_arr)
+        if not groups:
+            return None, "Sem pares válidos preditor numérico × classe disponíveis."
+        classes = sorted(groups.keys())
+        data_series = [groups[c] for c in classes]
+        fig, ax = plt.subplots(figsize=(max(6.4, 1.2 + 0.7 * len(classes)), 4.4))
+        ax.boxplot(
+            data_series,
+            tick_labels=classes,
+            patch_artist=True,
+            boxprops={"facecolor": "#a7f3d0", "edgecolor": "#1e293b"},
+            medianprops={"color": "#dc2626", "linewidth": 1.6},
+        )
+        ax.set_xlabel(target_name)
+        ax.set_ylabel(feature_name)
+        ax.set_title(f"{feature_name} por Classe de {target_name} (Boxplot)", fontsize=11, fontweight="bold", loc="left")
+        ax.grid(axis="y", linestyle="--", alpha=0.3, color="#9ca3af")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        fig.tight_layout()
+        data = _fig_to_png_bytes(fig)
+        plt.close(fig)
+        return data, None
+
+    # Classification + categorical/boolean predictor -> class proportion bars
+    pairs = _paired_categorical_tokens(x_arr, y_arr)
+    if not pairs:
+        return None, "Sem pares válidos categoria × classe disponíveis."
+    cats = sorted({x for x, _ in pairs})
+    if len(cats) > max_categories:
+        return (
+            None,
+            f"Cardinalidade ({len(cats)} categorias) superior ao limite de {max_categories} — "
+            "gráfico omitido sem conversão numérica nem agrupamento arbitrário.",
+        )
+    classes = sorted({y for _, y in pairs})
+    counts: dict[str, dict[str, int]] = {c: {cls: 0 for cls in classes} for c in cats}
+    for x_tok, y_tok in pairs:
+        counts[x_tok][y_tok] += 1
+
+    fig, ax = plt.subplots(figsize=(max(7.0, 1.4 + 0.55 * len(cats)), 4.5))
+    x_pos = np.arange(len(cats))
+    bottom = np.zeros(len(cats), dtype=np.float64)
+    palette = ["#2563eb", "#10b981", "#f59e0b", "#dc2626", "#8b5cf6", "#06b6d4"]
+    for idx, cls in enumerate(classes):
+        props = np.array(
+            [
+                counts[c][cls] / max(1, sum(counts[c].values()))
+                for c in cats
+            ],
+            dtype=np.float64,
+        )
+        ax.bar(
+            x_pos,
+            props,
+            bottom=bottom,
+            label=str(cls),
+            color=palette[idx % len(palette)],
+            edgecolor="#1e293b",
+            linewidth=0.4,
+        )
+        bottom += props
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(cats, rotation=30 if len(cats) > 5 else 0, ha="right" if len(cats) > 5 else "center")
+    ax.set_ylim(0.0, 1.05)
+    ax.set_ylabel("Proporção de classes")
+    ax.set_xlabel(feature_name)
+    ax.set_title(f"Proporção de {target_name} por {feature_name}", fontsize=11, fontweight="bold", loc="left")
+    ax.legend(title=target_name, loc="upper right", fontsize=8, frameon=True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    fig.tight_layout()
+    data = _fig_to_png_bytes(fig)
+    plt.close(fig)
+    return data, None
+
+
+def generate_stage2_target_relationship_visuals(
+    view: Any,
+    report: ExploratoryFeatureReport,
+    figures_dir: Path | str,
+    *,
+    top_n: int = 10,
+    columns: Sequence[str] | None = None,
+    select_all: bool = False,
+    max_categories: int = 15,
+) -> Stage2TargetVisualsResult:
+    """Generate Stage 2 Grupo 2 target-relationship PNGs and track omissions."""
+    selected = select_target_relationship_columns(
+        report, view, top_n=top_n, columns=columns, select_all=select_all
+    )
+    fig_dir = Path(figures_dir)
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    target_col = view.schema.target_col
+    task_type = view.schema.task_type
+    y_arr = view.columns[target_col]
+
+    used_slugs: set[str] = set()
+    generated: list[tuple[str, Path, str]] = []
+    omitted: list[tuple[str, str]] = []
+
+    for feat in selected:
+        sem_type = _get_semantic_type(view, feat)
+        png_bytes, reason = render_target_relationship_chart(
+            view.columns[feat],
+            y_arr,
+            feat,
+            target_col,
+            feature_semantic_type=sem_type,
+            task_type=task_type,
+            max_categories=max_categories,
+        )
+        if png_bytes is None:
+            omitted.append((feat, reason or "Gráfico omitido."))
+            continue
+        slug = _sanitize_col_filename(feat, used_slugs)
+        png_path = fig_dir / f"target_rel_{slug}.png"
+        png_path.write_bytes(png_bytes)
+        if task_type == TaskType.REGRESSION:
+            kind = "Dispersão" if _is_numeric_semantic(sem_type) else "Boxplot por categoria"
+        else:
+            kind = "Boxplot por classe" if _is_numeric_semantic(sem_type) else "Proporção de classes"
+        generated.append((feat, png_path, kind))
+
+    return Stage2TargetVisualsResult(
+        selected_columns=tuple(selected),
+        generated=tuple(generated),
+        omitted=tuple(omitted),
     )

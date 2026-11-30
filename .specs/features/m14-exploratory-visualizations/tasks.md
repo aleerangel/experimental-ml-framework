@@ -72,11 +72,11 @@ T5 → T6
 **Requirement**: `VIS-05`, `VIS-06`, `VIS-07`
 
 **Done when**:
-- [ ] Seleção padrão usa ranking `mean_abs` até `top_n=10`
-- [ ] Regressão: scatter para numéricos e boxplot por categoria para categóricos (`<= 15`); Classificação: boxplot por classe para numéricos e barras de proporção para categóricos (`<= 15`)
-- [ ] Cardinalidade `> 15` em categóricos omitida e registrada no relatório sem conversão numérica nem agrupamento arbitrário
-- [ ] Aviso metodológico explícito incluído em `exploratory_features.{md,html}`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/features/ -q`
+- [x] Seleção padrão usa ranking `mean_abs` até `top_n=10`
+- [x] Regressão: scatter para numéricos e boxplot por categoria para categóricos (`<= 15`); Classificação: boxplot por classe para numéricos e barras de proporção para categóricos (`<= 15`)
+- [x] Cardinalidade `> 15` em categóricos omitida e registrada no relatório sem conversão numérica nem agrupamento arbitrário
+- [x] Aviso metodológico explícito incluído em `exploratory_features.{md,html}`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/features/ -q`
 
 **Tests**: unit
 **Gate**: quick
