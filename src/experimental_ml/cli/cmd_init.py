@@ -188,6 +188,7 @@ def handle_quickrun(args: argparse.Namespace) -> int:
             )
 
     force = bool(getattr(args, "force", True))
+    no_plots = bool(getattr(args, "no_plots", False))
     sys.stdout.write(f"[1/6] Preparando e diagnosticando dados ({data_path.name})...\n")
     rc = handle_data_profile(
         argparse.Namespace(
@@ -195,6 +196,7 @@ def handle_quickrun(args: argparse.Namespace) -> int:
             schema=str(schema_path),
             output_dir=str(exp_dir),
             force=force,
+            no_plots=no_plots,
             delimiter=getattr(args, "delimiter", None),
             decimal=getattr(args, "decimal", None),
             encoding=getattr(args, "encoding", None),
@@ -216,7 +218,9 @@ def handle_quickrun(args: argparse.Namespace) -> int:
         return rc
 
     sys.stdout.write("[2/6] Explorando e validando cenários de features...\n")
-    rc = handle_features_explore(argparse.Namespace(experiment_dir=str(exp_dir), force=force))
+    rc = handle_features_explore(
+        argparse.Namespace(experiment_dir=str(exp_dir), force=force, no_plots=no_plots)
+    )
     if rc != 0:
         return rc
     rc = handle_features_scenarios(

@@ -126,8 +126,8 @@ T5 → T6
 **Requirement**: `VIS-01`, `VIS-05`, `VIS-08`
 
 **Done when**:
-- [ ] `expml quickrun` e `run_experiment` geram visualizações Etapa 1 e Etapa 2 Grupo 2 por padrão e respeitam `--no-plots` / `generate_plots=False`
-- [ ] Gate check passes: `.venv/bin/pytest tests/integration/test_m14_pipeline_quickrun_visuals.py -q`
+- [x] `expml quickrun` e `run_experiment` geram visualizações Etapa 1 e Etapa 2 Grupo 2 por padrão e respeitam `--no-plots` / `generate_plots=False`
+- [x] Gate check passes: `.venv/bin/pytest tests/integration/test_m14_pipeline_quickrun_visuals.py -q`
 
 **Tests**: integration
 **Gate**: full

@@ -100,6 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Opt-in: evaluate training metrics per fold for Train vs. Test diagnostics.",
     )
     qr_p.add_argument("--force", action="store_true", default=True, help="Overwrite existing outputs (default: True).")
+    qr_p.add_argument("--no-plots", action="store_true", help="Disable Stage 1 univariate and Stage 2 Grupo 2 exploratory plots.")
     _add_csv_format_args(qr_p)
 
     # --- data command ---
