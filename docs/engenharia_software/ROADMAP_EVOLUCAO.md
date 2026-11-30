@@ -205,7 +205,7 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 
 ### 4.4b. Marcos Finais Planejados para Conclusão da Onda 1 (`M13`–`M15`)
 
-O Marco `M12` (`m12-documentation-consolidation`) foi concluído, aprovado e integrado em `main` (`08f64fa`). As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais sequenciais e independentes (aprovados em `2026-11-30`), a serem formalizados e executados via ciclo TLC:
+O Marco `M12` (`m12-documentation-consolidation`) foi concluído, aprovado e integrado em `main` (`08f64fa`). As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais independentes (aprovados em `2026-11-30`), com **prioridade de execução definida para `M14` → `M13` → `M15`**, a serem formalizados e executados via ciclo TLC:
 
 #### 1. Marco `M13` — Exposição CLI dos Diagnósticos KS e Resíduos OOF (`VAL-ENH-008`)
 
@@ -267,10 +267,10 @@ flowchart TD
     Auditoria["Auditoria Geral e Base de Validação Contínua<br/>(Concluída em 24/11/2026)"]
     M8["Marcos M8–M10: Estabilização, Intra-Fold e Visualização<br/>(Concluídos em main)"]
     M11["Marcos M11.1–M12: Diagnósticos Onda 1 e Consolidação<br/>(Concluídos em main — 08f64fa)"]
+    M14["Marco M14 (Próximo Prioritário): Visualização Exploratória (RF1.8 / RF2.1)"]
     M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008)"]
-    M14["Marco M14 (Planejado): Visualização Exploratória (RF1.8 / RF2.1)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4)"]
     Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação da Onda 1)"]
 
-    Auditoria --> M8 --> M11 --> M13 --> M14 --> M15 --> Onda2
+    Auditoria --> M8 --> M11 --> M14 --> M13 --> M15 --> Onda2
 ```

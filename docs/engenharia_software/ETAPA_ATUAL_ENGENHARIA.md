@@ -37,9 +37,9 @@ flowchart LR
 
 - **Núcleo Científico (`XCUT-02`):** `core`, `metrics`, `data`, `features` (estatística/seleção), `models`, `tuning`, `validation`, `stages`, `orchestration` e `statistics` operam 100% em Python stdlib + NumPy, com `matplotlib>=3.7.0` restrito à renderização visual (`features/visualization.py`, `reporting/figures.py` — `AD-033`) e `pandas>=2.0.0` restrito à preparação tabular (`reporting/tables.py` — `AD-034`).
 - **Evoluções `M8`–`M12` integradas:** estabilização de contratos e Nested CV `ADR-003` (`M8`), imputação/codificação intra-fold e `FINAL_HOLDOUT` (`M9`), visualização científica Matplotlib e relatórios `pt-BR` (`M10`), `train_metrics` opt-in (`M11.1`), KS drift e resíduos OOF via API Python (`M11.2`), caracterização estrutural ampliada / `dataset_meta_features` (`M11.3`), `PLANNED_PAIRS`/Pareto + `inner_fold_cache` + `ProcessPoolExecutor` (`M11.4`), e consolidação documental + exports públicos (`M12`).
-- **Marcos finais planejados para fechamento da Onda 1 (aprovados para execução TLC em [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md#44b-marcos-finais-planejados-para-conclusão-da-onda-1-m13m15)):**
-  1. **`M13` (`VAL-ENH-008`):** Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`expml stats run` e `expml quickrun`).
-  2. **`M14` (`SPEC-EXP-VIS` — `RF1.8`, `RF2.1` Grupo 2):** Visualização exploratória univariada (Etapa 1) e gráficos individuais de relação com o alvo (Etapa 2).
+- **Marcos finais planejados para fechamento da Onda 1 (ordem priorizada: `M14` → `M13` → `M15`, em [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md#44b-marcos-finais-planejados-para-conclusão-da-onda-1-m13m15)):**
+  1. **`M14` (`SPEC-EXP-VIS` — `RF1.8`, `RF2.1` Grupo 2) — Próximo Marco Prioritário:** Visualização exploratória univariada (Etapa 1) e gráficos individuais de relação com o alvo (Etapa 2).
+  2. **`M13` (`VAL-ENH-008`):** Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`expml stats run` e `expml quickrun`).
   3. **`M15` (`VAL-ENH-009` — `RF4.4`):** Controle de threads internas por modelo (`inner_model_threads`) via `n_jobs` de estimadores e variáveis de ambiente BLAS/OpenMP em workers de `ProcessPoolExecutor`.
 - **Validação externa:** Homologação científica pelo pesquisador em dados reais (`TA-POS.4` / `CA02`).
 
