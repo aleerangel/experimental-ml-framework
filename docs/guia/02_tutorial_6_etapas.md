@@ -5,7 +5,7 @@ O `experimental-ml` organiza todo experimento científico em **6 etapas metodol�
 - No **Modo Avançado** (APIs modulares ou subcomandos individuais da CLI), você pode customizar cada etapa detalhadamente.
 
 > [!TIP]
-> Para acompanhar todas as 6 etapas executando passo a passo em código vivo, abra o [Notebook 03 — Tour Completo pelas 6 Etapas](../../notebooks/03_tour_6_etapas.ipynb).
+> Para acompanhar todas as 6 etapas executando passo a passo em código vivo, abra o [Notebook 03 — Tour Completo pelas 6 Etapas](../../notebooks/03_tour_6_etapas.ipynb) ou siga o [Roteiro Completo em Blocos Independentes (Python e CLI)](04_roteiro_completo_python_cli.md).
 
 ```mermaid
 flowchart LR

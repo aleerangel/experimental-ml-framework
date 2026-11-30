@@ -133,8 +133,8 @@ T4 → T5 → T6
 **Requirement**: `GUIDE-05`, `GUIDE-06`
 
 **Done when**:
-- [ ] Links e status `RNF07` atualizados sem quebrar integridade documental
-- [ ] Gate check passes: `.venv/bin/pytest -q`
+- [x] Links e status `RNF07` atualizados sem quebrar integridade documental
+- [x] Gate check passes: `.venv/bin/pytest -q`
 
 **Tests**: integration
 **Gate**: build

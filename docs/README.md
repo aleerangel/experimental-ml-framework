@@ -26,8 +26,10 @@ Bem-vindo ao portal oficial do **Experimental ML Framework (`experimental-ml`)**
 - `[Intermediário]` **[Início Rápido: Básico vs. Controle Granular](guia/01_inicio_rapido.md)** — Quando sair do modo básico para o modo granular e exemplo completo em Python.
 
 ### Jornada 2 — Construindo Experimentos
-- `[Intermediário]` **[Tutorial Passo a Passo das 6 Etapas](guia/02_tutorial_6_etapas.md)** — O mínimo obrigatório vs. opções avançadas em cada uma das 6 etapas.
+- `[Intermediário]` **[Roteiro Completo em Blocos Independentes (Python e CLI)](guia/04_roteiro_completo_python_cli.md)** — Guia didático para Iniciação Científica (Etapas 1–6) com parada, inspeção e retomada em qualquer etapa.
+- `[Intermediário]` **[Tutorial Passo a Passo das 6 Etapas](guia/02_tutorial_6_etapas.md)** — Visão executiva: o mínimo obrigatório vs. opções avançadas em cada uma das 6 etapas.
 - `[Intermediário]` **[Notebook 03: Tour Completo pelas 6 Etapas](../notebooks/03_tour_6_etapas.ipynb)** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aleerangel/experimental-ml-framework/blob/main/notebooks/03_tour_6_etapas.ipynb)
+- `[Avançado]` **[Referência Completa de Configurações e Artefatos](referencia/configuracoes_completas.md)** — Obrigatório vs. opcional, valores válidos e mapa de diretórios por etapa.
 - `[Avançado]` **[Schemas JSON da CLI `expml`](referencia/cli_schemas_json.md)** — Modelos exatos para uso granular pela linha de comando.
 - `[Avançado]` **[Catálogo Completo da CLI `expml`](referencia/cli_catalogo.md)** — Todos os comandos, opções e códigos de saída (`0`, `1`, `2`).
 - `[Avançado]` **[Guia Prático 3: Validação Cruzada Agrupada (`GroupKFold`) e Holdout](guias_praticos/03_validacao_cruzada_agrupada_holdout.md)** *(veja também o [Notebook 02](../notebooks/02_classificacao_e_grupos_na_pratica.ipynb))*

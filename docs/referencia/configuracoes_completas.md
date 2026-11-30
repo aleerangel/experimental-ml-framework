@@ -2,6 +2,8 @@
 
 Este documento detalha a estrutura de diretórios de um experimento do `experimental-ml`, o que abrir primeiro após cada etapa e todos os campos (obrigatórios vs. opcionais e valores válidos) das 13 famílias de configuração em **Python** e **JSON/CLI**.
 
+> **Roteiro prático:** Para executar etapa por etapa em blocos independentes, consulte o [Roteiro Completo: Script Python e CLI](../guia/04_roteiro_completo_python_cli.md).
+
 ---
 
 ## 1. Estrutura de Diretórios do Experimento e Artefatos por Etapa
