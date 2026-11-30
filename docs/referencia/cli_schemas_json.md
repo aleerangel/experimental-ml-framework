@@ -81,9 +81,9 @@ Se não houver achados críticos no diagnóstico, você pode omitir `--rules` ou
 ]
 ```
 - **`estimator_factory`** aceita:
-  - Identificadores embutidos: `"DUMMY_BASELINE_MEAN"`, `"DUMMY_BASELINE_MEDIAN"`, `"DUMMY_BASELINE_MOST_FREQUENT"`, `"ANALYTICAL_BIOMETRIC"`.
+  - Identificadores embutidos: `"DUMMY_BASELINE_MEAN"`, `"DUMMY_BASELINE_MEDIAN"`, `"DUMMY_BASELINE_MOST_FREQUENT"`, `"DUMMY_BASELINE_UNIFORM"`, `"ANALYTICAL_BIOMETRIC"`.
   - Caminho Python importável no formato `"modulo:ClasseOuFabrica"` (ex.: `"meu_pacote.modelos:MeuRegressor"`).
-- **Campos opcionais:** `preprocessing` (`layer1_steps` e `layer2_steps` com `transformer_type` em `STANDARD_SCALER`, `MINMAX_SCALER`, `MAXABS_SCALER`, `ROBUST_SCALER`, `ANGULAR_SCALER`, `IMPUTER`, `ORDINAL_ENCODER`, `FREQUENCY_ENCODER`) e `search_spec` (`search_type` em `FIXED|GRID_SEARCH|RANDOM_SEARCH`, `param_space`, `optimization_metric`, `direction`, `inner_cv_folds`).
+- **Campos opcionais:** `preprocessing` (`layer1_steps` e `layer2_steps` com `{"step_id", "transformer_type", "parameters"}`, onde `transformer_type` aceita `"STANDARD"`, `"MINMAX"`, `"MAXABS"`, `"ROBUST"`, `"ANGULAR"`, `"NONE"`, `"IMPUTER"`, `"ORDINAL_ENCODER"`, `"FREQUENCY_ENCODER"`, `"PRECOMPUTED_KERNEL"`) e `search_spec` (`search_strategy` em `FIXED|GRID_SEARCH|RANDOM_SEARCH|CUSTOM_TUNER`, `param_grid`, `optimization_metric`, `direction`, `n_iter`, `inner_cv_folds`, `seed`).
 
 ---
 
