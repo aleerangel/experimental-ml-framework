@@ -84,8 +84,8 @@ T4 → T5 → T6
 **Requirement**: `GUIDE-01`, `GUIDE-02`
 
 **Done when**:
-- [ ] Etapas 1, 2 e 3 documentadas em blocos independentes Python + CLI explicando o quê, ordem, por quê e o que inspecionar
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
+- [x] Etapas 1, 2 e 3 documentadas em blocos independentes Python + CLI explicando o quê, ordem, por quê e o que inspecionar
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
 
 **Tests**: unit
 **Gate**: quick
