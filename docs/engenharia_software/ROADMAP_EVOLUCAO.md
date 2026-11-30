@@ -65,7 +65,7 @@ Conforme exigido pelo processo de engenharia, as evoluções mapeadas dividem-se
 ### 2.8. Categoria 8 — Melhorias de Documentação e Ferramentas de Desenvolvimento
 1. **Correção do Caminho de `PROCESSO_DE_ACEITE_DE_MARCOS.md` em `validate_verification.py` (`VAL-BUG-011`):** Ajustar a linha 370 do script TLC em `.agent/` e `.agents/` para incluir o prefixo `docs/`.
 2. **Sincronização de Nomenclatura em `ARQUITETURA_E_CONTRATOS.md` e Expansão de `cli_schemas_json.md` (`VAL-QUAL-004`):** Alinhar nomes de códigos de achados (§3.1) e enums (§3.4) com o código implementado após autorização do desenvolvedor.
-3. **Roteiro Didático Completo (Script Python e CLI) com Paridade Documental (`RNF07`):** Elaborar roteiro completo em blocos independentes (Etapas 1–6, permitindo parar após as Etapas 1–2) voltado a alunos de Iniciação Científica, ensinando todas as configurações necessárias, explicando a estrutura do experimento e localização dos artefatos por etapa, e garantindo paridade estrita entre documentação de CLI, documentação Python e código implementado. *(Aprovada em Engenharia de Requisitos; pronta para planejamento/TLC)*.
+3. **Roteiro Didático Completo (Script Python e CLI) com Paridade Documental (`RNF07`):** Elaborar roteiro completo em blocos independentes (Etapas 1–6, permitindo parar, inspecionar artefatos e retomar ao final de qualquer etapa) voltado a alunos de Iniciação Científica, ensinando todas as configurações necessárias, explicando a estrutura do experimento e localização dos artefatos por etapa, e garantindo paridade estrita entre documentação de CLI, documentação Python e código implementado. *(Aprovada em Engenharia de Requisitos; pronta para planejamento/TLC)*.
 
 ---
 
