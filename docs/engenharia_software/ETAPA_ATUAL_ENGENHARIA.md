@@ -4,7 +4,7 @@
 > **Data:** 30 de Novembro de 2026<br/>
 > **Repositório:** `experimental-ml-framework`<br/>
 > **Fase Atual:** **Fechamento Planejado da Onda 1 (`M13`–`M15`) & Validação Contínua do MVP**<br/>
-> **Estado Técnico:** Marcos `M1`–`M12` e `M14` integrados em `main` (`7423716`, **665 testes automatizados**; ressalva CLI `M11.2` encaminhada para `M13`)<br/>
+> **Estado Técnico:** Marcos `M1`–`M12` e `M14` integrados em `main` (`7423716`); **`M16` (`RNF07`) concluído e aprovado na branch `docs/m16-didactic-guide-parity` (668 testes automatizados**; ressalva CLI `M11.2` encaminhada para `M13`)<br/>
 > **Fontes Únicas da Verdade (SSOT):**
 > - **Histórico de Marcos e Aceite:** [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos)
 > - **Arquitetura, Contratos e Layout `src/`:** [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md)
