@@ -29,7 +29,7 @@ flowchart LR
 
 **Módulos:** `experimental_ml.data`, `experimental_ml.stages` (`verify_preparation_gate`)
 - `load_dataset` ingere a base em um `DatasetBundle` imutável com hashes SHA-256 tripartites (`raw_source_hash`, `schema_hash`, `dataset_hash`).
-- `profile_dataset` audita tipos semânticos, nulos e inconsistências; `create_preparation_plan` e `sanitize_dataset` aplicam regras determinísticas pré-partição gerando uma `SanitizedDatasetView`.
+- `profile_dataset` audita tipos semânticos, nulos e inconsistências (gerando também gráficos univariados `figures/profile_*.png` e relatórios `reports/dataset_profile.{md,html}` via `expml data profile` ou `run_experiment(..., generate_plots=True)`, controláveis por `--no-plots`, `--top-n`, `--columns` e `--all`); `create_preparation_plan` e `sanitize_dataset` aplicam regras determinísticas pré-partição gerando uma `SanitizedDatasetView`.
 
 **Comandos CLI (Etapa 1):**
 ```bash
@@ -49,7 +49,7 @@ expml data sanitize --experiment-dir exp_dir --force
 | **O Que Você Pode Customizar (Avançado)** | Comparar múltiplos `FeatureScenario` (`FIXED` vs. `DYNAMIC` com `TOP_K_RELEVANCE` ou `VARIANCE_THRESHOLD` ajustados estritamente dentro do treino) e medir estabilidade inter-dobras (`Jaccard` e `Kuncheva`). |
 
 **Módulos:** `experimental_ml.features`, `experimental_ml.stages` (`verify_scenarios_gate`)
-- `explore_features` rotula obrigatoriamente a análise exploratória global como `EXPLORATORY_FULL_DATA`, oferece `.summary()` (ranking único por atributo via média das magnitudes `mean(|valor|)`) em Python e gera relatórios limpos (`exploratory_features.md`/`.html` pronto para impressão/PDF), tabelas CSV (`exploratory_target_associations.csv`, `exploratory_redundancy_matrix.csv`) e gráficos PNG rotulados (`exploratory_target_associations.png`, `exploratory_redundancy_heatmap.png`).
+- `explore_features` rotula obrigatoriamente a análise exploratória global como `EXPLORATORY_FULL_DATA`, oferece `.summary()` (ranking único por atributo via média das magnitudes `mean(|valor|)`) em Python e gera relatórios limpos (`exploratory_features.md`/`.html` pronto para impressão/PDF), tabelas CSV (`exploratory_target_associations.csv`, `exploratory_redundancy_matrix.csv`) e gráficos PNG rotulados (`exploratory_target_associations.png`, `exploratory_redundancy_heatmap.png`, além dos gráficos individuais preditor × alvo `figures/target_rel_*.png` controláveis por `--no-plots`, `--top-n`, `--columns` e `--all`).
 - `validate_scenarios` impede que atributos pré-calculados entrem em cenários dinâmicos.
 
 **Comandos CLI (Etapa 2):**

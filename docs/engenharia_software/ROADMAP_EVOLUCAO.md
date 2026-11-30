@@ -1,7 +1,7 @@
 # Roadmap de Evolução e Avaliação Arquitetural — Experimental ML Framework
 
 **Data:** 30 de Novembro de 2026  
-**Estado:** `M1`–`M12` Concluídos e Integrados em `main` (`651 testes`) — Planejamento de Fechamento da Onda 1 (`M13`–`M15`)  
+**Estado:** `M1`–`M12` e `M14` Concluídos e Integrados em `main` (`7423716`, `665 testes`) — Planejamento de Fechamento da Onda 1 (`M13`, `M15`)  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [REGISTRO_DE_VALIDACAO_DO_MVP.md](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md)
 
 ---
@@ -220,13 +220,13 @@ O Marco `M12` (`m12-documentation-consolidation`) foi concluído, aprovado e int
 | **Dependências e Riscos** | Depende apenas do núcleo `M11.2` em `main`; tratar erro de integridade ou ausência de `raw_source` ao reconstruir `SanitizedDatasetView` em `cmd_stats.py` com código de saída `2` (`CLI-06`). |
 | **Critérios de Aceite** | `expml stats run` e `expml quickrun` com as flags geram `ks_drift_report.json` e `oof_residuals_diagnostics.json` consumíveis por `expml report`; sem flags, o comportamento padrão não muda; `CLI-10` e `CLI-11` preservados; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
-#### 2. Marco `M14` — Visualização Exploratória Univariada e Relação com o Alvo (`SPEC-EXP-VIS`)
+#### 2. Marco `M14` — Visualização Exploratória Univariada e Relação com o Alvo (`SPEC-EXP-VIS`) — *Concluído em `main`*
 
 | Campo | Definição |
 | :--- | :--- |
-| **Identificador** | `M14` (branch sugerida: `feat/m14-exploratory-visualizations`) |
+| **Identificador** | `M14` (`feat/m14-exploratory-visualizations` → integrado em `main` via `7423716`) |
 | **Motivação / Objetivo** | Atender aos requisitos `RF1.8` e `RF2.1` (Grupo 2), permitindo inspeção visual de distribuições univariadas na Etapa 1 e de relações preditor × alvo na Etapa 2, reutilizando a infraestrutura Matplotlib OO (`AD-033`). |
-| **Estado Atual** | Etapa 1 emite apenas JSONs; Etapa 2 emite apenas os 2 gráficos agregados (`exploratory_target_associations.png`, `exploratory_redundancy_heatmap.png`), 2 CSVs e `exploratory_features.{md,html}`. |
+| **Estado Atual** | Concluído, aprovado (`PASS` / `APROVADO`) e integrado em `main` (`7423716`, `665 testes`). |
 | **Escopo** | • **Etapa 1 (`RF1.8`):** PNGs univariados (histograma + boxplot para numéricos/alvo regressão; barras de frequência com limite em alta cardinalidade; proporção de classes) com seleção por ordem original até `top_n` ou `columns`/`all`, tratamento seguro de `NaN`/constantes e relatório `.md`/`.html`.<br/>• **Etapa 2 (`RF2.1` Grupo 2):** PNGs de Relação com o Alvo (dispersão em regressão; boxplots por classe / barras de proporção em classificação), selecionando até `top_n` pelo ranking `mean_abs` ou `columns`/`all`, integrados a `exploratory_features.{md,html}` com aviso explícito de que associação visual ≠ importância preditiva.<br/>• Exposição na CLI (`expml data profile`, `expml features explore`, `expml quickrun`) e em `run_experiment`. |
 | **Fora do Escopo** | Camada gráfica paralela, alteração de `dataset_hash`/`dataset_profile.json` ou criação automática de `scenarios.json` (`CA-E2-01`), e destaque de candidatas a descarte (alocado na Onda 2). |
 | **Requisitos / Módulos** | `RF1.8`, `RF2.1`, `AD-033`, `CA-E1-01`, `CA-E2-01`, `XCUT-02`, `CLI-10`, `CLI-11` — `features/visualization.py`, `data/`, `cli/{main.py, cmd_data.py, cmd_features.py, cmd_init.py}`, `pipeline.py`, `docs/`, `tests/`. |
@@ -267,8 +267,8 @@ flowchart TD
     Auditoria["Auditoria Geral e Base de Validação Contínua<br/>(Concluída em 24/11/2026)"]
     M8["Marcos M8–M10: Estabilização, Intra-Fold e Visualização<br/>(Concluídos em main)"]
     M11["Marcos M11.1–M12: Diagnósticos Onda 1 e Consolidação<br/>(Concluídos em main — 08f64fa)"]
-    M14["Marco M14 (Próximo Prioritário): Visualização Exploratória (RF1.8 / RF2.1)"]
-    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008)"]
+    M14["Marco M14: Visualização Exploratória (RF1.8 / RF2.1)<br/>(Concluído em main — 7423716)"]
+    M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4)"]
     Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação da Onda 1)"]
 
