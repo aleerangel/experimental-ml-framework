@@ -68,8 +68,8 @@ T4 → T5 → T6
 **Requirement**: `GUIDE-03`, `GUIDE-04`
 
 **Done when**:
-- [ ] Todas as 13 configurações exigidas e os 8 diretórios de experimento documentados com paridade exata contra `src/`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
+- [x] Todas as 13 configurações exigidas e os 8 diretórios de experimento documentados com paridade exata contra `src/`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
 
 **Tests**: unit
 **Gate**: quick
