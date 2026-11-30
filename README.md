@@ -13,7 +13,7 @@ Um dos principais objetivos do framework é **democratizar o acesso à pesquisa 
 
 ## Fase Atual do Projeto
 > **Status:** **Validação Contínua do MVP (Onda 1)** — identificando correções/melhorias e definindo o escopo da **Segunda Onda (`Onda 2`)**.
-Após os marcos `M1`–`M11` (**651 testes aprovados**), atuamos na validação prática em dados reais ([Plano de Validação](docs/engenharia_software/PLANO_DE_VALIDACAO_DO_MVP.md) | [Registro de Achados](docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md)), consolidação diagnóstica da Onda 1 e definição de escopo da **Segunda Onda (`Onda 2`)** ([Roadmap](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Estado Atual](docs/engenharia_software/ETAPA_ATUAL_ENGENHARIA.md)).
+Após os marcos `M1`–`M14` (**665 testes aprovados**), atuamos na validação prática em dados reais ([Plano de Validação](docs/engenharia_software/PLANO_DE_VALIDACAO_DO_MVP.md) | [Registro de Achados](docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md)), consolidação diagnóstica da Onda 1 e definição de escopo da **Segunda Onda (`Onda 2`)** ([Roadmap](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Estado Atual](docs/engenharia_software/ETAPA_ATUAL_ENGENHARIA.md)).
 
 ---
 
@@ -144,7 +144,7 @@ experimental-ml-framework/
 │       ├── statistics/                  # Consolidação, inferência pareada, Pareto e síntese (Nível 5)
 │       ├── tuning/                      # Particionamento interno e Nested CV (Nível 3)
 │       └── validation/                  # Particionamento compartilhado e validação matemática (Nível 2)
-├── tests/                               # Suíte de testes automatizados (651 verificações)
+├── tests/                               # Suíte de testes automatizados (665 verificações)
 │   ├── integration/                     # Testes de integração transversal e subprocessos
 │   ├── test_smoke.py                    # Testes de fumaça da CLI e metadados de empacotamento
 │   └── unit/                            # Testes unitários e de integridade documental

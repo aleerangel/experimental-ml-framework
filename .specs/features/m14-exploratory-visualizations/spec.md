@@ -111,16 +111,16 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| VIS-01 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Specify | Pending |
-| VIS-02 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Specify | Pending |
-| VIS-03 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Specify | Pending |
-| VIS-04 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Specify | Pending |
-| VIS-05 | P1: Relação com o Alvo (Etapa 2 — `RF2.1` Grupo 2) | Specify | Pending |
-| VIS-06 | P1: Relação com o Alvo (Etapa 2 — `RF2.1` Grupo 2) | Specify | Pending |
-| VIS-07 | P1: Relação com o Alvo (Etapa 2 — `RF2.1` Grupo 2) | Specify | Pending |
-| VIS-08 | P2: Pureza Arquitetural e CLI (`XCUT-02`, `CLI-10`, `CLI-11`) | Specify | Pending |
+| VIS-01 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Execute | Verified |
+| VIS-02 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Execute | Verified |
+| VIS-03 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Execute | Verified |
+| VIS-04 | P1: Visualização Univariada (Etapa 1 — `RF1.8`) | Execute | Verified |
+| VIS-05 | P1: Relação com o Alvo (Etapa 2 — `RF2.1` Grupo 2) | Execute | Verified |
+| VIS-06 | P1: Relação com o Alvo (Etapa 2 — `RF2.1` Grupo 2) | Execute | Verified |
+| VIS-07 | P1: Relação com o Alvo (Etapa 2 — `RF2.1` Grupo 2) | Execute | Verified |
+| VIS-08 | P2: Pureza Arquitetural e CLI (`XCUT-02`, `CLI-10`, `CLI-11`) | Execute | Verified |
 
-**Coverage:** 8 total, 0 mapped to tasks, 8 unmapped ⚠️
+**Coverage:** 8 total, 8 mapped to tasks, 0 unmapped
 
 ---
 
