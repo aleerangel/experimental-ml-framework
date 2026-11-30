@@ -235,6 +235,8 @@ def run_experiment(
     comparison_scope: ComparisonScope = ComparisonScope.ALL_PAIRWISE,
     planned_pairs: Sequence[tuple[tuple[str, str], tuple[str, str]]] = (),
     pareto_objectives: Sequence[ObjectiveSpec] | None = None,
+    generate_plots: bool = True,
+    plot_top_n: int = 10,
 ) -> ExperimentRunSummary:
     """Executa ponta a ponta as Etapas 1 a 6 de forma segura e reproduzível.
 
@@ -273,6 +275,10 @@ def run_experiment(
     )
     use_extended = bool(extended_stats or export_meta_features)
     profile = profile_dataset(bundle, extended_stats=use_extended)
+    if generate_plots:
+        from experimental_ml.features.visualization import generate_stage1_profile_visuals
+
+        generate_stage1_profile_visuals(bundle, profile, exp_dir, top_n=plot_top_n)
     prep_plan = create_preparation_plan(profile, list(rules))
     if prep_plan.status != "READY":
         issues = "; ".join(f"{u.finding_code} ({u.column or 'dataset'})" for u in prep_plan.unresolved_findings)
@@ -528,22 +534,45 @@ def run_experiment(
         write_json_atomic(exp_dir / "dataset_meta_features.json", meta_features, overwrite=force)
     reports_dir = exp_dir / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
-    from experimental_ml.features.visualization import (
-        render_exploratory_redundancy_heatmap,
-        render_exploratory_target_chart,
-    )
+    if generate_plots:
+        figures_dir = exp_dir / "figures"
+        figures_dir.mkdir(parents=True, exist_ok=True)
+        from experimental_ml.features.visualization import (
+            generate_stage2_target_relationship_visuals,
+            render_exploratory_redundancy_heatmap,
+            render_exploratory_target_chart,
+        )
 
-    (reports_dir / "exploratory_target.png").write_bytes(render_exploratory_target_chart(exp_report, fmt="png"))
-    (reports_dir / "exploratory_redundancy.png").write_bytes(render_exploratory_redundancy_heatmap(exp_report, fmt="png"))
-    exp_fig_paths = ("exploratory_target.png", "exploratory_redundancy.png")
-    (reports_dir / "exploratory_features.md").write_text(
-        render_exploratory_report(exp_report, fmt="markdown", figure_paths=exp_fig_paths),
-        encoding="utf-8",
-    )
-    (reports_dir / "exploratory_features.html").write_text(
-        render_exploratory_report(exp_report, fmt="html", figure_paths=exp_fig_paths),
-        encoding="utf-8",
-    )
+        (reports_dir / "exploratory_target.png").write_bytes(render_exploratory_target_chart(exp_report, fmt="png"))
+        (reports_dir / "exploratory_redundancy.png").write_bytes(render_exploratory_redundancy_heatmap(exp_report, fmt="png"))
+        g2_res = generate_stage2_target_relationship_visuals(
+            view, exp_report, figures_dir, top_n=plot_top_n
+        )
+        target_rel_figures = [
+            (feat, f"../figures/{png_path.name}", kind)
+            for feat, png_path, kind in g2_res.generated
+        ]
+        exp_fig_paths = ("exploratory_target.png", "exploratory_redundancy.png")
+        (reports_dir / "exploratory_features.md").write_text(
+            render_exploratory_report(
+                exp_report,
+                fmt="markdown",
+                figure_paths=exp_fig_paths,
+                target_rel_figures=target_rel_figures,
+                omitted_target_figures=g2_res.omitted,
+            ),
+            encoding="utf-8",
+        )
+        (reports_dir / "exploratory_features.html").write_text(
+            render_exploratory_report(
+                exp_report,
+                fmt="html",
+                figure_paths=exp_fig_paths,
+                target_rel_figures=target_rel_figures,
+                omitted_target_figures=g2_res.omitted,
+            ),
+            encoding="utf-8",
+        )
 
     save_statistics_artifacts(exp_dir / "statistics", cons, suit, comp, conc, pareto=pareto, force=force)
 

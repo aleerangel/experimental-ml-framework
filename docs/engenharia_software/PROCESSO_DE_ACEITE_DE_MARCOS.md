@@ -124,5 +124,6 @@ O processo de aceite integra-se às fases do TLC:
 | **Caracterização Ampliada (`M11.3`)** | `m11-3-dataset-characterization` | Concluída (`T1`–`T4`) | 647/647 Aprovados | Aprovado (`PASS`) | Executada (`main`: `6a8394f`) | **Aprovado** |
 | **Fechamento Onda 1 (`M11.4`)** | `m11-4-wave1-polish` | Concluída (`T1`–`T3`) | 651/651 Aprovados | Aprovado (`PASS`) | Integrada em `main` | **Aprovado** |
 | **Consolidação Documental (`M12`)** | `m12-documentation-consolidation` | Concluída (`T1`–`T6` + `6cbbcb7`) | 651/651 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m12-consolidation-alignment`) | **Aprovado** |
+| **Visualização Exploratória (`M14`)** | `m14-exploratory-visualizations` | Concluída (`T1`–`T6`) | 665/665 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`feat/m14-exploratory-visualizations`) | **Aprovado** |
 | **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`PLANO_DE_VALIDACAO_DO_MVP.md`](./PLANO_DE_VALIDACAO_DO_MVP.md) / [`REGISTRO_DE_VALIDACAO_DO_MVP.md`](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | Em andamento (Pesquisador) | 651/651 base | — | Em execução contínua em dados reais | **Em Validação** |
 

@@ -357,14 +357,22 @@
 - **Date**: 2026-11-28
 - **Status**: active
 
+### AD-041: Visualização Exploratória Univariada e Relação com o Alvo (`M14` / `SPEC-EXP-VIS`)
+- **Decision**: (1) Gerar gráficos univariados (`RF1.8`: `figures/profile_*.png` + `reports/dataset_profile.{md,html}`) e gráficos de Relação com o Alvo (`RF2.1` Grupo 2: `figures/target_rel_*.png` integrados a `reports/exploratory_features.{md,html}`) por padrão em `expml data profile`, `expml features explore`, `expml quickrun` e `run_experiment`, com desativação explícita via `--no-plots` / `generate_plots=False`; (2) Adotar `top_n=10` por padrão (ordem original + `target_col` sempre incluído na Etapa 1; ranking `mean_abs` na Etapa 2); (3) Limitar cardinalidade em `15` categorias: na Etapa 1 agrupar excedentes em `"Outros"`; na Etapa 2 (Grupo 2) nunca converter categorias para números e omitir + registrar gráficos que excedam `15` categorias sem agrupamento arbitrário; (4) Manter toda a renderização em `features/visualization.py` (`AD-033`) sem dependência de `data/` para `features/` ou `matplotlib`.
+- **Reason**: Atender `RF1.8` e `RF2.1` Grupo 2 preservando `XCUT-02`, `CA-E1-01` (`dataset_hash` e `dataset_profile.json` inalterados) e `CA-E2-01` (sem criar `scenarios.json`).
+- **Trade-off**: Bases com alta cardinalidade (>15) têm gráficos bivariados omitidos e registrados no relatório em vez de agrupados.
+- **Scope**: `features/visualization.py`, `cli/{main,cmd_data,cmd_features,cmd_init}.py`, `pipeline.py`, `docs/`.
+- **Date**: 2026-11-30
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: Marco `M12` (`m12-documentation-consolidation`) Concluído, Verificado (`PASS`) e Aprovado
-- **Phase / Task**: `M12` concluído (`T1`–`T6` + `6cbbcb7`, `651 passed`, `verification.md: PASS`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
+- **Feature**: Marco `M14` (`m14-exploratory-visualizations`) Concluído, Verificado (`PASS`) e Aprovado
+- **Phase / Task**: `M14` concluído (`T1`–`T6`, `665 passed`, `verification.md: PASS`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
 - **Completed**:
-  - `M8`, `M9`, `M10`, `M11.1`, `M11.2`, `M11.3` e `M11.4` integrados em `main`.
-  - `M12` (`docs/m12-consolidation-alignment`) aprovado e verificado (`D1`–`D5` cumpridas, `651 passed`).
-- **In-progress**: Merge da branch `docs/m12-consolidation-alignment` em `main` pelo desenvolvedor.
-- **Next step**: Validação experimental contínua da Onda 1 (`CA02`) e eventual implementação futura de `VAL-ENH-008` (flags CLI de `M11.2`, `D2`).
+  - `M1`–`M12` integrados em `main`.
+  - `M14` (`feat/m14-exploratory-visualizations`) implementado, verificado (`PASS`) e aprovado (`665 passed`).
+- **In-progress**: Merge da branch `feat/m14-exploratory-visualizations` em `main` pelo desenvolvedor.
+- **Next step**: Iniciar Marco `M13` (`VAL-ENH-008`, paridade CLI `M11.2`) após autorização.
 - **Blockers**: none
-- **Branch**: docs/m12-consolidation-alignment
+- **Branch**: feat/m14-exploratory-visualizations
