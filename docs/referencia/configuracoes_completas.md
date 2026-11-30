@@ -10,9 +10,9 @@ Ao executar as etapas em um diretório `exp_dir/`, o framework organiza os arqui
 
 | Pasta | Etapa Geradora | O que contém | O que abrir primeiro |
 | :--- | :---: | :--- | :--- |
-| `data/` | Etapa 1 | `dataset_descriptor.json`, `dataset_profile.json`, `preparation_plan.json`, `sanitized_view.json` | `reports/dataset_profile.html` (visão visual) e `data/dataset_profile.json` (achados) |
-| `configuration/` | Etapas 2 e 3 | `scenarios.json`, `models.json` | `configuration/scenarios.json` e `configuration/models.json` |
-| `partitions/` | Etapa 4A | `partition_plan.json`, `splits.csv.gz`, `splits_schema.json` | `partitions/partition_plan.json` (resumo de dobras e regime) |
+| `data/` | Etapa 1 | `dataset_descriptor.json`, `dataset_profile.json`, `sanitized_view.json` | `reports/dataset_profile.html` (visão visual) e `data/dataset_profile.json` (achados) |
+| `configuration/` | Etapas 1, 2 e 3 | `preparation_plan.json`, `scenarios.json`, `models.json` | `configuration/preparation_plan.json`, `scenarios.json` e `models.json` |
+| `partitions/` | Etapa 4A | `partition_plan.json`, `splits.csv.gz`, `splits.schema.json` | `partitions/partition_plan.json` (resumo de dobras e regime) |
 | `runs/` | Etapa 4B | `execution_state.json`, `cells/*.json`, `oof/oof_*.json` | `runs/execution_state.json` (status `COMPLETED`/`FAILED` por célula) |
 | `statistics/` | Etapa 5 | `descriptive_consolidation.json`, `method_suitability.json`, `statistical_comparisons.json`, `pareto_frontier.json`, `structured_conclusion.json`, `ks_drift_report.json` *(opcional)*, `oof_residuals_diagnostics.json` *(opcional)* | `statistics/structured_conclusion.json` (resumo estatístico e líder observado) |
 | `reports/` | Etapas 1, 2 e 6 | `dataset_profile.{md,html}`, `exploratory_features.{json,md,html,csv}`, `report.{md,html}`, `tables/*` | `reports/report.html` (relatório final) ou `reports/exploratory_features.html` (Etapa 2) |

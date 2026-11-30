@@ -100,9 +100,9 @@ T4 → T5 → T6
 **Requirement**: `GUIDE-01`, `GUIDE-02`
 
 **Done when**:
-- [ ] Etapas 4A, 4B, 5 e 6 documentadas com parada/inspeção/retomada em Python e CLI
-- [ ] Bloco `# executable-smoke-test` válido incluído no guia
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
+- [x] Etapas 4A, 4B, 5 e 6 documentadas com parada/inspeção/retomada em Python e CLI
+- [x] Bloco `# executable-smoke-test` válido incluído no guia
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
 
 **Tests**: unit
 **Gate**: quick
