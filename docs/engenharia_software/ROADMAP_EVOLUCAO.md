@@ -18,7 +18,7 @@ Com a conclusão dos marcos `M1` a `M11.4` (`651 testes automatizados`), a evolu
 ## 2. Categorização Completa das Evoluções Identificadas (Etapa V)
 
 > [!NOTE]
-> **Contexto Histórico (Pré-`M8`–`M12`):** As subseções `2.1`–`2.8` e a Seção `3` preservam o levantamento original da auditoria que deu origem aos marcos `M8`–`M12` (já concluídos em `main`). Os únicos itens da Onda 1 ainda pendentes de execução após `M12` estão consolidados na Seção [`4.4b`](#44b-marcos-finais-planejados-para-conclusão-da-onda-1-m13m15) (`M13`, `M14` e `M15`).
+> **Contexto Histórico (Pré-`M8`–`M12`):** As subseções `2.1`–`2.8` e a Seção `3` preservam o levantamento original da auditoria que deu origem aos marcos `M8`–`M12` (já concluídos em `main`). Os únicos itens da Onda 1 ainda pendentes de execução após `M12` estão consolidados na Seção [`4.4b`](#44b-marcos-finais-planejados-para-conclusão-da-onda-1-m13m15-m17) (`M13`, `M15` e `M17`).
 
 Conforme exigido pelo processo de engenharia, as evoluções mapeadas dividem-se em oito categorias distintas:
 
