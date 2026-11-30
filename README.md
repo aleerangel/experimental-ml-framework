@@ -13,7 +13,7 @@ Um dos principais objetivos do framework é **democratizar o acesso à pesquisa 
 
 ## Fase Atual do Projeto
 > **Status:** **Validação Contínua do MVP (Onda 1)** — identificando correções/melhorias e definindo o escopo da **Segunda Onda (`Onda 2`)**.
-Após os marcos `M1`–`M14` (**665 testes aprovados**), atuamos na validação prática em dados reais ([Plano de Validação](docs/engenharia_software/PLANO_DE_VALIDACAO_DO_MVP.md) | [Registro de Achados](docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md)), consolidação diagnóstica da Onda 1 e definição de escopo da **Segunda Onda (`Onda 2`)** ([Roadmap](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Estado Atual](docs/engenharia_software/ETAPA_ATUAL_ENGENHARIA.md)).
+Após os marcos `M1`–`M14` e `M16` (**668 testes aprovados**), atuamos na validação prática em dados reais ([Plano de Validação](docs/engenharia_software/PLANO_DE_VALIDACAO_DO_MVP.md) | [Registro de Achados](docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md)), consolidação diagnóstica da Onda 1 e definição de escopo da **Segunda Onda (`Onda 2`)** ([Roadmap](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Estado Atual](docs/engenharia_software/ETAPA_ATUAL_ENGENHARIA.md)).
 
 ---
 
@@ -81,6 +81,7 @@ expml report export --experiment-dir exp_dir --mode full_package --output-dir pa
 - **[Início Rápido (5 Passos)](docs/guia/01_inicio_rapido.md):** Instalação, fluxo CLI mínimo e exemplo Python executável.
 - **[Tutorial das 6 Etapas](docs/guia/02_tutorial_6_etapas.md):** Guia passo a passo da preparação ao empacotamento, com portões de estágio e garantias anti-leakage.
 - **[Interpretando Resultados Científicos](docs/guia/03_interpretando_resultados.md):** Guia prático de métricas, cobertura, testes pareados, Pareto e não-equivalência.
+- **[Roteiro Completo (Python & CLI)](docs/guia/04_roteiro_completo_python_cli.md):** Passo a passo das Etapas 1 a 6 lado a lado em Python e CLI, com inspeção de artefatos e parada autônoma.
 - **Guias Práticos (Cenários Avançados):**
   - [Modelos Analíticos (`requires_fit=False`) vs. Treinados](docs/guias_praticos/01_modelos_analiticos_vs_treinados.md)
   - [Métricas Quânticas (`KTA`) e Probabilísticas (`ROC-AUC`, `Log-Loss`)](docs/guias_praticos/02_metricas_quanticas_e_probabilisticas.md)
@@ -99,6 +100,7 @@ expml report export --experiment-dir exp_dir --mode full_package --output-dir pa
 
 ### Referência Técnica
 - **[Schemas JSON da CLI `expml`](docs/referencia/cli_schemas_json.md):** Modelos exatos de `schema.json`, `rules.json`, `scenarios.json`, `models.json` e `partition.json`.
+- **[Configurações Completas e Mapa de Artefatos](docs/referencia/configuracoes_completas.md):** Parâmetros detalhados das funções/CLI e árvore canônica de arquivos gerados por etapa.
 - **[Catálogo da API Python Pública](docs/referencia/api_python.md):** Fachada `run_experiment` e contratos dos 11 subpacotes públicos exportados.
 - **[Catálogo Completo da CLI `expml`](docs/referencia/cli_catalogo.md):** Comandos, subcomandos e convenção oficial de códigos de saída (`0`, `1`, `2`).
 
@@ -151,8 +153,6 @@ experimental-ml-framework/
 ├── pyproject.toml                       # Configuração de build (Hatchling) e dependências
 └── README.md                            # Apresentação executiva e mapa de navegação
 ```
-
----
 
 ## Licença
 

@@ -1,7 +1,7 @@
 # Roadmap de Evolução e Avaliação Arquitetural — Experimental ML Framework
 
 **Data:** 30 de Novembro de 2026  
-**Estado:** `M1`–`M12` e `M14` Concluídos e Integrados em `main` (`7423716`, `665 testes`) — Planejamento de Fechamento da Onda 1 (`M13`, `M15`)  
+**Estado:** `M1`–`M12`, `M14` e `M16` Concluídos e Integrados em `main` (`1474fb8`, `668 testes`) — Planejamento de Fechamento da Onda 1 (`M13`, `M15`)  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [REGISTRO_DE_VALIDACAO_DO_MVP.md](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md)
 
 ---
