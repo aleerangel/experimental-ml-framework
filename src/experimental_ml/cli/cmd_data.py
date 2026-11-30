@@ -110,6 +110,21 @@ def _resolve_csv_format(schema_path: Path | str, args: argparse.Namespace) -> Cs
     )
 
 
+def _parse_columns_arg(raw_columns: object) -> list[str] | None:
+    if raw_columns is None:
+        return None
+    if isinstance(raw_columns, str):
+        items = [c.strip() for c in raw_columns.split(",") if c.strip()]
+        return items or None
+    items = []
+    for entry in raw_columns:  # type: ignore[union-attr]
+        for part in str(entry).split(","):
+            s = part.strip()
+            if s:
+                items.append(s)
+    return items or None
+
+
 def handle_data_profile(args: argparse.Namespace) -> int:
     """Handle 'expml data profile'."""
     data_path = Path(args.data).resolve()
@@ -123,6 +138,16 @@ def handle_data_profile(args: argparse.Namespace) -> int:
     csv_format = _resolve_csv_format(schema_path, args)
     bundle = load_dataset(str(data_path), schema=schema, csv_format=csv_format)
     profile = profile_dataset(bundle)
+
+    no_plots = bool(getattr(args, "no_plots", False))
+    top_n = int(getattr(args, "top_n", 10))
+    columns = _parse_columns_arg(getattr(args, "columns", None))
+    select_all = bool(getattr(args, "select_all", False))
+
+    if not no_plots:
+        from experimental_ml.features.visualization import select_univariate_columns
+
+        select_univariate_columns(bundle, top_n=top_n, columns=columns, select_all=select_all)
 
     desc = DatasetDescriptor(
         dataset_hash=bundle.dataset_hash,
@@ -146,8 +171,28 @@ def handle_data_profile(args: argparse.Namespace) -> int:
     write_json_atomic(desc_file, dataset_descriptor_to_dict(desc), overwrite=args.force)
     write_json_atomic(prof_file, dataset_profile_to_dict(profile), overwrite=args.force)
 
+    visual_info = ""
+    if not no_plots:
+        from experimental_ml.features.visualization import generate_stage1_profile_visuals
+
+        vis = generate_stage1_profile_visuals(
+            bundle,
+            profile,
+            output_dir,
+            top_n=top_n,
+            columns=columns,
+            select_all=select_all,
+        )
+        visual_info = (
+            f"Profile visuals: {len(vis.figure_paths)} PNG(s), "
+            f"{vis.markdown_path.relative_to(output_dir)}, "
+            f"{vis.html_path.relative_to(output_dir)}\n"
+        )
+
     # CLI-01 & CLI-11: print dimensions and findings without raw hash digests
     sys.stdout.write(f"Dataset profiled: {profile.n_rows} rows x {profile.n_cols} columns\n")
+    if visual_info:
+        sys.stdout.write(visual_info)
     if profile.findings:
         sys.stdout.write(f"Findings identified ({len(profile.findings)}):\n")
         for f in profile.findings:

@@ -112,6 +112,10 @@ def build_parser() -> argparse.ArgumentParser:
     profile_p.add_argument("--schema", required=True, help="Path to schema JSON file.")
     profile_p.add_argument("--output-dir", required=True, help="Path to output experiment directory.")
     profile_p.add_argument("--force", action="store_true", help="Overwrite existing output artifacts.")
+    profile_p.add_argument("--no-plots", action="store_true", help="Disable Stage 1 univariate PNG and report generation.")
+    profile_p.add_argument("--top-n", type=int, default=10, help="Max predictors to plot in original column order (default: 10).")
+    profile_p.add_argument("--columns", nargs="+", default=None, help="Explicit column names (comma or space separated) to plot.")
+    profile_p.add_argument("--all", dest="select_all", action="store_true", help="Plot all predictors and target column.")
     _add_csv_format_args(profile_p)
 
     # data sanitize

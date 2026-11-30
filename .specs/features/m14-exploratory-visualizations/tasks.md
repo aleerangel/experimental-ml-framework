@@ -91,10 +91,10 @@ T5 → T6
 **Requirement**: `VIS-01`, `VIS-02`, `VIS-03`, `VIS-04`, `VIS-08`
 
 **Done when**:
-- [ ] `expml data profile` gera `figures/profile_*.png` e `reports/dataset_profile.{md,html}` por padrão e omite com `--no-plots`
-- [ ] `--top-n`, `--columns`, `--all` e erros (`--columns` + `--all`, coluna desconhecida, `top_n <= 0`) retornam exit code `2`
-- [ ] `dataset_hash` e `dataset_profile.json` preservados e nenhum hash no `stdout`
-- [ ] Gate check passes: `.venv/bin/pytest tests/integration/cli/test_m14_data_profile_visuals.py -q`
+- [x] `expml data profile` gera `figures/profile_*.png` e `reports/dataset_profile.{md,html}` por padrão e omite com `--no-plots`
+- [x] `--top-n`, `--columns`, `--all` e erros (`--columns` + `--all`, coluna desconhecida, `top_n <= 0`) retornam exit code `2`
+- [x] `dataset_hash` e `dataset_profile.json` preservados e nenhum hash no `stdout`
+- [x] Gate check passes: `.venv/bin/pytest tests/integration/cli/test_m14_data_profile_visuals.py -q`
 
 **Tests**: integration
 **Gate**: full
