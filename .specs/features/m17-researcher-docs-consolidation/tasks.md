@@ -128,8 +128,8 @@ T3 → T4 → T5 → T6
 **Requirement**: `CONS-05`
 
 **Done when**:
-- [ ] Gate check passes: `.venv/bin/pytest -q`
-- [ ] Zero alterações em `src/experimental_ml/`
+- [x] Gate check passes: `.venv/bin/pytest -q`
+- [x] Zero alterações em `src/experimental_ml/`
 
 **Tests**: integration
 **Gate**: build
