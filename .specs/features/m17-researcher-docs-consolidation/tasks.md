@@ -79,8 +79,8 @@ T3 → T4 → T5 → T6
 **Requirement**: `CONS-01`, `CONS-03`
 
 **Done when**:
-- [ ] Todos os comandos `build_parser()`, schemas JSON, 13 configurações e 8 diretórios documentados sem duplicar o tutorial
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
+- [x] Todos os comandos `build_parser()`, schemas JSON, 13 configurações e 8 diretórios documentados sem duplicar o tutorial
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
 
 **Tests**: unit
 **Gate**: quick
