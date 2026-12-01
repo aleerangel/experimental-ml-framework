@@ -63,8 +63,8 @@ T3 → T4 → T5 → T6
 **Requirement**: `CONS-01`, `CONS-03`
 
 **Done when**:
-- [ ] `guia_resultados_estatistica.md` e `referencia_api_python.md` criados com links válidos e snippets válidos
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
+- [x] `guia_resultados_estatistica.md` e `referencia_api_python.md` criados com links válidos e snippets válidos
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
 
 **Tests**: unit
 **Gate**: quick
