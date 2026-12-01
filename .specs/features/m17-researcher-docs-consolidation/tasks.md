@@ -176,6 +176,6 @@ Proof: run doc_integrity | test_m17_zero_src_changes PASSED
 ## Handoff
 
 - **Feature**: `m17-researcher-docs-consolidation` (`M17` / `RNF07`)
-- **Phase**: Verify (independent Verifier dispatched)
-- **Dispatched**: Verifier (`self`) at `058afe1`
-- **Next**: Aguardar retorno do Verifier, registrar `RESULTS.md`, atualizar governança e validar `validate_verification.py m17-researcher-docs-consolidation`.
+- **Phase**: Complete (Verificação `PASS` com achados fechados em `d3be05a`/`b14e454` e Aceite `APROVADO`)
+- **Dispatched**: Verifier (`self`) at `058afe1` — returned (`FAIL` -> 3 findings closed in `d3be05a`, `b14e454`)
+- **Next**: Aguardar instrução para merge em `main` ou início do próximo marco (`M13` / `M15`).

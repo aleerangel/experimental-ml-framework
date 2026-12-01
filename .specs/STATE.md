@@ -371,17 +371,24 @@
 - **Trade-off**: Quando `M13` e `M15` forem implementados, suas novas flags CLI/API deverão ser adicionadas ao guia e à referência.
 - **Scope**: `docs/guia/`, `docs/referencia/`, `docs/README.md`, `README.md`, `tests/unit/test_documentation_integrity.py`.
 - **Date**: 2026-11-30
+- **Status**: superseded by AD-043
+
+### AD-043: Consolidação e Enxugamento da Documentação do Pesquisador (`M17` / `RNF07`)
+- **Decision**: Consolidar toda a documentação ativa do pesquisador em exatamente 5 documentos na raiz de `docs/` (`docs/README.md`, `docs/guia_pratico_6_etapas.md`, `docs/guia_resultados_estatistica.md`, `docs/referencia_cli_configuracoes.md`, `docs/referencia_api_python.md`) + `docs/REFERENCIAS_E_FUNDAMENTACAO.md`, removendo `docs/guia/`, `docs/referencia/` e `docs/guias_praticos/` da árvore ativa (preservados no histórico Git) e atualizando `README.md`, `notebooks/03_tour_6_etapas.ipynb`, `ESPECIFICACAO_REQUISITOS.md` (`RNF07`), `test_documentation_integrity.py` e `test_m11_4_wave1_polish_e2e.py`.
+- **Reason**: Eliminar a fragmentação em 20 arquivos preservando integralmente `RNF07` e a paridade estrita CLI ↔ Python ↔ `src/` antes de `M13` e `M15`.
+- **Trade-off**: Guias temáticos avançados (`01`–`08`) ficam preservados no histórico Git até eventual retomada futura.
+- **Scope**: `docs/`, `README.md`, `notebooks/03_tour_6_etapas.ipynb`, `tests/unit/test_documentation_integrity.py`, `tests/integration/reporting/test_m11_4_wave1_polish_e2e.py`.
+- **Date**: 2026-12-01
 - **Status**: active
 
 ## Handoff
 
-- **Feature**: Marco `M16` (`m16-didactic-guide-parity`) Concluído, Verificado (`PASS`) e Aprovado
-- **Phase / Task**: `M16` concluído (`T1`–`T6`, `668 passed`, `verification.md: PASS`, `RESULTS.md: APROVADO`). Pronto para merge em `main` (junto/após `M14`).
+- **Feature**: Marco `M17` (`m17-researcher-docs-consolidation`) Concluído, Verificado (`PASS`) e Aprovado
+- **Phase / Task**: `M17` concluído (`T1`–`T6`, `670 passed`, `verification.md: PASS` após fechamento em `d3be05a`/`b14e454`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
 - **Completed**:
-  - `M1`–`M12` integrados em `main`.
-  - `M14` (`feat/m14-exploratory-visualizations`) concluído e aprovado (`665 passed`).
-  - `M16` (`docs/m16-didactic-guide-parity`) concluído, verificado (`PASS`) e aprovado (`668 passed`, zero alterações em `src/`).
-- **In-progress**: Merge das branches `feat/m14-exploratory-visualizations` e `docs/m16-didactic-guide-parity` em `main` pelo desenvolvedor.
+  - `M1`–`M12`, `M14` e `M16` integrados em `main`.
+  - `M17` (`docs/m17-researcher-docs-consolidation`) concluído, verificado e aprovado (`670 passed`, zero alterações em `src/`).
+- **In-progress**: Merge da branch `docs/m17-researcher-docs-consolidation` em `main` pelo desenvolvedor.
 - **Next step**: Iniciar Marco `M13` (`VAL-ENH-008`) ou `M15` (`VAL-ENH-009`) após autorização.
 - **Blockers**: none
-- **Branch**: docs/m16-didactic-guide-parity
+- **Branch**: docs/m17-researcher-docs-consolidation

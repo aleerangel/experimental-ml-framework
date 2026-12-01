@@ -40,8 +40,8 @@ flowchart LR
 - **Marcos finais planejados para fechamento da Onda 1 (ordem priorizada: `M17` → `M13` → `M15`, em [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md#44b-marcos-finais-planejados-para-conclusão-da-onda-1-m13m15-m17)):**
   1. **`M14` (`SPEC-EXP-VIS` — `RF1.8`, `RF2.1` Grupo 2) — Concluído, Aprovado e Integrado em `main` (`7423716`):** Visualização exploratória univariada (Etapa 1) e gráficos individuais de relação com o alvo (Etapa 2).
   2. **`M16` (`m16-didactic-guide-parity` — `RNF07`) — Concluído, Aprovado e Integrado em `main` (`1474fb8`):** Roteiro didático completo Python/CLI e referência completa de configurações.
-  3. **`M17` (`RNF07`) — Próximo Marco Prioritário:** Consolidação e enxugamento da documentação do pesquisador em 5 arquivos principais na raiz de `docs/` (`docs/README.md`, `guia_pratico_6_etapas.md`, `guia_resultados_estatistica.md`, `referencia_cli_configuracoes.md`, `referencia_api_python.md`) + `REFERENCIAS_E_FUNDAMENTACAO.md`, removendo duplicatas e `docs/guias_praticos/`.
-  4. **`M13` (`VAL-ENH-008`):** Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`expml stats run` e `expml quickrun`).
+  3. **`M17` (`RNF07`) — Concluído e Aprovado (`docs/m17-researcher-docs-consolidation`):** Consolidação e enxugamento da documentação do pesquisador em 5 arquivos principais na raiz de `docs/` (`docs/README.md`, `guia_pratico_6_etapas.md`, `guia_resultados_estatistica.md`, `referencia_cli_configuracoes.md`, `referencia_api_python.md`) + `REFERENCIAS_E_FUNDAMENTACAO.md`, removendo duplicatas e `docs/guias_praticos/`.
+  4. **`M13` (`VAL-ENH-008`) — Próximo Marco Prioritário:** Exposição CLI de `--check-ks-drift` e `--analyze-oof-residuals` (`expml stats run` e `expml quickrun`).
   5. **`M15` (`VAL-ENH-009` — `RF4.4`):** Controle de threads internas por modelo (`inner_model_threads`) via `n_jobs` de estimadores e variáveis de ambiente BLAS/OpenMP em workers de `ProcessPoolExecutor`.
 - **Validação externa:** Homologação científica pelo pesquisador em dados reais (`TA-POS.4` / `CA02`).
 

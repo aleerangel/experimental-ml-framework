@@ -87,13 +87,13 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CONS-01 | P1: Consolidação dos 5 Documentos na Raiz de `docs/` | Specify | Pending |
-| CONS-02 | P1: Consolidação dos 5 Documentos na Raiz de `docs/` | Specify | Pending |
-| CONS-03 | P1: Consolidação dos 5 Documentos na Raiz de `docs/` | Specify | Pending |
-| CONS-04 | P1: Atualização de Links, Notebooks e Testes | Specify | Pending |
-| CONS-05 | P1: Atualização de Links, Notebooks e Testes | Specify | Pending |
+| CONS-01 | P1: Consolidação dos 5 Documentos na Raiz de `docs/` | Execute | Verified |
+| CONS-02 | P1: Consolidação dos 5 Documentos na Raiz de `docs/` | Execute | Verified |
+| CONS-03 | P1: Consolidação dos 5 Documentos na Raiz de `docs/` | Execute | Verified |
+| CONS-04 | P1: Atualização de Links, Notebooks e Testes | Execute | Verified |
+| CONS-05 | P1: Atualização de Links, Notebooks e Testes | Execute | Verified |
 
-**Coverage:** 5 total, 0 mapped to tasks, 5 unmapped ⚠️
+**Coverage:** 5 total, 5 mapped to tasks, 0 unmapped
 
 ---
 
