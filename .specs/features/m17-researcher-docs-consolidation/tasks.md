@@ -112,8 +112,8 @@ T3 → T4 → T5 → T6
 **Requirement**: `CONS-04`, `CONS-05`
 
 **Done when**:
-- [ ] Todos os testes de `test_documentation_integrity.py` passam validando os novos caminhos
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/test_m1_foundation_integration.py tests/integration/test_mvp_audit_invariants.py -q`
+- [x] Todos os testes de `test_documentation_integrity.py` passam validando os novos caminhos
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/test_m1_foundation_integration.py tests/integration/test_mvp_audit_invariants.py -q`
 
 **Tests**: unit
 **Gate**: full

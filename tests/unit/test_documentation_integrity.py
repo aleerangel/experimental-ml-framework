@@ -268,9 +268,9 @@ def test_readme_lean_structure_and_pointers() -> None:
 
 
 def test_m16_didactic_guide_covers_all_stages_and_dirs() -> None:
-    """M16 (GUIDE-01, GUIDE-02): Roteiro completo cobre Etapas 1..6 em Python e CLI + 8 pastas."""
-    guide_path = DOCS_DIR / "guia" / "04_roteiro_completo_python_cli.md"
-    assert guide_path.is_file(), "Roteiro 04_roteiro_completo_python_cli.md ausente."
+    """M16/M17 (RNF07): Guia prático consolidado cobre Etapas 1..6 em Python e CLI + 8 pastas."""
+    guide_path = DOCS_DIR / "guia_pratico_6_etapas.md"
+    assert guide_path.is_file(), "Guia guia_pratico_6_etapas.md ausente."
     text = guide_path.read_text(encoding="utf-8")
 
     for stage_hdr in ("Etapa 1:", "Etapa 2:", "Etapa 3:", "Etapa 4A:", "Etapa 4B:", "Etapa 5:", "Etapa 6:"):
@@ -295,9 +295,9 @@ def test_m16_didactic_guide_covers_all_stages_and_dirs() -> None:
 
 
 def test_m16_config_reference_covers_all_required_contracts() -> None:
-    """M16 (GUIDE-03, GUIDE-04): Referência completa cobre as 13 configurações e os 8 diretórios."""
-    ref_path = DOCS_DIR / "referencia" / "configuracoes_completas.md"
-    assert ref_path.is_file(), "Referência configuracoes_completas.md ausente."
+    """M16/M17 (RNF07): Referência consolidada cobre as 13 configurações e os 8 diretórios."""
+    ref_path = DOCS_DIR / "referencia_cli_configuracoes.md"
+    assert ref_path.is_file(), "Referência referencia_cli_configuracoes.md ausente."
     text = ref_path.read_text(encoding="utf-8")
 
     required_tokens = (
@@ -342,22 +342,45 @@ def test_m16_config_reference_covers_all_required_contracts() -> None:
 
 
 def test_m16_cli_parser_and_docs_parity() -> None:
-    """M16 (GUIDE-05): Paridade estrita entre build_parser(), cli_catalogo.md e roteiro 04."""
+    """M16/M17 (RNF07): Paridade estrita entre build_parser() e referencia_cli_configuracoes.md."""
     import argparse
     from experimental_ml.cli.main import build_parser
 
     parser = build_parser()
-    catalogo = (DOCS_DIR / "referencia" / "cli_catalogo.md").read_text(encoding="utf-8")
+    catalogo = (DOCS_DIR / "referencia_cli_configuracoes.md").read_text(encoding="utf-8")
 
     top_sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
     for cmd_name, sub_p in top_sub.choices.items():
         nested = [a for a in sub_p._actions if isinstance(a, argparse._SubParsersAction)]
         if not nested:
-            assert f"expml {cmd_name}" in catalogo, f"Comando 'expml {cmd_name}' ausente em cli_catalogo.md"
+            assert f"expml {cmd_name}" in catalogo, f"Comando 'expml {cmd_name}' ausente em referencia_cli_configuracoes.md"
         else:
             for sub_name in nested[0].choices:
                 assert (
                     f"expml {cmd_name} {sub_name}" in catalogo
-                ), f"Subcomando 'expml {cmd_name} {sub_name}' ausente em cli_catalogo.md"
+                ), f"Subcomando 'expml {cmd_name} {sub_name}' ausente em referencia_cli_configuracoes.md"
+
+
+def test_m17_consolidated_docs_layout_and_cleanup() -> None:
+    """M17 (CONS-01, CONS-02): Exatamente 5 docs do pesquisador + REFERENCIAS na raiz e pastas legadas removidas."""
+    expected_root_md = {
+        "README.md",
+        "guia_pratico_6_etapas.md",
+        "guia_resultados_estatistica.md",
+        "referencia_cli_configuracoes.md",
+        "referencia_api_python.md",
+        "REFERENCIAS_E_FUNDAMENTACAO.md",
+    }
+    actual_root_md = {p.name for p in DOCS_DIR.glob("*.md")}
+    assert actual_root_md == expected_root_md, (
+        f"Esperado {sorted(expected_root_md)} na raiz de docs/, encontrado {sorted(actual_root_md)}"
+    )
+
+    for legacy_dir in ("guia", "referencia", "guias_praticos"):
+        assert not (DOCS_DIR / legacy_dir).exists(), f"Pasta legada 'docs/{legacy_dir}/' deve ser removida no M17."
+
+    nb_text = (REPO_ROOT / "notebooks" / "03_tour_6_etapas.ipynb").read_text(encoding="utf-8")
+    assert "docs/guia/" not in nb_text
+    assert "../docs/guia_pratico_6_etapas.md" in nb_text
 
 
