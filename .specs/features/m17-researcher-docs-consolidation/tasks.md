@@ -150,20 +150,32 @@ Proof: run doc_integrity | test_m17_consolidated_docs_layout_and_cleanup PASSED
 **C2** - `docs/guia_pratico_6_etapas.md` preserva início rápido, blocos independentes Etapas 1–6 Python/CLI, 8 diretórios e `# executable-smoke-test` (CONS-03)
 Proof: run doc_integrity | test_m16_didactic_guide_covers_all_stages_and_dirs PASSED
 
-**C3** - `docs/referencia_cli_configuracoes.md` preserva todas as 13 configurações, 8 diretórios e paridade estrita com `build_parser()` (CONS-03, CONS-04)
+**C3** - `docs/referencia_cli_configuracoes.md` mantém paridade estrita com `build_parser()` (CONS-04)
 Proof: run doc_integrity | test_m16_cli_parser_and_docs_parity PASSED
 
-**C4** - Todos os blocos Python executáveis em `docs/` e links/âncoras passam sem erros (CONS-04, CONS-05)
+**C4** - Todos os blocos Python executáveis em `docs/` passam sem erros (CONS-05)
 Proof: run foundation | test_hard_12_readme_python_blocks_execute_cleanly PASSED
 
-**C5** - Invariantes `XCUT-02` / `RNF02` preservados e zero alterações em `src/` (CONS-05)
+**C5** - Portões de estágio, `CLI-10` e neutralidade de domínio `RNF02` preservados (CONS-05)
 Proof: run invariants | test_audit_stage_gates_cli_and_domain_neutrality PASSED
+
+**C6** - `docs/referencia_cli_configuracoes.md` preserva todas as 13 configurações e os 8 diretórios do experimento (CONS-03)
+Proof: run doc_integrity | test_m16_config_reference_covers_all_required_contracts PASSED
+
+**C7** - Todos os links e âncoras Markdown em `README.md` e `docs/` são válidos (CONS-04)
+Proof: run doc_integrity | test_markdown_links_and_anchors_valid PASSED
+
+**C8** - Invariante AST `XCUT-02` preservada (CONS-05)
+Proof: run invariants | test_audit_xcut02_runtime_purity_ast PASSED
+
+**C9** - Zero alterações em `src/experimental_ml/` no diff `main..HEAD` (CONS-05)
+Proof: python3 -c "import subprocess; out = subprocess.check_output(['git', 'diff', '--name-only', 'main..HEAD', '--', 'src/'], text=True).strip(); assert not out, out; print('SRC_CLEAN')" | SRC_CLEAN
 
 ---
 
 ## Handoff
 
 - **Feature**: `m17-researcher-docs-consolidation` (`M17` / `RNF07`)
-- **Phase**: Tasks (aguardando aprovação do usuário para iniciar Execute)
-- **Dispatched**: none
-- **Next**: Aprovação de `tasks.md` pelo usuário, seguida de `validate_tasks.py m17-researcher-docs-consolidation --execute` e execução sequencial `T1` → `T6`.
+- **Phase**: Verify (independent Verifier dispatched)
+- **Dispatched**: Verifier (`self`) at `058afe1`
+- **Next**: Aguardar retorno do Verifier, registrar `RESULTS.md`, atualizar governança e validar `validate_verification.py m17-researcher-docs-consolidation`.
