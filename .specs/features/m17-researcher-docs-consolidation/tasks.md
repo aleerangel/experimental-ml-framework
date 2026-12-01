@@ -169,7 +169,7 @@ Proof: run doc_integrity | test_markdown_links_and_anchors_valid PASSED
 Proof: run invariants | test_audit_xcut02_runtime_purity_ast PASSED
 
 **C9** - Zero alterações em `src/experimental_ml/` no diff `main..HEAD` (CONS-05)
-Proof: python3 -c "import subprocess; out = subprocess.check_output(['git', 'diff', '--name-only', 'main..HEAD', '--', 'src/'], text=True).strip(); assert not out, out; print('SRC_CLEAN')" | SRC_CLEAN
+Proof: run doc_integrity | test_m17_zero_src_changes PASSED
 
 ---
 

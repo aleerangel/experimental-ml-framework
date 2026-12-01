@@ -384,3 +384,15 @@ def test_m17_consolidated_docs_layout_and_cleanup() -> None:
     assert "../docs/guia_pratico_6_etapas.md" in nb_text
 
 
+def test_m17_zero_src_changes() -> None:
+    """M17 (CONS-05): Garante zero alterações em src/ no diff main..HEAD."""
+    import subprocess
+
+    out = subprocess.check_output(
+        ["git", "diff", "--name-only", "main..HEAD", "--", "src/"],
+        cwd=REPO_ROOT,
+        text=True,
+    ).strip()
+    assert not out, f"Alterações inesperadas em src/: {out}"
+
+
