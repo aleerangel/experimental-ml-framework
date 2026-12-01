@@ -1,10 +1,10 @@
 # Engenharia de Software — `experimental-ml-framework`
 
 > **Documento de Registro Executivo do Estado Atual**<br/>
-> **Data:** 30 de Novembro de 2026<br/>
+> **Data:** 01 de Dezembro de 2026<br/>
 > **Repositório:** `experimental-ml-framework`<br/>
-> **Fase Atual:** **Fechamento Planejado da Onda 1 (`M17`, `M13`, `M15`) & Validação Contínua do MVP**<br/>
-> **Estado Técnico:** Marcos `M1`–`M12`, `M14` e `M16` integrados em `main` (`1474fb8`, **668 testes automatizados**; ressalva CLI `M11.2` encaminhada para `M13`)<br/>
+> **Fase Atual:** **Fechamento Planejado da Onda 1 (`M13`, `M15`) & Validação Contínua do MVP**<br/>
+> **Estado Técnico:** Marcos `M1`–`M12`, `M14` e `M16` integrados em `main` (`1474fb8`); **`M17` (`RNF07`) concluído e aprovado na branch `docs/m17-researcher-docs-consolidation` (670 testes automatizados**; ressalva CLI `M11.2` encaminhada para `M13`)<br/>
 > **Fontes Únicas da Verdade (SSOT):**
 > - **Histórico de Marcos e Aceite:** [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos)
 > - **Arquitetura, Contratos e Layout `src/`:** [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md)
@@ -15,14 +15,14 @@
 
 ## 1. Etapa Atual no Ciclo de Vida da Engenharia
 
-O projeto concluiu os marcos `M1`–`M12`, `M14` e `M16` em `main` (`1474fb8`) e encontra-se na **Fase 5: Fechamento da Onda 1 (`M17`, `M13` e `M15` planejados)** e **Validação Contínua do MVP**, antes da entrada na **Segunda Onda (`Onda 2`)** após a homologação científica externa (`TA-POS.4` / `CA02`).
+O projeto concluiu os marcos `M1`–`M12`, `M14` e `M16` em `main` (`1474fb8`) e encontra-se na **Fase 5: Fechamento da Onda 1 (`M17` concluído na branch; `M13` e `M15` planejados)** e **Validação Contínua do MVP**, antes da entrada na **Segunda Onda (`Onda 2`)** após a homologação científica externa (`TA-POS.4` / `CA02`).
 
 ```mermaid
 flowchart LR
     Fase1["Fase 1: Auditoria Técnica<br/>(Concluída)"] --> Fase2["Fase 2: Requisitos das 6 Etapas<br/>(Concluída — SRS v2.3.0)"]
     Fase2 --> Fase3["Fase 3: Arquitetura & Contratos<br/>(Concluída — v1.4.0)"]
     Fase3 --> Fase4["Fase 4: MVP M1–M12<br/>(Integrado em main — 651 testes)"]
-    Fase4 --> Fase5["Fase 5: Fechamento Onda 1 (M14 ✅, M16 ✅; M17, M13, M15)<br/>& Validação Contínua CA02"]
+    Fase4 --> Fase5["Fase 5: Fechamento Onda 1 (M14 ✅, M16 ✅, M17 ✅; M13, M15)<br/>& Validação Contínua CA02"]
     
     style Fase1 fill:#d4edda,stroke:#28a745
     style Fase2 fill:#d4edda,stroke:#28a745
@@ -50,4 +50,4 @@ flowchart LR
 ## 3. Ponteiros Rápidos de Governança
 
 - Para o detalhamento histórico marco a marco (`M1` a `M12`) e contagens de testes, consulte [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos).
-- Para decisões arquiteturais ativas (`AD-001` a `AD-040`), consulte [`.specs/STATE.md`](../../.specs/STATE.md).
+- Para decisões arquiteturais ativas (`AD-001` a `AD-043`), consulte [`.specs/STATE.md`](../../.specs/STATE.md).
