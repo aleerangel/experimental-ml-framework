@@ -95,9 +95,9 @@ T3 → T4 → T5 → T6
 **Requirement**: `CONS-01`, `CONS-02`, `CONS-04`
 
 **Done when**:
-- [ ] Exatamente 5 documentos do pesquisador na raiz de `docs/` + `REFERENCIAS_E_FUNDAMENTACAO.md`, e pastas legadas removidas
-- [ ] `README.md` (`<= 160` linhas, sem ` ```python `) e notebook sem links quebrados
-- [ ] Gate check passes: `.venv/bin/pytest tests/integration/test_m1_foundation_integration.py -q`
+- [x] Exatamente 5 documentos do pesquisador na raiz de `docs/` + `REFERENCIAS_E_FUNDAMENTACAO.md`, e pastas legadas removidas
+- [x] `README.md` (`<= 160` linhas, sem ` ```python `) e notebook sem links quebrados
+- [x] Gate check passes: `.venv/bin/pytest tests/integration/test_m1_foundation_integration.py -q`
 
 **Tests**: integration
 **Gate**: full

@@ -2,6 +2,8 @@
 
 Este guia unifica o início rápido em 10 linhas e o roteiro completo para alunos de **Iniciação Científica**. Você pode rodar tudo de uma vez no **Modo Básico** (`run_experiment` / `expml quickrun`) ou executar **7 blocos independentes e retomáveis** (`Etapa 1`, `Etapa 2`, `Etapa 3`, `Etapa 4A`, `Etapa 4B`, `Etapa 5` e `Etapa 6`), parando ao final de qualquer etapa para inspecionar os artefatos e retomando da etapa seguinte no mesmo diretório `exp_dir/`.
 
+> **Referência completa de parâmetros e artefatos:** Consulte [Referência de CLI, Schemas JSON e Configurações](referencia_cli_configuracoes.md).
+
 ---
 
 ## Parte 1 — Começando do Zero (Modo Básico em 10 Linhas)
