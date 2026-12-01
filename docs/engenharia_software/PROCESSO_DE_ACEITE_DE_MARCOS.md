@@ -126,5 +126,6 @@ O processo de aceite integra-se às fases do TLC:
 | **Consolidação Documental (`M12`)** | `m12-documentation-consolidation` | Concluída (`T1`–`T6` + `6cbbcb7`) | 651/651 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m12-consolidation-alignment`) | **Aprovado** |
 | **Visualização Exploratória (`M14`)** | `m14-exploratory-visualizations` | Concluída (`T1`–`T6`) | 665/665 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `7423716`) | **Aprovado** |
 | **Roteiro Didático e Paridade (`M16`)** | `m16-didactic-guide-parity` | Concluída (`T1`–`T6`) | 668/668 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `1474fb8`) | **Aprovado** |
-| **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`PLANO_DE_VALIDACAO_DO_MVP.md`](./PLANO_DE_VALIDACAO_DO_MVP.md) / [`REGISTRO_DE_VALIDACAO_DO_MVP.md`](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | Em andamento (Pesquisador) | 668/668 base | — | Em execução contínua em dados reais | **Em Validação** |
+| **Consolidação Documental Pesquisador (`M17`)** | `m17-researcher-docs-consolidation` | Concluída (`T1`–`T6`) | 670/670 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m17-researcher-docs-consolidation`) | **Aprovado** |
+| **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`PLANO_DE_VALIDACAO_DO_MVP.md`](./PLANO_DE_VALIDACAO_DO_MVP.md) / [`REGISTRO_DE_VALIDACAO_DO_MVP.md`](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | Em andamento (Pesquisador) | 670/670 base | — | Em execução contínua em dados reais | **Em Validação** |
 

@@ -76,22 +76,9 @@ expml report export --experiment-dir exp_dir --mode full_package --output-dir pa
 ## Mapa de Documentação
 
 ### Para Pesquisadores (Uso Prático e Metodologia)
-- **[Portal do Pesquisador](docs/README.md):** Navegação organizada pelas 5 Jornadas de Utilização.
-- **[Começando do Zero](docs/guia/00_comecando_do_zero.md):** Exemplo de 10 linhas em Python (`run_experiment`) ou 2 comandos CLI, sem pré-requisitos de JSON/frameworks.
-- **[Início Rápido (5 Passos)](docs/guia/01_inicio_rapido.md):** Instalação, fluxo CLI mínimo e exemplo Python executável.
-- **[Tutorial das 6 Etapas](docs/guia/02_tutorial_6_etapas.md):** Guia passo a passo da preparação ao empacotamento, com portões de estágio e garantias anti-leakage.
-- **[Interpretando Resultados Científicos](docs/guia/03_interpretando_resultados.md):** Guia prático de métricas, cobertura, testes pareados, Pareto e não-equivalência.
-- **[Roteiro Completo (Python & CLI)](docs/guia/04_roteiro_completo_python_cli.md):** Passo a passo das Etapas 1 a 6 lado a lado em Python e CLI, com inspeção de artefatos e parada autônoma.
-- **Guias Práticos (Cenários Avançados):**
-  - [Modelos Analíticos (`requires_fit=False`) vs. Treinados](docs/guias_praticos/01_modelos_analiticos_vs_treinados.md)
-  - [Métricas Quânticas (`KTA`) e Probabilísticas (`ROC-AUC`, `Log-Loss`)](docs/guias_praticos/02_metricas_quanticas_e_probabilisticas.md)
-  - [Validação Cruzada Agrupada (`GroupKFold`) com Holdout Isolado](docs/guias_praticos/03_validacao_cruzada_agrupada_holdout.md)
-  - [Otimização Multiobjetivo na Fronteira de Pareto](docs/guias_praticos/04_otimizacao_pareto_multiobjetivo.md)
-  - [Pacotes Herméticos e Auditoria SHA-256 para Conferências](docs/guias_praticos/05_pacotes_reprodutibilidade_conferencias.md)
-  - [Variações do Mesmo Algoritmo (LS-SVM em Prognose Florestal)](docs/guias_praticos/06_variantes_algoritmo_lssvm.md)
-  - [Cenários de Features Fixos vs. Dinâmicos e Estabilidade](docs/guias_praticos/07_cenarios_features_estabilidade.md)
-  - [Fluxo Desacoplado para Jupyter Notebooks e Relatórios sem Retreino](docs/guias_praticos/08_fluxo_desacoplado_jupyter_relatorios.md)
-  - [Inferência Estatística na Prática e Controle de Multiplicidade](docs/guias_praticos/09_inferencia_estatistica_na_pratica.md)
+- **[Portal do Pesquisador](docs/README.md):** Índice central da documentação consolidada do pesquisador.
+- **[Guia Prático das 6 Etapas](docs/guia_pratico_6_etapas.md):** Início rápido em 10 linhas + roteiro completo em blocos independentes e retomáveis (Etapas 1–6 em Python e CLI).
+- **[Guia de Resultados e Estatística](docs/guia_resultados_estatistica.md):** Leitura de métricas, testes pareados (`Nadeau-Bengio`, `Wilcoxon`), Pareto e diagnósticos opcionais.
 - **Notebooks Interativos (`notebooks/`):**
   - [01 — Primeiro Experimento do Zero (Básico)](notebooks/01_primeiro_experimento_do_zero.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aleerangel/experimental-ml-framework/blob/main/notebooks/01_primeiro_experimento_do_zero.ipynb)
   - [02 — Classificação e Grupos na Prática (Básico)](notebooks/02_classificacao_e_grupos_na_pratica.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aleerangel/experimental-ml-framework/blob/main/notebooks/02_classificacao_e_grupos_na_pratica.ipynb)
@@ -99,10 +86,8 @@ expml report export --experiment-dir exp_dir --mode full_package --output-dir pa
   - [04 — Vitrine Avançada: Variantes do LS-SVM em Prognose Florestal](notebooks/04_avancado_variantes_lssvm_prognose_florestal.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aleerangel/experimental-ml-framework/blob/main/notebooks/04_avancado_variantes_lssvm_prognose_florestal.ipynb)
 
 ### Referência Técnica
-- **[Schemas JSON da CLI `expml`](docs/referencia/cli_schemas_json.md):** Modelos exatos de `schema.json`, `rules.json`, `scenarios.json`, `models.json` e `partition.json`.
-- **[Configurações Completas e Mapa de Artefatos](docs/referencia/configuracoes_completas.md):** Parâmetros detalhados das funções/CLI e árvore canônica de arquivos gerados por etapa.
-- **[Catálogo da API Python Pública](docs/referencia/api_python.md):** Fachada `run_experiment` e contratos dos 11 subpacotes públicos exportados.
-- **[Catálogo Completo da CLI `expml`](docs/referencia/cli_catalogo.md):** Comandos, subcomandos e convenção oficial de códigos de saída (`0`, `1`, `2`).
+- **[Referência de CLI, Schemas JSON e Configurações](docs/referencia_cli_configuracoes.md):** Catálogo `expml`, schemas JSON, 13 famílias de configuração e mapa de artefatos.
+- **[Catálogo da API Python Pública](docs/referencia_api_python.md):** Fachada `run_experiment` e contratos dos 11 subpacotes públicos exportados.
 
 ### Engenharia, Arquitetura e Fundamentação
 - **[Arquitetura e Contratos](docs/engenharia_software/ARQUITETURA_E_CONTRATOS.md):** Camadas, contratos formais, portões e plano de marcos.
@@ -124,11 +109,12 @@ experimental-ml-framework/
 ├── .specs/                              # Governança TLC Spec-Driven
 │   ├── STATE.md                         # Decisões arquiteturais ativas e registro de handoff
 │   └── features/                        # Especificações, tarefas, provas e verificações por submarco
-├── docs/                                # Documentação completa do projeto
-│   ├── README.md                        # Índice central e trilha pedagógica
-│   ├── guia/                            # Início rápido e tutorial das 6 etapas
-│   ├── guias_praticos/                  # Guias práticos para cenários avançados
-│   ├── referencia/                      # Catálogos de API Python e CLI expml
+├── docs/                                # Documentação consolidada do projeto
+│   ├── README.md                        # Portal do pesquisador
+│   ├── guia_pratico_6_etapas.md         # Início rápido + roteiro completo Etapas 1–6 (Python & CLI)
+│   ├── guia_resultados_estatistica.md   # Interpretação de resultados e estatística científica
+│   ├── referencia_cli_configuracoes.md  # Catálogo CLI, schemas JSON, 13 configurações e mapa de pastas
+│   ├── referencia_api_python.md         # Catálogo da API Python pública
 │   ├── engenharia_software/             # SRS, arquitetura, contratos e aceite de marcos
 │   └── REFERENCIAS_E_FUNDAMENTACAO.md   # Fundamentação teórica, bibliografia e ADRs
 ├── notebooks/                           # Notebooks Jupyter interativos (.ipynb)
@@ -146,7 +132,7 @@ experimental-ml-framework/
 │       ├── statistics/                  # Consolidação, inferência pareada, Pareto e síntese (Nível 5)
 │       ├── tuning/                      # Particionamento interno e Nested CV (Nível 3)
 │       └── validation/                  # Particionamento compartilhado e validação matemática (Nível 2)
-├── tests/                               # Suíte de testes automatizados (668 verificações)
+├── tests/                               # Suíte de testes automatizados (670 verificações)
 │   ├── integration/                     # Testes de integração transversal e subprocessos
 │   ├── test_smoke.py                    # Testes de fumaça da CLI e metadados de empacotamento
 │   └── unit/                            # Testes unitários e de integridade documental

@@ -1,7 +1,7 @@
 # Roadmap de Evolução e Avaliação Arquitetural — Experimental ML Framework
 
-**Data:** 30 de Novembro de 2026  
-**Estado:** `M1`–`M12`, `M14` e `M16` Concluídos e Integrados em `main` (`1474fb8`, `668 testes`) — Planejamento de Fechamento da Onda 1 (`M13`, `M15`)  
+**Data:** 01 de Dezembro de 2026  
+**Estado:** `M1`–`M12`, `M14` e `M16` Integrados em `main` (`1474fb8`); `M17` Concluído e Aprovado na branch `docs/m17-researcher-docs-consolidation` (`670 testes`) — Próximos Marcos Onda 1: `M13`, `M15`  
 **Documentos correlatos:** [AUDITORIA_TECNICA_DO_MVP.md](./AUDITORIA_TECNICA_DO_MVP.md) | [REGISTRO_DE_VALIDACAO_DO_MVP.md](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | [PLANO_DE_VALIDACAO_DO_MVP.md](./PLANO_DE_VALIDACAO_DO_MVP.md)
 
 ---
@@ -211,13 +211,13 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 
 Os Marcos `M12` (`08f64fa`), `M14` (`7423716`) e `M16` (`1474fb8`) foram concluídos, aprovados e integrados em `main`. As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais independentes (aprovados em `2026-11-30`), com **prioridade de execução definida para `M17` → `M13` → `M15`**, a serem formalizados e executados via ciclo TLC:
 
-#### 1. Marco `M17` — Consolidação e Enxugamento da Documentação do Pesquisador (`RNF07`) — *Próximo Marco Prioritário*
+#### 1. Marco `M17` — Consolidação e Enxugamento da Documentação do Pesquisador (`RNF07`) — *Concluído na branch `docs/m17-researcher-docs-consolidation`*
 
 | Campo | Definição |
 | :--- | :--- |
-| **Identificador** | `M17` (branch sugerida: `docs/m17-researcher-docs-consolidation`) |
+| **Identificador** | `M17` (`docs/m17-researcher-docs-consolidation`) |
 | **Motivação / Objetivo** | Eliminar a fragmentação atual (20 arquivos em `docs/` fora de `engenharia_software/`), consolidando a documentação ativa do pesquisador em **5 documentos principais na raiz de `docs/`** + `docs/REFERENCIAS_E_FUNDAMENTACAO.md`, mantendo integralmente os requisitos `RNF07` voltados a alunos de Iniciação Científica. |
-| **Estado Atual** | 20 arquivos distribuídos entre `docs/guia/`, `docs/guias_praticos/` (`01`–`09`), `docs/referencia/`, `docs/README.md` e `docs/REFERENCIAS_E_FUNDAMENTACAO.md`, com `test_documentation_integrity.py` acoplado aos caminhos do `M16`. |
+| **Estado Atual** | Concluído e aprovado (`PASS` / `APROVADO`) na branch `docs/m17-researcher-docs-consolidation` (`670 testes`). |
 | **Escopo** | • Consolidar na raiz de `docs/`: (1) `docs/README.md`, (2) `docs/guia_pratico_6_etapas.md` (unificando `00`, `01`, `02` e `04` em blocos independentes Etapas 1–6 com parada/inspeção/retomada em Python e CLI + smoke test), (3) `docs/guia_resultados_estatistica.md` (`03` + essencial prático de `09`), (4) `docs/referencia_cli_configuracoes.md` (`cli_catalogo`, `cli_schemas_json` e `configuracoes_completas` com todas as configurações obrigatórias/opcionais e mapa de diretórios/artefatos, sem duplicar o passo a passo), (5) `docs/referencia_api_python.md` (`api_python.md` enxuta e alinhada a `src/`).<br/>• Remover da árvore ativa `docs/guia/`, `docs/referencia/` e `docs/guias_praticos/` (preservados no histórico Git).<br/>• Atualizar links em `README.md`, `docs/` e `notebooks/03_tour_6_etapas.ipynb`, além de atualizar `tests/unit/test_documentation_integrity.py` para validar os novos caminhos e todas as regras `RNF07`. |
 | **Fora do Escopo** | Enxugamento de `docs/engenharia_software/`, reescrita dos guias práticos/tópicos avançados e enxugamento/melhoria dos `notebooks/` (alocados na Categoria 8, item 5 / Onda 2). |
 | **Requisitos / Módulos** | `RNF07`, `ROADMAP_EVOLUCAO.md` (Cat. 8, item 4), `CLI-06`, `CLI-10`, `CLI-11` — `docs/`, `README.md`, `notebooks/03_tour_6_etapas.ipynb`, `tests/unit/test_documentation_integrity.py`. |
@@ -286,8 +286,8 @@ flowchart TD
     M11["Marcos M11.1–M12: Diagnósticos Onda 1 e Consolidação<br/>(Concluídos em main — 08f64fa)"]
     M14["Marco M14: Visualização Exploratória (RF1.8 / RF2.1)<br/>(Concluído em main — 7423716)"]
     M16["Marco M16: Roteiro Didático e Paridade (RNF07)<br/>(Concluído em main — 1474fb8)"]
-    M17["Marco M17 (Próximo Prioritário): Consolidação Documental Pesquisador (RNF07)"]
-    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008)"]
+    M17["Marco M17: Consolidação Documental Pesquisador (RNF07)<br/>(Concluído e aprovado — 670 testes)"]
+    M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4)"]
     Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação da Onda 1)"]
 

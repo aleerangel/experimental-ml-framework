@@ -1,18 +1,70 @@
-# Roteiro Didático Completo em Blocos Independentes: Python e CLI (`RNF07`)
+# Guia Prático das 6 Etapas: Início Rápido, Script Python e CLI (`RNF07`)
 
-Este guia foi escrito para alunos de **Iniciação Científica** (mesmo no primeiro contato com Ciência de Dados). Ele divide um experimento completo em **7 blocos independentes e retomáveis** (Etapas **1**, **2**, **3**, **4A**, **4B**, **5** e **6**).
+Este guia unifica o início rápido em 10 linhas e o roteiro completo para alunos de **Iniciação Científica**. Você pode rodar tudo de uma vez no **Modo Básico** (`run_experiment` / `expml quickrun`) ou executar **7 blocos independentes e retomáveis** (`Etapa 1`, `Etapa 2`, `Etapa 3`, `Etapa 4A`, `Etapa 4B`, `Etapa 5` e `Etapa 6`), parando ao final de qualquer etapa para inspecionar os artefatos e retomando da etapa seguinte no mesmo diretório `exp_dir/`.
 
-Você pode **parar ao final de qualquer etapa**, abrir os arquivos gerados para inspecionar os dados/resultados e **retomar exatamente da etapa seguinte** usando o mesmo diretório `exp_dir/` — seja por **Script Python** ou pela **CLI (`expml`)**.
-
-> **Referência completa de parâmetros e valores válidos:** Consulte [Configurações Completas e Mapa de Artefatos](../referencia/configuracoes_completas.md).
+> **Referência completa de parâmetros e artefatos:** Consulte [Referência de CLI, Schemas JSON e Configurações](referencia_cli_configuracoes.md).
 
 ---
 
-## 0. Preparação Inicial e Estrutura do Diretório `exp_dir/`
+## Parte 1 — Começando do Zero (Modo Básico em 10 Linhas)
 
-Antes de começar, crie uma pasta para o seu experimento (ex.: `exp_dir/`) e um CSV sintético de exemplo (sem vínculo com nenhum domínio específico, conforme `RNF02`/`AD-012`).
+### 1. Preparando o Ambiente
+- **Google Colab:** `pip install -q git+https://github.com/aleerangel/experimental-ml-framework.git`
+- **Local (`Python >= 3.10`):**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+expml --version
+```
+- **Erros comuns de `.csv` no Brasil:** se o arquivo usar `;` como separador e `,` como decimal (ou *encoding* `latin-1`/`cp1252`), configure `delimiter=";"`, `decimal=","`, `encoding="latin-1"` (ou `"auto"`) em `run_experiment(...)`, em `CsvFormatSpec` ou via flags `--delimiter`, `--decimal`, `--encoding` na CLI.
 
-### Via Script Python (Preparando base sintética)
+### 2. Quando Usar Modo Básico vs. Modo Granular
+
+| Situação | Modo Recomendado | Entrada Principal |
+| :--- | :---: | :--- |
+| Primeiro experimento ou protótipo rápido com dados limpos | **Básico** | `run_experiment(...)` (Python) ou `expml init` + `expml quickrun` (CLI) |
+| Controle por etapa, parada/inspeção intermediária, `DEFER_INTRA_FOLD`, cenários `DYNAMIC`, pré-processamento em 2 camadas ou tuning | **Granular** | Blocos independentes das Etapas 1–6 abaixo |
+
+### 3. Primeiro Experimento Completo em 10 Linhas (Python e CLI)
+
+```python
+from experimental_ml import run_experiment
+from experimental_ml.models import DummyBaselineModel
+
+dados = {
+    "x1": [12.0, 14.5, 16.0, 18.2, 20.1, 22.4, 24.0, 26.5, 28.0, 30.2],
+    "x2": [10.1, 11.4, 12.0, 13.5, 14.2, 15.8, 16.4, 17.9, 18.5, 19.8],
+    "alvo": [0.12, 0.18, 0.23, 0.31, 0.39, 0.48, 0.56, 0.68, 0.77, 0.91],
+}
+
+resultado = run_experiment(
+    data=dados,
+    target="alvo",
+    task="regression",
+    models={
+        "Baseline Média": DummyBaselineModel(strategy="mean"),
+        "Baseline Mediana": DummyBaselineModel(strategy="median"),
+    },
+    output_dir="meu_experimento",
+    cv_folds=5,
+    metrics=["rmse", "r2"],
+)
+print(resultado.summary())
+```
+
+Alternativa rápida via CLI:
+```bash
+expml init --output-dir meu_experimento_cli --force
+expml quickrun --experiment-dir meu_experimento_cli
+```
+
+---
+
+## Parte 2 — Roteiro Completo em Blocos Independentes (Etapas 1 a 6)
+
+### Preparação Inicial e Estrutura do Diretório `exp_dir/`
+
 ```python
 from pathlib import Path
 
@@ -26,16 +78,16 @@ for i in range(40):
 (exp_dir / "dados.csv").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 ```
 
-### Via CLI (`expml`)
+Via CLI:
 ```bash
 expml init --output-dir exp_dir --force
 ```
 
 **Estrutura de diretórios gerada ao longo das etapas:**
-- `data/`: metadados estruturais, perfil diagnóstico, plano de preparação e visão saneada (Etapa 1).
-- `configuration/`: catálogos validados `scenarios.json` (Etapa 2) e `models.json` (Etapa 3).
-- `partitions/`: plano de divisões `partition_plan.json` e índices `splits.csv.gz` (Etapa 4A).
-- `runs/`: estado de execução `execution_state.json`, células `cells/` e predições OOF `oof/` (Etapa 4B).
+- `data/`: metadados estruturais, perfil diagnóstico e visão saneada (Etapa 1).
+- `configuration/`: `preparation_plan.json` (Etapa 1), `scenarios.json` (Etapa 2) e `models.json` (Etapa 3).
+- `partitions/`: plano de divisões `partition_plan.json`, `splits.csv.gz` e `splits.schema.json` (Etapa 4A).
+- `runs/`: `execution_state.json`, células `cells/` e predições OOF `oof/` (Etapa 4B).
 - `statistics/`: consolidação descritiva, testes estatísticos, Pareto e conclusão estruturada (Etapa 5).
 - `reports/` e `figures/`: relatórios `.md`/`.html`, tabelas e gráficos `.png` (Etapas 1, 2 e 6).
 - `reproducibility/`: pacote hermético com `checksums.sha256` (Etapa 6 `export`).
@@ -44,13 +96,9 @@ expml init --output-dir exp_dir --force
 
 ## Etapa 1: Entrada, Triagem Diagnóstica e Saneamento Explícito
 
-**Por que existe:** Garante que o arquivo de dados seja lido com a formatação correta (delimitador, decimal, codificação), sem alterar os dados brutos, e que problemas estruturais (valores ausentes, colunas categóricas, constantes) sejam diagnosticados antes de qualquer divisão ou treinamento.
+**Por que existe:** Garante que os dados brutos sejam lidos com formatação correta e auditados sem mutações silenciosas antes de qualquer divisão ou treinamento.
 
-**Em qual ordem fazer:**
-1. Definir o esquema (`DatasetSchemaSpec` / `schema.json`) e, se necessário, a formatação CSV (`CsvFormatSpec` / `csv_format`).
-2. Carregar e perfilar os dados (`load_dataset` + `profile_dataset` / `expml data profile`).
-3. Criar o plano explícito de preparação (`create_preparation_plan` + `sanitize_dataset` / `expml data sanitize`), usando `DEFER_INTRA_FOLD` quando houver valores ausentes ou categorias que precisam de tratamento dentro de cada dobra.
-4. Validar o portão da Etapa 1 (`verify_preparation_gate`).
+**Em qual ordem fazer:** (1) Definir `DatasetSchemaSpec`/`schema.json` e `CsvFormatSpec`; (2) carregar e perfilar (`load_dataset` + `profile_dataset` / `expml data profile`); (3) aplicar `create_preparation_plan` + `sanitize_dataset` / `expml data sanitize` (usando `DEFER_INTRA_FOLD` quando houver nulos/categóricas a tratar dentro de cada dobra); (4) validar `verify_preparation_gate`.
 
 ### Bloco Independente 1 — Script Python
 ```python
@@ -66,13 +114,13 @@ from experimental_ml.data import (
     profile_dataset,
     sanitize_dataset,
 )
-from experimental_ml.data.descriptors import DatasetDescriptor, SanitizedViewDescriptor
 from experimental_ml.data.codecs import (
     dataset_descriptor_to_dict,
     dataset_profile_to_dict,
     preparation_plan_to_dict,
     sanitized_view_descriptor_to_dict,
 )
+from experimental_ml.data.descriptors import DatasetDescriptor, SanitizedViewDescriptor
 from experimental_ml.features.visualization import generate_stage1_profile_visuals
 from experimental_ml.stages import verify_preparation_gate
 
@@ -125,23 +173,19 @@ verify_preparation_gate(exp_dir)
 expml data profile --data exp_dir/dados_exemplo.csv --schema exp_dir/schema.json --output-dir exp_dir --force
 expml data sanitize --experiment-dir exp_dir --rules exp_dir/rules.json --force
 ```
-*(Opções úteis de gráfico em `data profile`: `--top-n 10`, `--columns x1,x2`, `--all` ou `--no-plots`.)*
+*(Opções de gráficos em `data profile`: `--top-n 10`, `--columns x1,x2`, `--all` ou `--no-plots`.)*
 
 **Parar e inspecionar após a Etapa 1:**
 - **O que foi gerado:** `data/dataset_profile.json`, `configuration/preparation_plan.json`, `data/sanitized_view.json`, `reports/dataset_profile.{md,html}` e `figures/profile_*.png`.
-- **O que abrir primeiro:** Abra `reports/dataset_profile.html` no navegador para inspecionar as distribuições e os achados diagnósticos; em seguida confira `data/dataset_profile.json`.
+- **O que abrir primeiro:** Abra `reports/dataset_profile.html` no navegador e depois confira `data/dataset_profile.json`.
 
 ---
 
 ## Etapa 2: Análise Exploratória e Cenários de Features
 
-**Por que existe:** Permite investigar associações com o alvo e redundância entre preditores na base completa (rotulada explicitamente como `EXPLORATORY_FULL_DATA`) **sem vazar** escolhas para a avaliação. Os cenários (`FeatureScenario`) definem conjuntos fixos (`FIXED`) ou seleções dinâmicas calculadas estritamente dentro de cada dobra (`DYNAMIC`).
+**Por que existe:** Permite inspecionar relações com o alvo (`EXPLORATORY_FULL_DATA`) sem vazar decisões para a avaliação, definindo cenários fixos (`FIXED`) ou dinâmicos calculados intra-fold (`DYNAMIC`).
 
-**Em qual ordem fazer:**
-1. Reconstruir a visão saneada da Etapa 1 (`reconstruct_sanitized_view`).
-2. Rodar a análise exploratória (`explore_features` + gráficos Grupo 2 / `expml features explore`).
-3. Definir e validar os cenários de atributos (`validate_scenarios` + `save_scenarios` / `expml features scenarios`).
-4. Validar o portão da Etapa 2 (`verify_scenarios_gate` / `expml features verify`).
+**Em qual ordem fazer:** (1) Reconstruir `SanitizedDatasetView`; (2) rodar `explore_features` + gráficos Grupo 2 (`expml features explore`); (3) validar e salvar `scenarios.json`; (4) validar `verify_scenarios_gate`.
 
 ### Bloco Independente 2 — Script Python (retomando da Etapa 1)
 ```python
@@ -211,12 +255,9 @@ expml features verify --experiment-dir exp_dir
 
 ## Etapa 3: Catálogo de Modelos, Pré-processamento em 2 Camadas e Nested Tuning
 
-**Por que existe:** Garante que cada execução receba uma instância limpa do modelo (sem contaminação de pesos entre dobras), que o pré-processamento seja ajustado exclusivamente no treino da dobra (`TwoLayerPreprocessingSpec`) e que a busca de hiperparâmetros (`HyperparameterSearchSpec`) ocorra em validação cruzada aninhada (*Nested CV*), sem consultar dados de teste.
+**Por que existe:** Garante instâncias limpas por dobra, ajuste de pré-processamento restrito ao treino (`TwoLayerPreprocessingSpec`) e busca de hiperparâmetros em validação aninhada (*Nested CV*).
 
-**Em qual ordem fazer:**
-1. Definir cada `ModelSpec` (com `ModelCapabilities`, opcionalmente `TwoLayerPreprocessingSpec` e `HyperparameterSearchSpec`) ou editar `models.json`.
-2. Validar e persistir o catálogo (`ModelsCatalog`, `save_models_catalog` / `expml models validate`).
-3. Validar o portão da Etapa 3 (`verify_models_gate` / `expml models verify`).
+**Em qual ordem fazer:** (1) Declarar cada `ModelSpec` (ou editar `models.json`); (2) validar e salvar `configuration/models.json`; (3) validar `verify_models_gate`.
 
 ### Bloco Independente 3 — Script Python (retomando da Etapa 2)
 ```python
@@ -267,18 +308,15 @@ expml models verify --experiment-dir exp_dir
 
 **Parar e inspecionar após a Etapa 3:**
 - **O que foi gerado:** `configuration/models.json`.
-- **O que abrir primeiro:** `configuration/models.json` para conferir `model_id`, `estimator_factory`, `preprocessing` e `search_spec`.
+- **O que abrir primeiro:** `configuration/models.json`.
 
 ---
 
 ## Etapa 4A: Particionamento Compartilhado (`PartitionPlan`)
 
-**Por que existe:** Todos os modelos e cenários precisam ser avaliados exatamente nas mesmas divisões de treino/validação (e holdout final, se configurado), evitando vazamento entre observações do mesmo grupo (`GROUP_KFOLD`) ou do futuro (`TEMPORAL`).
+**Por que existe:** Garante que todos os modelos sejam avaliados exatamente nas mesmas divisões de treino/validação, respeitando grupos (`GROUP_KFOLD`), estratificação (`STRATIFIED_KFOLD`) ou tempo (`TEMPORAL`).
 
-**Em qual ordem fazer:**
-1. Definir `PartitionConfig` (ou `partition.json`).
-2. Gerar e persistir `PartitionPlan`, `splits.csv.gz` e `splits_schema.json` (`build_partition_plan` / `expml partition build`).
-3. Validar o portão da Etapa 4A (`verify_partition_gate` / `expml partition verify`).
+**Em qual ordem fazer:** (1) Definir `PartitionConfig` / `partition.json`; (2) gerar e salvar `partition_plan.json`, `splits.csv.gz`, `splits.schema.json`; (3) validar `verify_partition_gate`.
 
 ### Bloco Independente 4A — Script Python (retomando da Etapa 3)
 ```python
@@ -291,13 +329,7 @@ from experimental_ml.validation.storage import write_splits_csv_gz, write_splits
 
 exp_dir = Path("exp_dir")
 view = reconstruct_sanitized_view(exp_dir)
-
-part_cfg = PartitionConfig(
-    strategy=PartitionStrategy.KFOLD,
-    regime=EvaluationRegime.CV_ONLY,
-    n_splits=5,
-    master_seed=42,
-)
+part_cfg = PartitionConfig(strategy=PartitionStrategy.KFOLD, regime=EvaluationRegime.CV_ONLY, n_splits=5, master_seed=42)
 part_plan = build_partition_plan(view, part_cfg)
 
 write_json_atomic(exp_dir / "partitions" / "partition_plan.json", partition_plan_to_dict(part_plan), overwrite=True)
@@ -314,18 +346,15 @@ expml partition verify --experiment-dir exp_dir
 
 **Parar e inspecionar após a Etapa 4A:**
 - **O que foi gerado:** `partitions/partition_plan.json`, `partitions/splits.csv.gz` e `partitions/splits.schema.json`.
-- **O que abrir primeiro:** `partitions/partition_plan.json` para conferir o número de dobras (`n_splits`), o regime e os tamanhos de treino/validação.
+- **O que abrir primeiro:** `partitions/partition_plan.json`.
 
 ---
 
 ## Etapa 4B: Execução Matricial com Checkpointing (`runs/`)
 
-**Por que existe:** Executa cada combinação `(modelo, cenário, dobra)` de forma isolada, gravando checkpoints em disco para permitir retomada em caso de interrupção (`resume`) e isolando falhas (`FAULT_TOLERANT`) sem mascarar erros como zero.
+**Por que existe:** Executa cada célula `(modelo, cenário, dobra)` isoladamente com checkpoints em disco para retomada segura (`resume`) e isolamento de falhas (`FAULT_TOLERANT`).
 
-**Em qual ordem fazer:**
-1. Recarregar os artefatos validados das Etapas 1–4A (`SanitizedDatasetView`, `ScenariosCatalog`, `ModelsCatalog`, `PartitionPlan`).
-2. Executar a matriz (`run_experiment_matrix` / `expml run start`).
-3. Conferir o status e validar o portão da Etapa 4B (`verify_runs_gate` / `expml run verify`).
+**Em qual ordem fazer:** (1) Recarregar `view`, `scenarios`, `models` e `part_plan`; (2) executar `run_experiment_matrix` / `expml run start`; (3) validar `verify_runs_gate`.
 
 ### Bloco Independente 4B — Script Python (retomando da Etapa 4A)
 ```python
@@ -366,23 +395,18 @@ expml run start --experiment-dir exp_dir -j 1 --error-policy fault_tolerant --me
 expml run status --experiment-dir exp_dir
 expml run verify --experiment-dir exp_dir
 ```
-*(Se uma execução for interrompida, retome com `expml run resume --experiment-dir exp_dir`.)*
 
 **Parar e inspecionar após a Etapa 4B:**
 - **O que foi gerado:** `runs/execution_state.json`, `runs/cells/*.json` e `runs/oof/oof_*.json`.
-- **O que abrir primeiro:** `runs/execution_state.json` (verifique se todas as células estão `COMPLETED` e quantas falharam).
+- **O que abrir primeiro:** `runs/execution_state.json`.
 
 ---
 
 ## Etapa 5: Consolidação e Inferência Estatística (`statistics/`)
 
-**Por que existe:** Comparar modelos apenas pela média entre dobras ignora a dependência entre conjuntos de treino sobrepostos e o risco de falsos positivos em múltiplas comparações. Esta etapa consolida métricas, verifica adequação metodológica, aplica Nadeau-Bengio, Wilcoxon, tamanho de efeito ($d_z$), ajuste de multiplicidade e Fronteira de Pareto.
+**Por que existe:** Aplica consolidação descritiva sem coerção de falhas, adequação metodológica, testes pareados corrigidos (`Nadeau-Bengio`, `Wilcoxon`), tamanho de efeito ($d_z$), ajuste de multiplicidade (`Holm`/`BH`) e Fronteira de Pareto.
 
-**Em qual ordem fazer:**
-1. Carregar `PartitionPlan`, `ExecutionState` e resultados das células (`load_cell_artifacts`).
-2. Consolidar estatísticas descritivas (`consolidate_descriptive`) e adequação metodológica (`evaluate_method_suitability`).
-3. Executar comparações pareadas (`run_statistical_comparisons`), Pareto opcional (`compute_pareto_frontier`) e síntese (`synthesize_conclusions`), persistindo com `save_statistics_artifacts`.
-4. Validar o portão da Etapa 5 (`verify_statistics_gate` / `expml stats verify`).
+**Em qual ordem fazer:** (1) Carregar `part_plan`, `exec_state` e `cells`; (2) `consolidate_descriptive` → `evaluate_method_suitability` → `run_statistical_comparisons` → `synthesize_conclusions`; (3) salvar e validar `verify_statistics_gate`.
 
 ### Bloco Independente 5 — Script Python (retomando da Etapa 4B)
 ```python
@@ -438,19 +462,16 @@ expml stats verify --experiment-dir exp_dir
 ```
 
 **Parar e inspecionar após a Etapa 5:**
-- **O que foi gerado:** `statistics/descriptive_consolidation.json`, `statistics/method_suitability.json`, `statistics/statistical_comparisons.json`, `statistics/structured_conclusion.json` (e `pareto_frontier.json` quando configurado).
-- **O que abrir primeiro:** `statistics/structured_conclusion.json` para ver o líder observado, o status de evidência estatística e eventuais alertas metodológicos.
+- **O que foi gerado:** `statistics/descriptive_consolidation.json`, `statistics/method_suitability.json`, `statistics/statistical_comparisons.json` e `statistics/structured_conclusion.json`.
+- **O que abrir primeiro:** `statistics/structured_conclusion.json`.
 
 ---
 
 ## Etapa 6: Relatórios Científicos, Figuras e Reprodutibilidade (`reports/`, `reproducibility/`)
 
-**Por que existe:** Desacopla a apresentação da execução pesada. Você pode gerar relatórios em Markdown/HTML, tabelas CSV/LaTeX, figuras e pacotes herméticos com `checksums.sha256` quantas vezes quiser sem retreinar nenhum modelo.
+**Por que existe:** Desacopla a apresentação da execução pesada, permitindo gerar relatórios, tabelas e pacotes auditáveis com `checksums.sha256` sem retreinar modelos.
 
-**Em qual ordem fazer:**
-1. Carregar os artefatos em modo somente leitura (`load_experiment_artifacts_readonly`).
-2. Selecionar público/famílias (`select_report_content`) e gerar relatório (`render_full_report` / `expml report generate`).
-3. Opcionalmente exportar pacote de reprodutibilidade (`build_reproducibility_package` / `expml report export`) e verificar sua integridade (`expml report verify`).
+**Em qual ordem fazer:** (1) Carregar artefatos em modo somente leitura; (2) gerar `report.{md,html}`; (3) exportar e verificar pacote de reprodutibilidade.
 
 ### Bloco Independente 6 — Script Python (retomando da Etapa 5)
 ```python
@@ -497,14 +518,12 @@ expml report verify --experiment-dir exp_dir/pacote_submissao
 ```
 
 **Parar e inspecionar após a Etapa 6:**
-- **O que foi gerado:** `reports/report.md`, `reports/report.html` e `pacote_submissao/checksums.sha256` (ou `reproducibility/`).
-- **O que abrir primeiro:** `reports/report.html` no navegador para leitura completa das tabelas, figuras e conclusões estatísticas.
+- **O que foi gerado:** `reports/report.md`, `reports/report.html` e `reproducibility_pkg/` (ou `pacote_submissao/`).
+- **O que abrir primeiro:** `reports/report.html` no navegador.
 
 ---
 
 ## Verificação Executável Automatizada (Fluxo Python por Etapas)
-
-O bloco abaixo é executado automaticamente pela suíte de integridade documental para garantir que a sequência de retomada entre etapas funciona com dados sintéticos:
 
 ```python
 # executable-smoke-test
@@ -514,8 +533,8 @@ import tempfile
 from experimental_ml.core.enums import ErrorPolicy, MetricDirection, TaskType
 from experimental_ml.core.storage import write_json_atomic
 from experimental_ml.data import CsvFormatSpec, DatasetSchemaSpec, create_preparation_plan, load_dataset, profile_dataset, sanitize_dataset
-from experimental_ml.data.descriptors import DatasetDescriptor, SanitizedViewDescriptor
 from experimental_ml.data.codecs import dataset_descriptor_to_dict, dataset_profile_to_dict, preparation_plan_to_dict, sanitized_view_descriptor_to_dict
+from experimental_ml.data.descriptors import DatasetDescriptor, SanitizedViewDescriptor
 from experimental_ml.features import FeatureScenario, ScenarioMode, explore_features, save_scenarios, validate_scenarios
 from experimental_ml.models import ModelCapabilities, ModelFamily, ModelSpec, ModelsCatalog, resolve_estimator_factory, save_models_catalog
 from experimental_ml.orchestration import load_cell_artifacts, load_execution_state, run_experiment_matrix
@@ -565,20 +584,17 @@ with tempfile.TemporaryDirectory() as tmp:
     write_json_atomic(exp_dir / "configuration" / "preparation_plan.json", preparation_plan_to_dict(plan), overwrite=True)
     write_json_atomic(exp_dir / "data" / "sanitized_view.json", sanitized_view_descriptor_to_dict(sv_desc), overwrite=True)
 
-    # Retomada na Etapa 2
     view2 = reconstruct_sanitized_view(exp_dir)
     _ = explore_features(view2)
     sc = [FeatureScenario("todas", "Todas", "Todas as features", "Baseline", ScenarioMode.FIXED, tuple(view2.candidate_feature_cols))]
     save_scenarios(validate_scenarios(sc, view2), exp_dir / "configuration" / "scenarios.json", overwrite=True)
 
-    # Retomada na Etapa 3 e 4A/4B
     ms = [ModelSpec("m1", "M1", ModelFamily.BASELINE, resolve_estimator_factory("DUMMY_BASELINE_MEAN"), ModelCapabilities(requires_fit=True), "Base", "Ref")]
     save_models_catalog(ModelsCatalog(models=tuple(ms)), exp_dir / "configuration" / "models.json", overwrite=True)
     pp = build_partition_plan(view2, PartitionConfig(strategy=PartitionStrategy.KFOLD, regime=EvaluationRegime.CV_ONLY, n_splits=3, master_seed=42))
     write_json_atomic(exp_dir / "partitions" / "partition_plan.json", partition_plan_to_dict(pp), overwrite=True)
     run_experiment_matrix(ms, sc, pp, view2, exp_dir / "runs", metrics=("rmse",), master_seed=42, error_policy=ErrorPolicy.FAULT_TOLERANT, overwrite=True)
 
-    # Retomada na Etapa 5 e 6
     st = load_execution_state(exp_dir / "runs")
     cells = [load_cell_artifacts(cid, exp_dir / "runs")[0] for cid in sorted(st.cell_statuses.keys())]
     cons = consolidate_descriptive(cells, total_folds_per_config=len(pp.folds), experiment_id=st.experiment_id, partition_plan_id=pp.plan_id)
@@ -592,4 +608,3 @@ with tempfile.TemporaryDirectory() as tmp:
     md = render_full_report(loaded, fmt="markdown", selection=sel)
     assert "M1" in md
 ```
-

@@ -74,7 +74,7 @@ def test_m11_4_docs_symbols_synced() -> None:
     """M114-03: ARQUITETURA_E_CONTRATOS.md e api_python.md refletem enums e símbolos públicos atuais."""
     repo_root = Path(__file__).resolve().parents[3]
     arq_text = (repo_root / "docs" / "engenharia_software" / "ARQUITETURA_E_CONTRATOS.md").read_text(encoding="utf-8")
-    api_text = (repo_root / "docs" / "referencia" / "api_python.md").read_text(encoding="utf-8")
+    api_text = (repo_root / "docs" / "referencia_api_python.md").read_text(encoding="utf-8")
 
     assert "CV_AND_HOLDOUT" in arq_text
     assert "CROSS_VALIDATION_ONLY" not in arq_text
@@ -103,7 +103,7 @@ def test_m11_4_docs_symbols_synced() -> None:
     assert "oof_residuals_to_dict" not in stats.__all__
     assert "render_residuals_diagnostic_figure" in rep.__all__
     assert hasattr(rep, "render_residuals_diagnostic_figure")
-    schemas_text = (repo_root / "docs" / "referencia" / "cli_schemas_json.md").read_text(encoding="utf-8")
+    schemas_text = (repo_root / "docs" / "referencia_cli_configuracoes.md").read_text(encoding="utf-8")
     assert "PLANNED_HYPOTHESES" in schemas_text
     assert "PLANNED_PAIRS" not in schemas_text
 
