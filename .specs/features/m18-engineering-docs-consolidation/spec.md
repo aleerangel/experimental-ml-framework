@@ -84,12 +84,12 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ENG-01 | P1: Consolidação em 4 Documentos Essenciais | Specify | Pending |
-| ENG-02 | P1: Consolidação em 4 Documentos Essenciais | Specify | Pending |
-| ENG-03 | P1: Atualização de Links e Preservação de Restrições | Specify | Pending |
-| ENG-04 | P1: Atualização de Links e Preservação de Restrições | Specify | Pending |
+| ENG-01 | P1: Consolidação em 4 Documentos Essenciais | Verify | Verified |
+| ENG-02 | P1: Consolidação em 4 Documentos Essenciais | Verify | Verified |
+| ENG-03 | P1: Atualização de Links e Preservação de Restrições | Verify | Verified |
+| ENG-04 | P1: Atualização de Links e Preservação de Restrições | Verify | Verified |
 
-**Coverage:** 4 total, 0 mapped to tasks, 4 unmapped ⚠️
+**Coverage:** 4 total, 4 mapped to tasks (T1–T5), 0 unmapped ✅
 
 ---
 

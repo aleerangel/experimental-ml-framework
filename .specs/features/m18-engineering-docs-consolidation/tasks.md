@@ -111,7 +111,7 @@ T3 → T4 → T5
 **Requirement**: `ENG-03`
 
 **Done when**:
-- [ ] Gate check passes: `.venv/bin/pytest -q`
+- [x] Gate check passes: `.venv/bin/pytest -q`
 
 **Tests**: integration
 **Gate**: build
