@@ -11,7 +11,7 @@
 ## 0. Resumo Executivo do Estado Atual
 
 - **Fase Atual:** Fechamento da Onda 1 (`M13` e `M15` pendentes) & Validação Contínua do MVP (`CA02` / `TA-POS.4`).
-- **Base Integrada em `main`:** Marcos `M1`–`M12`, `M14`, `M16` e `M17` concluídos e aprovados (**670 testes automatizados**; ressalva CLI `M11.2` `D2` encaminhada para `M13`).
+- **Base Integrada em `main`:** Marcos `M1`–`M12`, `M14` e `M16`–`M18` concluídos e aprovados (**673 testes automatizados**; ressalva CLI `M11.2` `D2` encaminhada para `M13`).
 - **Núcleo Científico (`XCUT-02`):** `core`, `metrics`, `data`, `features` (estatística/seleção), `models`, `tuning`, `validation`, `stages`, `orchestration` e `statistics` operam 100% em Python stdlib + NumPy, com `matplotlib>=3.7.0` restrito à renderização visual (`features/visualization.py`, `reporting/figures.py` — `AD-033`) e `pandas>=2.0.0` restrito à preparação tabular (`reporting/tables.py` — `AD-034`).
 - **Próximos Marcos Planejados (ordem priorizada em [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md)):** `M13` (`VAL-ENH-008`, paridade CLI `M11.2`) → `M15` (`VAL-ENH-009` / `RF4.4`, `inner_model_threads`) → `Onda 2` (após homologação científica `CA02`).
 
@@ -135,7 +135,7 @@ O processo de aceite integra-se às fases do TLC:
 | **Consolidação Documental (`M12`)** | `m12-documentation-consolidation` | Concluída (`T1`–`T6` + `6cbbcb7`) | 651/651 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m12-consolidation-alignment`) | **Aprovado** |
 | **Visualização Exploratória (`M14`)** | `m14-exploratory-visualizations` | Concluída (`T1`–`T6`) | 665/665 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `7423716`) | **Aprovado** |
 | **Roteiro Didático e Paridade (`M16`)** | `m16-didactic-guide-parity` | Concluída (`T1`–`T6`) | 668/668 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `1474fb8`) | **Aprovado** |
-| **Consolidação Documental Pesquisador (`M17`)** | `m17-researcher-docs-consolidation` | Concluída (`T1`–`T6`) | 670/670 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m17-researcher-docs-consolidation`) | **Aprovado** |
-| **Enxugamento Docs Engenharia (`M18`)** | `m18-engineering-docs-consolidation` | Concluída (`T1`–`T5`) | 673/673 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m18-engineering-docs-consolidation`) | **Aprovado** |
+| **Consolidação Documental Pesquisador (`M17`)** | `m17-researcher-docs-consolidation` | Concluída (`T1`–`T6`) | 670/670 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `83fdd48`) | **Aprovado** |
+| **Enxugamento Docs Engenharia (`M18`)** | `m18-engineering-docs-consolidation` | Concluída (`T1`–`T5`) | 673/673 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `064f797`) | **Aprovado** |
 | **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md) | Em andamento (Pesquisador) | 673/673 base | — | Em execução contínua em dados reais | **Em Validação** |
 

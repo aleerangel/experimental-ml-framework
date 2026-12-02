@@ -13,7 +13,7 @@ Um dos principais objetivos do framework é **democratizar o acesso à pesquisa 
 
 ## Fase Atual do Projeto
 > **Status:** **Validação Contínua do MVP (Onda 1)** — identificando correções/melhorias e definindo o escopo da **Segunda Onda (`Onda 2`)**.
-Após os marcos `M1`–`M14`, `M16` e `M17` (**670 testes aprovados**), atuamos na validação prática em dados reais (`CA02`), no fechamento da Onda 1 e na preparação da **Segunda Onda (`Onda 2`)** ([Roadmap e Validação](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Aceite e Estado](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md)).
+Após os marcos `M1`–`M14` e `M16`–`M18` (**673 testes aprovados**), atuamos na validação prática em dados reais (`CA02`), no fechamento da Onda 1 e na preparação da **Segunda Onda (`Onda 2`)** ([Roadmap e Validação](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Aceite e Estado](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md)).
 
 ---
 

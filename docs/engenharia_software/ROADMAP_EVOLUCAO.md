@@ -8,7 +8,7 @@
 
 ## 1. Estado do Ciclo Evolutivo
 
-Os marcos **`M1`–`M12`**, **`M14`**, **`M16`** e **`M17`** estão concluídos, aprovados e integrados em `main` (histórico completo de entregas e aceite em [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos); registros históricos de auditoria pré-`M18` preservados no histórico Git).
+Os marcos **`M1`–`M12`**, **`M14`** e **`M16`–`M18`** estão concluídos, aprovados e integrados em `main` (histórico completo de entregas e aceite em [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos); registros históricos de auditoria pré-`M18` preservados no histórico Git).
 
 Restam apenas **2 pendências técnicas para fechamento da Onda 1** (`M13` → `M15`), além da **Validação Externa (`CA02` / `TA-POS.4`)**, antes da entrada na **Segunda Onda (`Onda 2`)**.
 
