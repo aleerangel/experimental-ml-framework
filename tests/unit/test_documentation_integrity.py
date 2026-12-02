@@ -396,3 +396,46 @@ def test_m17_zero_src_changes() -> None:
     assert not out, f"Alterações inesperadas em src/: {out}"
 
 
+def test_m18_engineering_docs_layout_and_cleanup() -> None:
+    """M18 (ENG-01, ENG-02): docs/engenharia_software/ contém exatamente os 4 arquivos essenciais."""
+    eng_dir = DOCS_DIR / "engenharia_software"
+    expected = {
+        "ESPECIFICACAO_REQUISITOS.md",
+        "ARQUITETURA_E_CONTRATOS.md",
+        "PROCESSO_DE_ACEITE_DE_MARCOS.md",
+        "ROADMAP_EVOLUCAO.md",
+    }
+    actual = {p.name for p in eng_dir.iterdir() if p.is_file()}
+    assert actual == expected, f"Esperado {sorted(expected)} em docs/engenharia_software/, encontrado {sorted(actual)}"
+
+
+def test_m18_constraints_and_state_untouched() -> None:
+    """M18 (ENG-03): PROCESSO_DE_ACEITE_DE_MARCOS.md preservado; STATE.md, histórico .specs/features e src/ intocados."""
+    import subprocess
+
+    assert (DOCS_DIR / "engenharia_software" / "PROCESSO_DE_ACEITE_DE_MARCOS.md").is_file()
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", "main..HEAD", "--", ".specs/STATE.md", "src/"],
+        cwd=REPO_ROOT,
+        text=True,
+    ).strip()
+    assert not changed, f"Arquivos protegidos alterados: {changed}"
+
+    feat_changed = subprocess.check_output(
+        ["git", "diff", "--name-only", "main..HEAD", "--", ".specs/features/"],
+        cwd=REPO_ROOT,
+        text=True,
+    ).splitlines()
+    unexpected_feat = [
+        p for p in feat_changed if p and not p.startswith(".specs/features/m18-engineering-docs-consolidation/")
+    ]
+    assert not unexpected_feat, f"Diretórios históricos em .specs/features/ alterados: {unexpected_feat}"
+
+
+def test_m18_roadmap_preserves_open_items_and_ca02() -> None:
+    """M18 (ENG-04): ROADMAP_EVOLUCAO.md preserva pendências M13, M15, Onda 2 e CA02."""
+    roadmap = (DOCS_DIR / "engenharia_software" / "ROADMAP_EVOLUCAO.md").read_text(encoding="utf-8")
+    for token in ("M13", "VAL-ENH-008", "D2", "M15", "RF4.4", "Onda 2", "CA02"):
+        assert token in roadmap, f"Item obrigatório '{token}' ausente em ROADMAP_EVOLUCAO.md"
+
+

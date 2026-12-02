@@ -13,7 +13,7 @@ Um dos principais objetivos do framework é **democratizar o acesso à pesquisa 
 
 ## Fase Atual do Projeto
 > **Status:** **Validação Contínua do MVP (Onda 1)** — identificando correções/melhorias e definindo o escopo da **Segunda Onda (`Onda 2`)**.
-Após os marcos `M1`–`M14` e `M16` (**668 testes aprovados**), atuamos na validação prática em dados reais ([Plano de Validação](docs/engenharia_software/PLANO_DE_VALIDACAO_DO_MVP.md) | [Registro de Achados](docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md)), consolidação diagnóstica da Onda 1 e definição de escopo da **Segunda Onda (`Onda 2`)** ([Roadmap](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Estado Atual](docs/engenharia_software/ETAPA_ATUAL_ENGENHARIA.md)).
+Após os marcos `M1`–`M14`, `M16` e `M17` (**670 testes aprovados**), atuamos na validação prática em dados reais (`CA02`), no fechamento da Onda 1 e na preparação da **Segunda Onda (`Onda 2`)** ([Roadmap e Validação](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Aceite e Estado](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md)).
 
 ---
 
@@ -92,12 +92,8 @@ expml report export --experiment-dir exp_dir --mode full_package --output-dir pa
 ### Engenharia, Arquitetura e Fundamentação
 - **[Arquitetura e Contratos](docs/engenharia_software/ARQUITETURA_E_CONTRATOS.md):** Camadas, contratos formais, portões e plano de marcos.
 - **[Especificação de Requisitos](docs/engenharia_software/ESPECIFICACAO_REQUISITOS.md):** Requisitos funcionais, não funcionais e critérios de aceite.
-- **[Estado Atual de Engenharia](docs/engenharia_software/ETAPA_ATUAL_ENGENHARIA.md):** Registro do estágio atual de evolução do projeto.
-- **[Processo de Aceite de Marcos](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md):** Governança de homologação e auditoria independente.
-- **[Auditoria Técnica do MVP](docs/engenharia_software/AUDITORIA_TECNICA_DO_MVP.md):** Inventário documental e diagnóstico técnico das 6 etapas.
-- **[Plano de Validação do MVP](docs/engenharia_software/PLANO_DE_VALIDACAO_DO_MVP.md):** Roteiro prático de testes funcionais, metodológicos e exploratórios.
-- **[Registro de Validação do MVP](docs/engenharia_software/REGISTRO_DE_VALIDACAO_DO_MVP.md):** Processo contínuo e catálogo vivo de achados (`BUG`, `QUALITY`, `ENHANCEMENT`).
-- **[Roadmap de Evolução](docs/engenharia_software/ROADMAP_EVOLUCAO.md):** Planejamento evolutivo da Onda 1 e escopo da Segunda Onda (`Onda 2`).
+- **[Processo de Aceite e Estado dos Marcos](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md):** Governança de homologação, resumo executivo e situação dos marcos.
+- **[Roadmap de Evolução e Validação (`CA02`)](docs/engenharia_software/ROADMAP_EVOLUCAO.md):** Pendências da Onda 1, escopo da Onda 2 e roteiro essencial `CA02`.
 - **[Referências e Fundamentação](docs/REFERENCIAS_E_FUNDAMENTACAO.md):** Base bibliográfica, decisões arquiteturais (ADRs) e estatística.
 
 ---
@@ -132,7 +128,7 @@ experimental-ml-framework/
 │       ├── statistics/                  # Consolidação, inferência pareada, Pareto e síntese (Nível 5)
 │       ├── tuning/                      # Particionamento interno e Nested CV (Nível 3)
 │       └── validation/                  # Particionamento compartilhado e validação matemática (Nível 2)
-├── tests/                               # Suíte de testes automatizados (670 verificações)
+├── tests/                               # Suíte de testes automatizados (673 verificações)
 │   ├── integration/                     # Testes de integração transversal e subprocessos
 │   ├── test_smoke.py                    # Testes de fumaça da CLI e metadados de empacotamento
 │   └── unit/                            # Testes unitários e de integridade documental
