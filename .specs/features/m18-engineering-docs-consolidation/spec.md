@@ -103,7 +103,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 ## Success Criteria
 
-- [ ] `docs/engenharia_software/` contém exatamente os 4 arquivos definidos (`C1`).
-- [ ] `pytest tests/unit/test_documentation_integrity.py` e `pytest tests/integration/reporting/test_m11_4_wave1_polish_e2e.py` passam 100%, sem links quebrados (`C2`).
-- [ ] `PROCESSO_DE_ACEITE_DE_MARCOS.md` preservado para `validate_verification.py`; `.specs/STATE.md`, `.specs/features/` históricos e `src/experimental_ml/` inalterados (`C3`).
-- [ ] Pendências abertas (`VAL-ENH-008`/D2 em `M13`, `M15`/`RF4.4`, Onda 2 e `CA02`) permanecem rastreadas em `ROADMAP_EVOLUCAO.md` (`C4`).
+- [x] `docs/engenharia_software/` contém exatamente os 4 arquivos definidos (`C1`).
+- [x] `pytest tests/unit/test_documentation_integrity.py` e `pytest tests/integration/reporting/test_m11_4_wave1_polish_e2e.py` passam 100%, sem links quebrados (`C2`).
+- [x] `PROCESSO_DE_ACEITE_DE_MARCOS.md` preservado para `validate_verification.py`; `.specs/STATE.md`, `.specs/features/` históricos e `src/experimental_ml/` inalterados (`C3`).
+- [x] Pendências abertas (`VAL-ENH-008`/D2 em `M13`, `M15`/`RF4.4`, Onda 2 e `CA02`) permanecem rastreadas em `ROADMAP_EVOLUCAO.md` (`C4`).

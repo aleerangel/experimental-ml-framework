@@ -145,6 +145,7 @@ Proof: run doc_integrity | test_m18_roadmap_preserves_open_items_and_ca02 PASSED
 ## Handoff
 
 - **Feature**: `m18-engineering-docs-consolidation` (`M18`)
-- **Phase**: Tasks (aguardando aprovação do usuário para iniciar Execute)
-- **Dispatched**: none
-- **Next**: Aprovação de `tasks.md` pelo usuário, seguida de `validate_tasks.py m18-engineering-docs-consolidation --execute` e execução sequencial `T1` → `T5`.
+- **Phase**: Complete (`T1`–`T5` + Verificação Independente `PASS` + Aceite `APROVADO`)
+- **Dispatched**: Verifier (self) at e4f890a
+- **Closed**: `PASS` (0 findings) — `RESULTS.md` e `PROCESSO_DE_ACEITE_DE_MARCOS.md` (§5) atualizados.
+- **Next**: Aguardar instrução explícita do desenvolvedor para merge em `main`.
