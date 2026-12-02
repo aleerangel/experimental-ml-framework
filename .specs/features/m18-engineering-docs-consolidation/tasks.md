@@ -63,8 +63,8 @@ T3 → T4 → T5
 **Requirement**: `ENG-02`, `ENG-04`
 
 **Done when**:
-- [ ] `ROADMAP_EVOLUCAO.md` enxuto preservando `M13`/`VAL-ENH-008`/D2, `M15`/`RF4.4`, Onda 2 e `CA02`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
+- [x] `ROADMAP_EVOLUCAO.md` enxuto preservando `M13`/`VAL-ENH-008`/D2, `M15`/`RF4.4`, Onda 2 e `CA02`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py -q`
 
 **Tests**: unit
 **Gate**: quick
