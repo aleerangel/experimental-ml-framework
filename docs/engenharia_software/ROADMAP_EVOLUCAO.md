@@ -210,9 +210,22 @@ Não há numeração rígida pré-fixada para os próximos marcos da Onda 1: eve
 
 ### 4.4b. Marcos Finais Planejados para Conclusão da Onda 1 (`M13`–`M15`, `M17`)
 
-Os Marcos `M12` (`08f64fa`), `M14` (`7423716`) e `M16` (`1474fb8`) foram concluídos, aprovados e integrados em `main`. As três pendências remanescentes da Onda 1 foram organizadas em três marcos finais independentes (aprovados em `2026-11-30`), com **prioridade de execução definida para `M17` → `M13` → `M15`**, a serem formalizados e executados via ciclo TLC:
+Os Marcos `M12` (`08f64fa`), `M14` (`7423716`), `M16` (`1474fb8`) e `M17` (`83fdd48`) foram concluídos, aprovados e integrados em `main`. As pendências remanescentes da Onda 1 foram organizadas nos marcos finais independentes abaixo, com **prioridade de execução definida para `M18` → `M13` → `M15`**, a serem formalizados e executados via ciclo TLC:
 
-#### 1. Marco `M17` — Consolidação e Enxugamento da Documentação do Pesquisador (`RNF07`) — *Concluído na branch `docs/m17-researcher-docs-consolidation`*
+#### 0. Marco `M18` — Enxugamento da Documentação de Engenharia (`docs/engenharia_software/`) — *Próximo Marco Prioritário*
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador** | `M18` (branch sugerida: `docs/m18-engineering-docs-consolidation`) |
+| **Motivação / Objetivo** | Reduzir `docs/engenharia_software/` de 8 arquivos para **4 documentos essenciais e sem sobreposição** (`ESPECIFICACAO_REQUISITOS.md`, `ARQUITETURA_E_CONTRATOS.md`, `PROCESSO_DE_ACEITE_DE_MARCOS.md`, `ROADMAP_EVOLUCAO.md`), mantendo apenas o que é estruturante, ativo ou futuro. |
+| **Estado Atual** | `docs/engenharia_software/` acumula 8 arquivos com sobreposição de estado/histórico concluído e registros extensos de auditoria/validação já resolvidos (`main`: `2278d69`). |
+| **Escopo** | • Remover da árvore ativa (`git rm`): `ETAPA_ATUAL_ENGENHARIA.md`, `AUDITORIA_TECNICA_DO_MVP.md`, `PLANO_DE_VALIDACAO_DO_MVP.md` e `REGISTRO_DE_VALIDACAO_DO_MVP.md` (preservados no Git).<br/>• Consolidar estado executivo, situação dos marcos e regra §3.9 em `PROCESSO_DE_ACEITE_DE_MARCOS.md`.<br/>• Enxugar `ROADMAP_EVOLUCAO.md` para manter apenas pendências ativas (`M13` / `VAL-ENH-008`/D2, `M15` / `VAL-ENH-009`), Onda 2 e roteiro essencial `CA02`.<br/>• Atualizar links internos nos 4 arquivos mantidos, `docs/README.md`, `docs/REFERENCIAS_E_FUNDAMENTACAO.md` e `README.md`. |
+| **Fora do Escopo** | Alterações em `.specs/STATE.md`, `.specs/features/` históricos, `src/experimental_ml/` e itens futuros da Onda 2 (Cat. 8, item 6). |
+| **Requisitos / Módulos** | `REQ-ENG-01` a `REQ-ENG-04`, Cat. 8 item 5 — `docs/engenharia_software/`, `docs/README.md`, `docs/REFERENCIAS_E_FUNDAMENTACAO.md`, `README.md`. |
+| **Dependências e Riscos** | Sem dependências bloqueantes; validar links relativos/âncoras (`test_documentation_integrity.py`), `test_m11_4_wave1_polish_e2e.py` e caminho de `PROCESSO_DE_ACEITE_DE_MARCOS.md` em `validate_verification.py`. |
+| **Critérios de Aceite** | `docs/engenharia_software/` contém exatamente os 4 arquivos definidos; `pytest tests/unit/test_documentation_integrity.py` e `pytest tests/integration/reporting/test_m11_4_wave1_polish_e2e.py` aprovados; `.specs/` histórico e `src/` intactos; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### 1. Marco `M17` — Consolidação e Enxugamento da Documentação do Pesquisador (`RNF07`) — *Concluído em `main`*
 
 | Campo | Definição |
 | :--- | :--- |
@@ -287,10 +300,11 @@ flowchart TD
     M11["Marcos M11.1–M12: Diagnósticos Onda 1 e Consolidação<br/>(Concluídos em main — 08f64fa)"]
     M14["Marco M14: Visualização Exploratória (RF1.8 / RF2.1)<br/>(Concluído em main — 7423716)"]
     M16["Marco M16: Roteiro Didático e Paridade (RNF07)<br/>(Concluído em main — 1474fb8)"]
-    M17["Marco M17: Consolidação Documental Pesquisador (RNF07)<br/>(Concluído e aprovado — 670 testes)"]
-    M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008)"]
+    M17["Marco M17: Consolidação Documental Pesquisador (RNF07)<br/>(Concluído em main — 83fdd48)"]
+    M18["Marco M18 (Próximo Prioritário): Enxugamento de docs/engenharia_software/"]
+    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4)"]
     Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação da Onda 1)"]
 
-    Auditoria --> M8 --> M11 --> M14 --> M16 --> M17 --> M13 --> M15 --> Onda2
+    Auditoria --> M8 --> M11 --> M14 --> M16 --> M17 --> M18 --> M13 --> M15 --> Onda2
 ```
