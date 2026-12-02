@@ -2,9 +2,18 @@
 
 > **Experimental ML Framework**  
 > **Status:** Ativo  
-> **Data:** 17 de Novembro de 2026  
+> **Data:** 02 de Dezembro de 2026  
 > **Aplicabilidade:** Retroativo aos marcos M1.1 e M1.2 e obrigatório para os marcos subsequentes (M1.3 a M7 e Pós-MVP).  
-> **Documentos Relacionados:** [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md), [`ESPECIFICACAO_REQUISITOS.md`](./ESPECIFICACAO_REQUISITOS.md), [`ETAPA_ATUAL_ENGENHARIA.md`](./ETAPA_ATUAL_ENGENHARIA.md) e `.specs/STATE.md` (AD-002).
+> **Documentos Relacionados:** [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md), [`ESPECIFICACAO_REQUISITOS.md`](./ESPECIFICACAO_REQUISITOS.md), [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md) e `.specs/STATE.md` (AD-002).
+
+---
+
+## 0. Resumo Executivo do Estado Atual
+
+- **Fase Atual:** Fechamento da Onda 1 (`M13` e `M15` pendentes) & Validação Contínua do MVP (`CA02` / `TA-POS.4`).
+- **Base Integrada em `main`:** Marcos `M1`–`M12`, `M14`, `M16` e `M17` concluídos e aprovados (**670 testes automatizados**; ressalva CLI `M11.2` `D2` encaminhada para `M13`).
+- **Núcleo Científico (`XCUT-02`):** `core`, `metrics`, `data`, `features` (estatística/seleção), `models`, `tuning`, `validation`, `stages`, `orchestration` e `statistics` operam 100% em Python stdlib + NumPy, com `matplotlib>=3.7.0` restrito à renderização visual (`features/visualization.py`, `reporting/figures.py` — `AD-033`) e `pandas>=2.0.0` restrito à preparação tabular (`reporting/tables.py` — `AD-034`).
+- **Próximos Marcos Planejados (ordem priorizada em [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md)):** `M13` (`VAL-ENH-008`, paridade CLI `M11.2`) → `M15` (`VAL-ENH-009` / `RF4.4`, `inner_model_threads`) → `Onda 2` (após homologação científica `CA02`).
 
 ---
 
@@ -72,7 +81,7 @@ Cada marco mantém três registros em seu diretório sob `.specs/features/<miles
 6. **Registro explícito de pendências:** Validações não executadas devem constar como `PENDENTE`. A conclusão do código não equivale ao aceite do marco.
 7. **Rastreabilidade de problemas:** Inconsistências ou falhas encontradas devem ser registradas em `RESULTS.md` com referência ao requisito afetado.
 8. **Decisão formal:** Um marco só transita para concluído na documentação geral quando `RESULTS.md` registrar decisão `APROVADO` ou `APROVADO COM RESSALVAS`.
-9. **Atualização de estado:** O encerramento do marco exige atualização de `ETAPA_ATUAL_ENGENHARIA.md`, `README.md` e `.specs/STATE.md`.
+9. **Atualização de estado:** O encerramento do marco exige atualização de `PROCESSO_DE_ACEITE_DE_MARCOS.md`, `ROADMAP_EVOLUCAO.md`, `README.md` e `.specs/STATE.md`.
 
 ---
 
@@ -127,5 +136,5 @@ O processo de aceite integra-se às fases do TLC:
 | **Visualização Exploratória (`M14`)** | `m14-exploratory-visualizations` | Concluída (`T1`–`T6`) | 665/665 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `7423716`) | **Aprovado** |
 | **Roteiro Didático e Paridade (`M16`)** | `m16-didactic-guide-parity` | Concluída (`T1`–`T6`) | 668/668 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `1474fb8`) | **Aprovado** |
 | **Consolidação Documental Pesquisador (`M17`)** | `m17-researcher-docs-consolidation` | Concluída (`T1`–`T6`) | 670/670 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`docs/m17-researcher-docs-consolidation`) | **Aprovado** |
-| **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`PLANO_DE_VALIDACAO_DO_MVP.md`](./PLANO_DE_VALIDACAO_DO_MVP.md) / [`REGISTRO_DE_VALIDACAO_DO_MVP.md`](./REGISTRO_DE_VALIDACAO_DO_MVP.md) | Em andamento (Pesquisador) | 670/670 base | — | Em execução contínua em dados reais | **Em Validação** |
+| **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md) | Em andamento (Pesquisador) | 670/670 base | — | Em execução contínua em dados reais | **Em Validação** |
 
