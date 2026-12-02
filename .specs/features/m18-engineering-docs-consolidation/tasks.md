@@ -79,8 +79,8 @@ T3 → T4 → T5
 **Requirement**: `ENG-01`, `ENG-03`
 
 **Done when**:
-- [ ] Apenas 4 arquivos em `docs/engenharia_software/` e zero links quebrados em `README.md` e `docs/`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/reporting/test_m11_4_wave1_polish_e2e.py -q`
+- [x] Apenas 4 arquivos em `docs/engenharia_software/` e zero links quebrados em `README.md` e `docs/`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/reporting/test_m11_4_wave1_polish_e2e.py -q`
 
 **Tests**: integration
 **Gate**: full

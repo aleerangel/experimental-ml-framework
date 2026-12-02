@@ -4,7 +4,7 @@
 > **Versão:** 2.3.0<br/>
 > **Data:** 28 de Novembro de 2026<br/>
 > **Status:** Consolidado e Aprovado — Onda 1 do MVP (`M1`–`M11.4`, **651 testes automatizados**)<br/>
-> **Documentos Relacionados:** [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md) | [`ETAPA_ATUAL_ENGENHARIA.md`](./ETAPA_ATUAL_ENGENHARIA.md) | [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md)
+> **Documentos Relacionados:** [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md) | [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md) | [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md)
 
 ---
 
