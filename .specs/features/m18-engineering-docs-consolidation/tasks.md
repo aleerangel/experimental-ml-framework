@@ -95,8 +95,8 @@ T3 → T4 → T5
 **Requirement**: `ENG-01`, `ENG-03`, `ENG-04`
 
 **Done when**:
-- [ ] Novos testes `test_m18_*` passam em `test_documentation_integrity.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/reporting/test_m11_4_wave1_polish_e2e.py -q`
+- [x] Novos testes `test_m18_*` passam em `test_documentation_integrity.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/test_documentation_integrity.py tests/integration/reporting/test_m11_4_wave1_polish_e2e.py -q`
 
 **Tests**: unit
 **Gate**: full
