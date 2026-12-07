@@ -151,12 +151,12 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-02`, `FIG-03`, `FIG-07`, `FIG-08`, `FIG-09`
 
 **Done when**:
-- [ ] `build_train_val_dumbbell_spec` renderiza Dumbbell horizontal Treino vs. Validação
-- [ ] `build_leader_oof_figure_spec` renderiza regressão $1:1$ (`y_std` / `hexbin` se $n > 1.000$) e classificação (`CONFUSION_MATRIX`)
-- [ ] `render_residuals_diagnostic_figure` omite `lilliefors_p` NaN e `preferred_family` ausente e mitiga overplotting se $n > 1.000$
-- [ ] `build_all_report_figures` retorna figuras multi-métrica + entradas `OMITTED_NO_DATA`
-- [ ] Testes unitários cobrindo `FIG-03`, `FIG-07`, `FIG-08` e `FIG-09` adicionados em `tests/unit/reporting/test_reporting_figures.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
+- [x] `build_train_val_dumbbell_spec` renderiza Dumbbell horizontal Treino vs. Validação
+- [x] `build_leader_oof_figure_spec` renderiza regressão $1:1$ (`y_std` / `hexbin` se $n > 1.000$) e classificação (`CONFUSION_MATRIX`)
+- [x] `render_residuals_diagnostic_figure` omite `lilliefors_p` NaN e `preferred_family` ausente e mitiga overplotting se $n > 1.000$
+- [x] `build_all_report_figures` retorna figuras multi-métrica + entradas `OMITTED_NO_DATA`
+- [x] Testes unitários cobrindo `FIG-03`, `FIG-07`, `FIG-08` e `FIG-09` adicionados em `tests/unit/reporting/test_reporting_figures.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
 
 **Tests**: unit
 **Gate**: quick

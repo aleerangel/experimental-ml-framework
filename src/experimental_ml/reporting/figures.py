@@ -819,6 +819,400 @@ def build_family_d_heatmap_spec(
     )
 
 
+def build_train_val_dumbbell_spec(
+    loaded_data: LoadedExperimentData,
+    selection: ReportContentSelection | None = None,
+    metric_name: str | None = None,
+    *,
+    top_n: int = 15,
+) -> PlotSpecification | None:
+    """Build a dedicated horizontal Train vs. Validation Dumbbell specification (FIG-07).
+
+    Returns ``None`` when no configurations have valid finite training metrics.
+    """
+    if top_n < 1:
+        raise ConfigurationError(f"top_n must be >= 1; got {top_n}.")
+    sel = select_report_content(loaded_data, selection)
+    target_metric = metric_name or (sel.metric_ids[0] if sel.metric_ids else None)
+    if target_metric is None:
+        return None
+
+    direction, compare_by_abs = _resolve_metric_direction(loaded_data, target_metric)
+    records: list[dict[str, Any]] = []
+    for (m_id, sc_id), summary in sorted(loaded_data.statistics.consolidation.configurations.items()):
+        if (sel.model_ids and m_id not in sel.model_ids) or (sel.scenario_ids and sc_id not in sel.scenario_ids):
+            continue
+        v_agg = summary.aggregated_metrics.get(target_metric)
+        t_agg = summary.aggregated_train_metrics.get(target_metric)
+        if (
+            v_agg is None
+            or v_agg.status == MetricStatus.UNDEFINED_NAN
+            or v_agg.mean is None
+            or not math.isfinite(v_agg.mean)
+        ):
+            continue
+        if (
+            t_agg is None
+            or t_agg.status == MetricStatus.UNDEFINED_NAN
+            or t_agg.mean is None
+            or not math.isfinite(t_agg.mean)
+        ):
+            continue
+        v_mean = float(v_agg.mean)
+        t_mean = float(t_agg.mean)
+        v_std = float(v_agg.std) if v_agg.std is not None and math.isfinite(v_agg.std) else 0.0
+        t_std = float(t_agg.std) if t_agg.std is not None and math.isfinite(t_agg.std) else 0.0
+        records.append(
+            {
+                "model_id": m_id,
+                "scenario_id": sc_id,
+                "label": _truncate_label(f"{m_id}/{sc_id}"),
+                "train_mean": t_mean,
+                "train_std": t_std,
+                "val_mean": v_mean,
+                "val_std": v_std,
+                "gap": v_mean - t_mean,
+            }
+        )
+
+    if not records:
+        return None
+
+    if compare_by_abs:
+        records.sort(key=lambda r: (abs(r["val_mean"]), r["model_id"], r["scenario_id"]))
+    elif direction == MetricDirection.MAXIMIZE:
+        records.sort(key=lambda r: (-r["val_mean"], r["model_id"], r["scenario_id"]))
+    else:
+        records.sort(key=lambda r: (r["val_mean"], r["model_id"], r["scenario_id"]))
+
+    total_valid = len(records)
+    selected = records[:top_n]
+    labels = tuple(r["label"] for r in selected)
+    gap_anns = tuple(f"Δ = {r['gap']:+.3f}" for r in selected)
+
+    plot_id = _metric_plot_id("fig_family_d_train_val", target_metric, loaded_data, sel)
+    subtitle = (
+        f"Top {top_n} de {total_valid} configurações por validação | Gap = Validação − Treino"
+        if total_valid > top_n
+        else "Ordenadas por validação | Gap = Validação − Treino"
+    )
+    prov = _make_fig_provenance(
+        plot_id,
+        ReportFamily.D_PREDICTIVE_PERFORMANCE,
+        loaded_data,
+        sel,
+        ("statistics/descriptive_consolidation.json",),
+    )
+    return PlotSpecification(
+        plot_id=plot_id,
+        family=ReportFamily.D_PREDICTIVE_PERFORMANCE,
+        plot_type=PlotType.DUMBBELL_TRAIN_VAL,
+        title=f"Diagnóstico de Generalização: Treino vs. Validação — {target_metric}",
+        subtitle=subtitle,
+        x_label=target_metric,
+        y_label="Configuração",
+        series=(
+            PlotSeries(
+                name="Treino",
+                x_values=labels,
+                y_values=tuple(r["train_mean"] for r in selected),
+                y_err=tuple(r["train_std"] for r in selected),
+            ),
+            PlotSeries(
+                name="Validação Cruzada",
+                x_values=labels,
+                y_values=tuple(r["val_mean"] for r in selected),
+                y_err=tuple(r["val_std"] for r in selected),
+                annotations=gap_anns,
+            ),
+        ),
+        notes=(),
+        provenance=prov,
+        metric_direction=direction.value,
+        metadata={
+            "top_n": top_n,
+            "total_valid": total_valid,
+            "metric_name": target_metric,
+        },
+    )
+
+
+def build_leader_oof_figure_spec(
+    loaded_data: LoadedExperimentData,
+    selection: ReportContentSelection | None = None,
+) -> PlotSpecification | None:
+    """Build read-only OOF diagnostic figure for the observed leader (FIG-08, CA-E6-01).
+
+    - ``REGRESSION``: symmetric 1:1 Predicted vs. Observed parity plot (with ``y_std`` or ``hexbin`` if n > 1000).
+    - ``CLASSIFICATION``: pure-NumPy OOF Confusion Matrix with counts and row-normalized percentages.
+    """
+    oof = loaded_data.leader_oof_predictions
+    if not oof:
+        return None
+
+    sel = select_report_content(loaded_data, selection)
+    model_id = str(oof.get("model_id", "")).strip()
+    scenario_id = str(oof.get("scenario_id", "")).strip()
+    if sel.model_ids and model_id and model_id not in sel.model_ids:
+        return None
+    if sel.scenario_ids and scenario_id and scenario_id not in sel.scenario_ids:
+        return None
+
+    y_true_raw = oof.get("y_true")
+    y_pred_raw = oof.get("y_pred")
+    if not y_true_raw or not y_pred_raw or len(y_true_raw) != len(y_pred_raw):
+        return None
+
+    task_type = str(oof.get("task_type", "")).strip().upper()
+    leader_lbl = _truncate_label(f"{model_id}/{scenario_id}", 42) if (model_id or scenario_id) else "Líder"
+    rel_oof = f"runs/oof/oof_{model_id}__{scenario_id}.json" if (model_id and scenario_id) else "runs/oof"
+    prov = _make_fig_provenance(
+        "fig_leader_oof_diagnostic",
+        ReportFamily.D_PREDICTIVE_PERFORMANCE,
+        loaded_data,
+        sel,
+        (rel_oof,),
+    )
+
+    if task_type == "REGRESSION":
+        yt = np.asarray(y_true_raw, dtype=np.float64)
+        yp = np.asarray(y_pred_raw, dtype=np.float64)
+        mask = np.isfinite(yt) & np.isfinite(yp)
+        yt, yp = yt[mask], yp[mask]
+        n = int(yt.size)
+        if n == 0:
+            return None
+
+        y_std_raw = oof.get("y_std")
+        y_err_tuple: tuple[float, ...] | None = None
+        has_y_std = False
+        if y_std_raw is not None and len(y_std_raw) == len(y_true_raw):
+            ys = np.asarray(y_std_raw, dtype=np.float64)[mask]
+            ys_clean = np.where(np.isfinite(ys) & (ys > 0.0), ys, 0.0)
+            if np.any(ys_clean > 0.0):
+                has_y_std = True
+                y_err_tuple = tuple(float(v) for v in ys_clean)
+
+        lo = float(min(np.min(yt), np.min(yp)))
+        hi = float(max(np.max(yt), np.max(yp)))
+        pad = max((hi - lo) * 0.06, 1e-6)
+        parity_limits = (lo - pad, hi + pad)
+        use_hexbin = n > 1000
+        mode_note = "densidade hexbin" if use_hexbin else ("barras ± dp" if has_y_std else "dispersão OOF")
+
+        return PlotSpecification(
+            plot_id="fig_leader_oof_diagnostic",
+            family=ReportFamily.D_PREDICTIVE_PERFORMANCE,
+            plot_type=PlotType.SCATTER_PARITY,
+            title=f"Diagnóstico OOF do Líder — {leader_lbl}",
+            subtitle=f"Predito vs. Observado (n = {n}, {mode_note}) | Identidade y = x",
+            x_label="Valor Observado (y)",
+            y_label="Valor Predito OOF (ŷ)",
+            series=(
+                PlotSeries(
+                    name="Predições OOF",
+                    x_values=tuple(float(v) for v in yt),
+                    y_values=tuple(float(v) for v in yp),
+                    y_err=y_err_tuple,
+                ),
+            ),
+            notes=(),
+            provenance=prov,
+            metadata={
+                "task_type": "REGRESSION",
+                "n_samples": n,
+                "use_hexbin": use_hexbin,
+                "has_y_std": has_y_std,
+                "parity_limits": parity_limits,
+            },
+        )
+
+    if task_type == "CLASSIFICATION":
+        pairs: list[tuple[str, str]] = []
+        for yt_item, yp_item in zip(y_true_raw, y_pred_raw):
+            if yt_item is None or yp_item is None:
+                continue
+            if isinstance(yt_item, float) and not math.isfinite(yt_item):
+                continue
+            if isinstance(yp_item, float) and not math.isfinite(yp_item):
+                continue
+            pairs.append((str(yt_item), str(yp_item)))
+        if not pairs:
+            return None
+
+        raw_classes = oof.get("classes")
+        if isinstance(raw_classes, (list, tuple)) and raw_classes:
+            classes = [str(c) for c in raw_classes]
+            seen = set(classes)
+            for yt_s, yp_s in pairs:
+                for tok in (yt_s, yp_s):
+                    if tok not in seen:
+                        classes.append(tok)
+                        seen.add(tok)
+        else:
+            classes = sorted({yt_s for yt_s, _ in pairs} | {yp_s for _, yp_s in pairs})
+
+        k = len(classes)
+        cls_to_idx = {c: i for i, c in enumerate(classes)}
+        cm = np.zeros((k, k), dtype=np.int64)
+        for yt_s, yp_s in pairs:
+            cm[cls_to_idx[yt_s], cls_to_idx[yp_s]] += 1
+
+        row_sums = cm.sum(axis=1, keepdims=True)
+        cm_pct = np.where(row_sums > 0, (cm / np.maximum(row_sums, 1)) * 100.0, 0.0)
+        trunc_classes = tuple(_truncate_label(c, 22) for c in classes)
+
+        cm_series = tuple(
+            PlotSeries(
+                name=trunc_classes[i],
+                x_values=trunc_classes,
+                y_values=tuple(float(cm_pct[i, j]) for j in range(k)),
+                annotations=tuple(f"{int(cm[i, j])}\n({cm_pct[i, j]:.1f}%)" for j in range(k)),
+            )
+            for i in range(k)
+        )
+        return PlotSpecification(
+            plot_id="fig_leader_oof_diagnostic",
+            family=ReportFamily.D_PREDICTIVE_PERFORMANCE,
+            plot_type=PlotType.CONFUSION_MATRIX,
+            title=f"Matriz de Confusão OOF do Líder — {leader_lbl}",
+            subtitle=f"Contagens e percentuais normalizados por linha (n = {len(pairs)})",
+            x_label="Classe Predita (OOF)",
+            y_label="Classe Verdadeira",
+            series=cm_series,
+            notes=(),
+            provenance=prov,
+            metadata={
+                "task_type": "CLASSIFICATION",
+                "n_samples": len(pairs),
+                "classes": tuple(classes),
+                "counts_matrix": tuple(tuple(int(v) for v in row) for row in cm),
+            },
+        )
+
+    return None
+
+
+def build_all_report_figures(
+    loaded_data: LoadedExperimentData,
+    selection: ReportContentSelection | None = None,
+    *,
+    top_n: int = 15,
+    auto_zoom_outliers: bool = True,
+) -> tuple[tuple[PlotSpecification, ...], tuple[dict[str, Any], ...]]:
+    """Build all multi-metric and diagnostic figures plus OMITTED_NO_DATA provenance entries (M23)."""
+    if top_n < 1:
+        raise ConfigurationError(f"top_n must be >= 1; got {top_n}.")
+    sel = select_report_content(loaded_data, selection)
+    specs: list[PlotSpecification] = []
+    omitted: list[dict[str, Any]] = []
+
+    def _omit(fam: ReportFamily, plot_id: str, reason: str) -> None:
+        omitted.append(
+            {
+                "family": fam.value,
+                "plot_id": plot_id,
+                "status": "OMITTED_NO_DATA",
+                "reason": reason,
+            }
+        )
+
+    for fam in sel.families:
+        if fam in (
+            ReportFamily.A_DATA_CHARACTERIZATION,
+            ReportFamily.B_FEATURE_SCENARIOS,
+            ReportFamily.C_MODELS_CONFIG,
+        ):
+            _omit(fam, f"fig_{fam.value.lower()}", "Família tabular sem figura numérica dedicada.")
+            continue
+
+        if fam == ReportFamily.D_PREDICTIVE_PERFORMANCE:
+            if not sel.metric_ids:
+                _omit(fam, "fig_family_d", "Nenhuma métrica selecionada disponível.")
+            else:
+                for m_id in sel.metric_ids:
+                    d_spec = build_figure_spec(fam, loaded_data, sel, metric_name=m_id, top_n=top_n)
+                    if d_spec is not None:
+                        specs.append(d_spec)
+                    else:
+                        _omit(
+                            fam,
+                            _metric_plot_id("fig_family_d", m_id, loaded_data, sel),
+                            f"Sem valores finitos para a métrica '{m_id}'.",
+                        )
+
+                    hm_spec = build_family_d_heatmap_spec(loaded_data, sel, metric_name=m_id)
+                    if hm_spec is not None:
+                        specs.append(hm_spec)
+                    else:
+                        _omit(
+                            fam,
+                            _metric_plot_id("fig_family_d_heatmap", m_id, loaded_data, sel),
+                            f"Grade Modelo × Cenário inferior a 2×2 para '{m_id}'.",
+                        )
+
+                    db_spec = build_train_val_dumbbell_spec(loaded_data, sel, metric_name=m_id, top_n=top_n)
+                    if db_spec is not None:
+                        specs.append(db_spec)
+                    else:
+                        _omit(
+                            fam,
+                            _metric_plot_id("fig_family_d_train_val", m_id, loaded_data, sel),
+                            f"Métricas de treino ausentes ou não finitas para '{m_id}'.",
+                        )
+
+            oof_spec = build_leader_oof_figure_spec(loaded_data, sel)
+            if oof_spec is not None:
+                specs.append(oof_spec)
+            else:
+                _omit(
+                    fam,
+                    "fig_leader_oof_diagnostic",
+                    "Predições OOF do líder ausentes ou fora da seleção.",
+                )
+            continue
+
+        if fam == ReportFamily.E_STATISTICAL_COMPARISONS:
+            if not sel.metric_ids:
+                _omit(fam, "fig_family_e", "Nenhuma métrica selecionada disponível.")
+            else:
+                for m_id in sel.metric_ids:
+                    e_spec = build_figure_spec(fam, loaded_data, sel, metric_name=m_id, top_n=top_n)
+                    if e_spec is not None:
+                        specs.append(e_spec)
+                    else:
+                        _omit(
+                            fam,
+                            _metric_plot_id("fig_family_e", m_id, loaded_data, sel),
+                            f"Sem comparações estatísticas finitas para '{m_id}'.",
+                        )
+            continue
+
+        if fam == ReportFamily.F_STABILITY_COST_PARETO:
+            f_spec = build_figure_spec(
+                fam,
+                loaded_data,
+                sel,
+                top_n=top_n,
+                auto_zoom_outliers=auto_zoom_outliers,
+            )
+            if f_spec is not None:
+                specs.append(f_spec)
+            else:
+                _omit(fam, "fig_family_f", "Sem pontos finitos para a análise de Pareto.")
+            continue
+
+        if fam == ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS:
+            g_spec = build_figure_spec(fam, loaded_data, sel, top_n=top_n)
+            if g_spec is not None:
+                specs.append(g_spec)
+            else:
+                _omit(fam, "fig_family_g", "Sem diagnósticos numéricos de atributos disponíveis.")
+            continue
+
+    return tuple(specs), tuple(omitted)
+
+
 def _ensure_png_300dpi_phys(png_bytes: bytes) -> bytes:
     """Ensure PNG bytes contain deterministic pHYs chunk at 300 DPI (11811 px/m)."""
     phys_data = struct.pack(">IIB", _DPI_300_PX_PER_METER, _DPI_300_PX_PER_METER, 1)
@@ -975,6 +1369,109 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
 
         ax.grid(True, axis="x", linestyle="--", alpha=0.32, color="#94a3b8")
         ax.grid(False, axis="y")
+
+    elif spec.plot_type == PlotType.DUMBBELL_TRAIN_VAL:
+        train_s = spec.series[0] if len(spec.series) >= 1 else None
+        val_s = spec.series[1] if len(spec.series) >= 2 else None
+        n_items = len(train_s.x_values) if train_s is not None else 0
+        fig_h = max(3.4, min(14.0, 1.8 + 0.44 * max(1, n_items)))
+        fig, ax = plt.subplots(figsize=(9.6, fig_h))
+
+        if train_s is not None and val_s is not None and n_items > 0:
+            y_pos = np.arange(n_items, dtype=float)
+            t_vals = np.asarray(train_s.y_values, dtype=float)
+            v_vals = np.asarray(val_s.y_values, dtype=float)
+
+            for idx in range(n_items):
+                if math.isfinite(t_vals[idx]) and math.isfinite(v_vals[idx]):
+                    ax.plot(
+                        [t_vals[idx], v_vals[idx]],
+                        [y_pos[idx], y_pos[idx]],
+                        color="#94a3b8",
+                        linewidth=2.2,
+                        zorder=2,
+                    )
+
+            ax.scatter(
+                t_vals,
+                y_pos,
+                s=64,
+                marker="o",
+                color=palette[3],
+                edgecolor="#1e293b",
+                linewidth=0.6,
+                zorder=4,
+                label=train_s.name,
+            )
+            ax.scatter(
+                v_vals,
+                y_pos,
+                s=66,
+                marker="s",
+                color=palette[0],
+                edgecolor="#1e293b",
+                linewidth=0.6,
+                zorder=5,
+                label=val_s.name,
+            )
+
+            ax.set_yticks(y_pos)
+            ax.set_yticklabels([str(x) for x in train_s.x_values], fontsize=8.5)
+            ax.invert_yaxis()
+
+            both = np.concatenate([t_vals[np.isfinite(t_vals)], v_vals[np.isfinite(v_vals)]])
+            lo_x = float(np.min(both)) if both.size else 0.0
+            hi_x = float(np.max(both)) if both.size else 1.0
+            span = max(hi_x - lo_x, 1e-9)
+            ax.set_xlim(lo_x - span * 0.08, hi_x + span * 0.28)
+
+            if val_s.annotations:
+                pad_x = span * 0.024
+                for idx in range(min(n_items, len(val_s.annotations))):
+                    ann = val_s.annotations[idx]
+                    if not ann:
+                        continue
+                    anchor_x = max(t_vals[idx], v_vals[idx])
+                    if math.isfinite(anchor_x):
+                        ax.text(
+                            float(anchor_x) + pad_x,
+                            y_pos[idx],
+                            ann,
+                            va="center",
+                            ha="left",
+                            fontsize=7.6,
+                            color="#1e293b",
+                        )
+
+        ax.grid(True, axis="x", linestyle="--", alpha=0.32, color="#94a3b8")
+        ax.grid(False, axis="y")
+
+    elif spec.plot_type == PlotType.CONFUSION_MATRIX:
+        n_rows = len(spec.series)
+        n_cols = len(spec.series[0].x_values) if spec.series else 0
+        side = max(4.6, min(11.5, 2.4 + 0.85 * max(1, n_rows)))
+        fig, ax = plt.subplots(figsize=(side + 1.2, side))
+        if spec.series and n_cols > 0:
+            mat = np.array([list(s.y_values) for s in spec.series], dtype=float)
+            im = ax.imshow(mat, cmap="Blues", vmin=0.0, vmax=100.0, aspect="equal")
+            cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+            cbar.set_label("Percentual por classe verdadeira (%)", fontsize=8.5)
+
+            ax.set_yticks(np.arange(n_rows))
+            ax.set_yticklabels([s.name for s in spec.series], fontsize=8.5)
+            x_lbls = spec.series[0].x_values
+            ax.set_xticks(np.arange(n_cols))
+            rot = 35 if n_cols > 4 or any(len(str(x)) > 10 for x in x_lbls) else 0
+            ax.set_xticklabels([str(x) for x in x_lbls], rotation=rot, ha="right" if rot else "center", fontsize=8.5)
+
+            ann_fs = 8.2 if n_rows <= 6 else (7.0 if n_rows <= 10 else 6.0)
+            for i, s in enumerate(spec.series):
+                for j in range(n_cols):
+                    pct = float(mat[i, j])
+                    txt = s.annotations[j] if j < len(s.annotations) else f"{pct:.1f}%"
+                    txt_color = "white" if pct >= 55.0 else "#0f172a"
+                    ax.text(j, i, txt, ha="center", va="center", fontsize=ann_fs, color=txt_color)
+        ax.grid(False)
 
     elif spec.plot_type == PlotType.FOREST_CI:
         primary_series = spec.series[0] if spec.series else None
@@ -1299,26 +1796,75 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
         elif spec.plot_type == PlotType.SCATTER_PARITY:
             all_x: list[float] = []
             all_y: list[float] = []
+            use_hexbin = bool(spec.metadata.get("use_hexbin", False))
             for s_idx, s in enumerate(spec.series):
-                xs = [float(v) for v in s.x_values]
-                ys = [float(v) for v in s.y_values]
-                all_x.extend(xs)
-                all_y.extend(ys)
-                ax.scatter(
-                    xs,
-                    ys,
-                    s=50,
-                    marker="o",
-                    color=palette[s_idx % len(palette)],
-                    edgecolor="#1e293b",
-                    linewidth=0.5,
-                    label=s.name,
-                    zorder=3,
-                )
-            if all_x and all_y:
-                lo = min(min(all_x), min(all_y))
-                hi = max(max(all_x), max(all_y))
-                ax.plot([lo, hi], [lo, hi], linestyle="--", color="#64748b", linewidth=1.0, label="Identidade (y = x)")
+                xs = np.asarray(s.x_values, dtype=float)
+                ys = np.asarray(s.y_values, dtype=float)
+                valid_m = np.isfinite(xs) & np.isfinite(ys)
+                xs, ys = xs[valid_m], ys[valid_m]
+                all_x.extend(xs.tolist())
+                all_y.extend(ys.tolist())
+                if use_hexbin or xs.size > 1000:
+                    hb = ax.hexbin(xs, ys, gridsize=36, cmap="cividis", mincnt=1, linewidths=0.2, zorder=2)
+                    cbar = fig.colorbar(hb, ax=ax, fraction=0.046, pad=0.04)
+                    cbar.set_label("Contagem", fontsize=8.5)
+                elif s.y_err is not None and len(s.y_err) == len(s.x_values):
+                    yerr_arr = np.asarray(s.y_err, dtype=float)[valid_m]
+                    if np.any(np.isfinite(yerr_arr) & (yerr_arr > 0.0)):
+                        ax.errorbar(
+                            xs,
+                            ys,
+                            yerr=np.where(np.isfinite(yerr_arr), yerr_arr, 0.0),
+                            fmt="o",
+                            color=palette[s_idx % len(palette)],
+                            ecolor="#64748b",
+                            alpha=0.82,
+                            markersize=4.8,
+                            elinewidth=0.9,
+                            capsize=2.0,
+                            label=s.name,
+                            zorder=3,
+                        )
+                    else:
+                        ax.scatter(
+                            xs,
+                            ys,
+                            s=42,
+                            marker="o",
+                            color=palette[s_idx % len(palette)],
+                            alpha=0.80,
+                            edgecolor="#1e293b",
+                            linewidth=0.45,
+                            label=s.name,
+                            zorder=3,
+                        )
+                else:
+                    ax.scatter(
+                        xs,
+                        ys,
+                        s=42,
+                        marker="o",
+                        color=palette[s_idx % len(palette)],
+                        alpha=0.80,
+                        edgecolor="#1e293b",
+                        linewidth=0.45,
+                        label=s.name,
+                        zorder=3,
+                    )
+            parity_limits = spec.metadata.get("parity_limits")
+            if parity_limits is not None and len(parity_limits) == 2:
+                lo, hi = float(parity_limits[0]), float(parity_limits[1])
+            elif all_x and all_y:
+                d_lo = min(min(all_x), min(all_y))
+                d_hi = max(max(all_x), max(all_y))
+                pad = max((d_hi - d_lo) * 0.05, 1e-6)
+                lo, hi = d_lo - pad, d_hi + pad
+            else:
+                lo, hi = 0.0, 1.0
+            ax.plot([lo, hi], [lo, hi], linestyle="--", color=palette[1], linewidth=1.2, label="Identidade (y = x)", zorder=4)
+            ax.set_xlim(lo, hi)
+            ax.set_ylim(lo, hi)
+            ax.set_aspect("equal", adjustable="box")
 
         elif spec.plot_type == PlotType.LINE_LEARNING:
             for s_idx, s in enumerate(spec.series):
@@ -1441,20 +1987,62 @@ def render_residuals_diagnostic_figure(oof_diagnostics: dict[str, Any], fmt: str
     y_pred, res = y_pred[mask], res[mask]
 
     with matplotlib.rc_context(_SCIENTIFIC_THEME_RC):
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.4))
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.5))
         try:
-            ax1.scatter(y_pred, res, s=28, color=_OKABE_ITO_PALETTE[0], alpha=0.75, edgecolor="#1e293b", linewidth=0.35)
-            ax1.axhline(0.0, color=_OKABE_ITO_PALETTE[1], linestyle="--", linewidth=1.1)
+            n = int(res.size)
+            if n == 0:
+                raise ConfigurationError("OOF residuals diagnostic payload contains no finite 'y_pred'/'residuals' pairs.")
+
+            # Panel 1: Residuals vs. Predicted (hexbin when n > 1000 to mitigate overplotting)
+            if n > 1000:
+                hb = ax1.hexbin(y_pred, res, gridsize=36, cmap="cividis", mincnt=1, linewidths=0.2, zorder=2)
+                cbar = fig.colorbar(hb, ax=ax1, fraction=0.046, pad=0.04)
+                cbar.set_label("Contagem", fontsize=8.2)
+            else:
+                ax1.scatter(
+                    y_pred,
+                    res,
+                    s=28,
+                    color=_OKABE_ITO_PALETTE[0],
+                    alpha=0.75,
+                    edgecolor="#1e293b",
+                    linewidth=0.35,
+                    zorder=3,
+                )
+            ax1.axhline(0.0, color=_OKABE_ITO_PALETTE[1], linestyle="--", linewidth=1.1, zorder=4)
             ax1.set_title("Resíduos OOF vs. Predito", fontsize=10.5, fontweight="bold", loc="left")
             ax1.set_xlabel("Valor Predito", fontsize=9)
             ax1.set_ylabel("Resíduo (y - ŷ)", fontsize=9)
 
-            n = len(res)
+            # Panel 2: Normal Q-Q Plot (adaptive alpha + deterministic quantile subsampling when n > 1000)
             sorted_res = np.sort(res)
             probs = (np.arange(1, n + 1, dtype=np.float64) - 0.5) / float(n)
             theo_q = _norm_ppf_approx(probs)
-            mu_r, std_r = float(np.mean(sorted_res)), max(float(np.std(sorted_res, ddof=1)), 1e-12)
-            ax2.scatter(theo_q, sorted_res, s=28, color=_OKABE_ITO_PALETTE[2], alpha=0.75, edgecolor="#1e293b", linewidth=0.35)
+            mu_r = float(np.mean(sorted_res))
+            std_r = max(float(np.std(sorted_res, ddof=1)) if n > 1 else 0.0, 1e-12)
+
+            if n > 1000:
+                sub_idx = np.linspace(0, n - 1, 1000, dtype=int)
+                qq_x = theo_q[sub_idx]
+                qq_y = sorted_res[sub_idx]
+                qq_alpha = max(0.28, min(0.70, 450.0 / float(n)))
+                qq_size = 18
+            else:
+                qq_x = theo_q
+                qq_y = sorted_res
+                qq_alpha = 0.75
+                qq_size = 28
+
+            ax2.scatter(
+                qq_x,
+                qq_y,
+                s=qq_size,
+                color=_OKABE_ITO_PALETTE[2],
+                alpha=qq_alpha,
+                edgecolor="#1e293b",
+                linewidth=0.3,
+                zorder=3,
+            )
             ax2.plot(
                 [theo_q[0], theo_q[-1]],
                 [mu_r + std_r * theo_q[0], mu_r + std_r * theo_q[-1]],
@@ -1462,16 +2050,36 @@ def render_residuals_diagnostic_figure(oof_diagnostics: dict[str, Any], fmt: str
                 linestyle="--",
                 linewidth=1.1,
                 label="Referência Normal",
+                zorder=4,
             )
             ax2.set_title("Q-Q Plot Normal (Resíduos OOF)", fontsize=10.5, fontweight="bold", loc="left")
             ax2.set_xlabel("Quantis Teóricos N(0, 1)", fontsize=9)
             ax2.set_ylabel("Quantis Amostrais dos Resíduos", fontsize=9)
             ax2.legend(fontsize=8, frameon=True)
 
-            cfg_lbl = f"{target_cfg.get('model_id', '')}/{target_cfg.get('scenario_id', '')}"
-            lill_p = float(target_cfg.get("lilliefors_p", float("nan")))
-            pref = str(target_cfg.get("preferred_family", "N/A"))
-            fig.suptitle(f"Diagnóstico de Resíduos OOF — {cfg_lbl} (Lilliefors p={lill_p:.4f} | AIC: {pref})", fontsize=11, fontweight="bold")
+            # Sanitize figure title: omit absent/non-finite lilliefors_p or missing preferred_family (FIG-03)
+            cfg_lbl = _truncate_label(f"{target_cfg.get('model_id', '')}/{target_cfg.get('scenario_id', '')}", 42)
+            title_parts: list[str] = []
+            lill_raw = target_cfg.get("lilliefors_p")
+            if lill_raw is not None:
+                try:
+                    lill_val = float(lill_raw)
+                except (TypeError, ValueError):
+                    lill_val = float("nan")
+                if math.isfinite(lill_val):
+                    title_parts.append(f"Lilliefors p={lill_val:.4f}")
+
+            pref_raw = target_cfg.get("preferred_family")
+            if pref_raw is not None:
+                pref_str = str(pref_raw).strip()
+                if pref_str and pref_str.upper() not in ("N/A", "NAN", "NONE"):
+                    title_parts.append(f"AIC: {pref_str}")
+
+            if title_parts:
+                sup = f"Diagnóstico de Resíduos OOF — {cfg_lbl} ({' | '.join(title_parts)})"
+            else:
+                sup = f"Diagnóstico de Resíduos OOF — {cfg_lbl}"
+            fig.suptitle(sup, fontsize=11, fontweight="bold")
 
             buf = io.BytesIO()
             if fmt_norm == "svg":

@@ -832,3 +832,216 @@ def test_m23_t4_family_f_pareto_selection_filter_labels_and_auto_zoom(tmp_path: 
         metadata={"n_clipped_outliers": 0, "frontier_count": 4},
     )
     assert render_figure(spec_const, "svg").decode("utf-8").startswith("<svg ")
+
+
+def test_m23_t5_train_val_dumbbell_spec_and_render(tmp_path: Path) -> None:
+    """M23 (T5, FIG-07): build_train_val_dumbbell_spec builds DUMBBELL_TRAIN_VAL sorted by validation rank."""
+    from dataclasses import replace
+    from experimental_ml.reporting import build_train_val_dumbbell_spec
+    from experimental_ml.reporting.types import PlotType
+
+    _create_multimetric_experiment(tmp_path)
+    loaded = load_experiment_artifacts_readonly(tmp_path)
+
+    # Absent train metrics -> None
+    assert build_train_val_dumbbell_spec(loaded, metric_name="rmse") is None
+
+    with pytest.raises(ConfigurationError):
+        build_train_val_dumbbell_spec(loaded, metric_name="rmse", top_n=0)
+
+    # Populate train metrics for all 4 configs
+    new_configs = {}
+    for key, summary in loaded.statistics.consolidation.configurations.items():
+        val_m = summary.aggregated_metrics["rmse"].mean
+        assert val_m is not None
+        new_configs[key] = replace(
+            summary,
+            aggregated_train_metrics={
+                "rmse": AggregatedMetricStats(3, 3, MetricStatus.VALID, val_m * 0.7, 0.01)
+            },
+        )
+    loaded_tr = replace(
+        loaded,
+        statistics=replace(loaded.statistics, consolidation=replace(loaded.statistics.consolidation, configurations=new_configs)),
+    )
+
+    spec_db = build_train_val_dumbbell_spec(loaded_tr, metric_name="rmse", top_n=3)
+    assert spec_db is not None
+    assert spec_db.plot_id == "fig_family_d_train_val"
+    assert spec_db.plot_type == PlotType.DUMBBELL_TRAIN_VAL
+    assert len(spec_db.series) == 2
+    assert spec_db.series[0].name == "Treino"
+    assert spec_db.series[1].name == "Validação Cruzada"
+    assert len(spec_db.series[0].x_values) == 3
+    # Sorted by validation rmse ascending
+    assert list(spec_db.series[1].y_values) == sorted(spec_db.series[1].y_values)
+    assert all("Δ =" in a for a in spec_db.series[1].annotations)
+
+    assert render_figure(spec_db, "svg").decode("utf-8").startswith("<svg ")
+    assert render_figure(spec_db, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+    assert render_figure(spec_db, "pdf").startswith(b"%PDF-1.4")
+
+
+def test_m23_t5_leader_oof_regression_and_classification(tmp_path: Path) -> None:
+    """M23 (T5, FIG-08): build_leader_oof_figure_spec handles regression (y_std & hexbin n>1000) and classification CM."""
+    from dataclasses import replace
+    import numpy as np
+    from experimental_ml.reporting import build_leader_oof_figure_spec
+    from experimental_ml.reporting.types import PlotType
+
+    _create_multimetric_experiment(tmp_path)
+    loaded = load_experiment_artifacts_readonly(tmp_path)
+    assert build_leader_oof_figure_spec(loaded) is None
+
+    # 1. Regression n <= 1000 with y_std
+    rng = np.random.default_rng(42)
+    y_t = rng.normal(5.0, 1.5, 40)
+    y_p = y_t + rng.normal(0.0, 0.2, 40)
+    y_s = np.abs(rng.normal(0.1, 0.03, 40))
+    loaded_reg_small = replace(
+        loaded,
+        leader_oof_predictions={
+            "model_id": "m1",
+            "scenario_id": "s1",
+            "task_type": "REGRESSION",
+            "y_true": y_t.tolist(),
+            "y_pred": y_p.tolist(),
+            "y_std": y_s.tolist(),
+        },
+    )
+    spec_reg = build_leader_oof_figure_spec(loaded_reg_small)
+    assert spec_reg is not None
+    assert spec_reg.plot_id == "fig_leader_oof_diagnostic"
+    assert spec_reg.plot_type == PlotType.SCATTER_PARITY
+    assert spec_reg.metadata["use_hexbin"] is False
+    assert spec_reg.metadata["has_y_std"] is True
+    assert render_figure(spec_reg, "svg").decode("utf-8").startswith("<svg ")
+    assert render_figure(spec_reg, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # 2. Regression n > 1000 -> hexbin
+    y_t_big = rng.normal(0.0, 1.0, 1200)
+    y_p_big = y_t_big + rng.normal(0.0, 0.25, 1200)
+    loaded_reg_big = replace(
+        loaded,
+        leader_oof_predictions={
+            "model_id": "m1",
+            "scenario_id": "s1",
+            "task_type": "REGRESSION",
+            "y_true": y_t_big.tolist(),
+            "y_pred": y_p_big.tolist(),
+        },
+    )
+    spec_reg_big = build_leader_oof_figure_spec(loaded_reg_big)
+    assert spec_reg_big is not None
+    assert spec_reg_big.metadata["use_hexbin"] is True
+    assert render_figure(spec_reg_big, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # 3. Classification -> pure-NumPy confusion matrix with counts and row-%
+    loaded_cls = replace(
+        loaded,
+        leader_oof_predictions={
+            "model_id": "m1",
+            "scenario_id": "s1",
+            "task_type": "CLASSIFICATION",
+            "y_true": ["A", "A", "A", "B", "B", "C", "C", "C", "C"],
+            "y_pred": ["A", "A", "B", "B", "B", "C", "C", "A", "C"],
+        },
+    )
+    spec_cls = build_leader_oof_figure_spec(loaded_cls)
+    assert spec_cls is not None
+    assert spec_cls.plot_type == PlotType.CONFUSION_MATRIX
+    assert spec_cls.metadata["counts_matrix"] == ((2, 1, 0), (0, 2, 0), (1, 0, 3))
+    assert "66.7%" in spec_cls.series[0].annotations[0]
+    assert "100.0%" in spec_cls.series[1].annotations[1]
+    assert render_figure(spec_cls, "svg").decode("utf-8").startswith("<svg ")
+    assert render_figure(spec_cls, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+    assert render_figure(spec_cls, "pdf").startswith(b"%PDF-1.4")
+
+
+def test_m23_t5_residuals_title_sanitization_and_overplotting() -> None:
+    """M23 (T5, FIG-03, FIG-09): render_residuals_diagnostic_figure omits nan/N/A in title and mitigates overplotting for n > 1000."""
+    import numpy as np
+    from experimental_ml.reporting.figures import render_residuals_diagnostic_figure
+
+    rng = np.random.default_rng(7)
+    # 1. Missing/NaN lilliefors_p and N/A preferred_family -> zero nan/N/A in SVG title
+    payload_missing = {
+        "configurations": [
+            {
+                "model_id": "ridge",
+                "scenario_id": "sc1",
+                "lilliefors_p": float("nan"),
+                "preferred_family": "N/A",
+                "y_pred": rng.normal(0.0, 1.0, 40).tolist(),
+                "residuals": rng.normal(0.0, 0.2, 40).tolist(),
+            }
+        ]
+    }
+    svg_clean = render_residuals_diagnostic_figure(payload_missing, "svg").decode("utf-8")
+    assert "nan" not in svg_clean.lower().split("diagnóstico")[1][:120]
+    assert "N/A" not in svg_clean
+    assert "Lilliefors" not in svg_clean
+    assert "AIC:" not in svg_clean
+
+    # 2. Large n = 1500 -> hexbin + deterministic Q-Q subsampling
+    payload_large = {
+        "configurations": [
+            {
+                "model_id": "gbdt",
+                "scenario_id": "sc_big",
+                "lilliefors_p": 0.15,
+                "preferred_family": None,
+                "y_pred": rng.normal(10.0, 2.0, 1500).tolist(),
+                "residuals": rng.normal(0.0, 0.5, 1500).tolist(),
+            }
+        ]
+    }
+    svg_large = render_residuals_diagnostic_figure(payload_large, "svg").decode("utf-8")
+    assert "Lilliefors p=0.1500" in svg_large
+    assert "AIC:" not in svg_large
+    assert render_residuals_diagnostic_figure(payload_large, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_m23_t5_build_all_report_figures_multimetric_and_omitted(tmp_path: Path) -> None:
+    """M23 (T5, FIG-02, FIG-03): build_all_report_figures emits multi-metric specs with primary first and OMITTED_NO_DATA entries."""
+    from dataclasses import replace
+    from experimental_ml.reporting import build_all_report_figures
+
+    _create_multimetric_experiment(tmp_path, primary_metric="rmse")
+    loaded = load_experiment_artifacts_readonly(tmp_path)
+    loaded_with_oof = replace(
+        loaded,
+        leader_oof_predictions={
+            "model_id": "m1",
+            "scenario_id": "s1",
+            "task_type": "REGRESSION",
+            "y_true": [1.0, 2.0, 3.0, 4.0],
+            "y_pred": [1.1, 1.9, 3.05, 3.95],
+        },
+    )
+
+    specs, omitted = build_all_report_figures(loaded_with_oof)
+    plot_ids = [s.plot_id for s in specs]
+
+    # Primary metric keeps canonical IDs without suffix; secondary metrics get _{metric} suffix
+    assert "fig_family_d" in plot_ids
+    assert "fig_family_d_mae" in plot_ids
+    assert "fig_family_d_r2" in plot_ids
+    assert plot_ids.index("fig_family_d") < plot_ids.index("fig_family_d_mae")
+    assert "fig_family_d_heatmap" in plot_ids
+    assert "fig_family_d_heatmap_mae" in plot_ids
+    assert "fig_family_d_heatmap_r2" in plot_ids
+    assert "fig_leader_oof_diagnostic" in plot_ids
+    assert "fig_family_e" in plot_ids
+    assert "fig_family_e_mae" in plot_ids
+    assert "fig_family_e_r2" in plot_ids
+    assert "fig_family_f" in plot_ids
+
+    # Families A, B, C, G (no diagnostics), and Train/Val Dumbbell (no train metrics) are OMITTED_NO_DATA
+    assert all(entry["status"] == "OMITTED_NO_DATA" for entry in omitted)
+    omitted_fams = {entry["family"] for entry in omitted}
+    assert ReportFamily.A_DATA_CHARACTERIZATION.value in omitted_fams
+    assert ReportFamily.B_FEATURE_SCENARIOS.value in omitted_fams
+    assert ReportFamily.C_MODELS_CONFIG.value in omitted_fams
+    assert ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS.value in omitted_fams
+    assert all("total_configs" not in s.plot_id for s in specs)

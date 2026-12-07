@@ -5,7 +5,11 @@ Provides immutable publication contracts, read-only Stage 1-5 loaders,
 """
 
 from experimental_ml.reporting.figures import (
+    build_all_report_figures,
+    build_family_d_heatmap_spec,
     build_figure_spec,
+    build_leader_oof_figure_spec,
+    build_train_val_dumbbell_spec,
     render_figure,
     render_residuals_diagnostic_figure,
 )
@@ -60,6 +64,10 @@ __all__ = [
     "render_table_markdown",
     "render_table_latex",
     "build_figure_spec",
+    "build_family_d_heatmap_spec",
+    "build_train_val_dumbbell_spec",
+    "build_leader_oof_figure_spec",
+    "build_all_report_figures",
     "render_figure",
     "render_residuals_diagnostic_figure",
     "render_full_report",
