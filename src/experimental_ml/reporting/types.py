@@ -44,6 +44,10 @@ class PlotType(StrEnum):
     PARETO_TRADEOFF = "PARETO_TRADEOFF"
     HEATMAP = "HEATMAP"
     LINE_LEARNING = "LINE_LEARNING"
+    HORIZONTAL_RANKING = "HORIZONTAL_RANKING"
+    FOREST_CI = "FOREST_CI"
+    DUMBBELL_TRAIN_VAL = "DUMBBELL_TRAIN_VAL"
+    CONFUSION_MATRIX = "CONFUSION_MATRIX"
 
 
 class ColumnAlignment(StrEnum):
@@ -161,6 +165,9 @@ class PlotSeries:
     y_values: tuple[float, ...]
     y_err: tuple[float, ...] | None = None
     point_labels: tuple[str, ...] = ()
+    annotations: tuple[str, ...] = ()
+    is_baseline: tuple[bool, ...] = ()
+    x_err: tuple[float, ...] | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "x_values", tuple(self.x_values))
@@ -168,6 +175,10 @@ class PlotSeries:
         if self.y_err is not None:
             object.__setattr__(self, "y_err", tuple(float(e) for e in self.y_err))
         object.__setattr__(self, "point_labels", tuple(str(lbl) for lbl in self.point_labels))
+        object.__setattr__(self, "annotations", tuple(str(a) for a in self.annotations))
+        object.__setattr__(self, "is_baseline", tuple(bool(b) for b in self.is_baseline))
+        if self.x_err is not None:
+            object.__setattr__(self, "x_err", tuple(float(e) for e in self.x_err))
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +198,7 @@ class PlotSpecification:
     reference_y: float | None = None
     reference_label: str = ""
     metric_direction: str = ""
+    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not isinstance(self.family, ReportFamily):
@@ -195,6 +207,8 @@ class PlotSpecification:
             object.__setattr__(self, "plot_type", PlotType(self.plot_type))
         object.__setattr__(self, "series", tuple(self.series))
         object.__setattr__(self, "notes", tuple(str(n) for n in self.notes))
+        if not isinstance(self.metadata, MappingProxyType):
+            object.__setattr__(self, "metadata", MappingProxyType(dict(self.metadata)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,6 +228,7 @@ class LoadedExperimentData:
     ks_drift_report: Mapping[str, Any] | None = None
     oof_residuals_diagnostics: Mapping[str, Any] | None = None
     dataset_meta_features: Mapping[str, Any] | None = None
+    leader_oof_predictions: Mapping[str, Any] | None = None
 
     def __post_init__(self) -> None:
         for attr in (
@@ -226,6 +241,7 @@ class LoadedExperimentData:
             "ks_drift_report",
             "oof_residuals_diagnostics",
             "dataset_meta_features",
+            "leader_oof_predictions",
         ):
             val = getattr(self, attr)
             if val is not None and not isinstance(val, MappingProxyType):

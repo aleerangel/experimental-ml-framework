@@ -264,3 +264,98 @@ def test_m11_2_residuals_qq_plot_formats() -> None:
     assert render_residuals_diagnostic_figure(payload, "png")[:8] == b"\x89PNG\r\n\x1a\n"
     assert render_residuals_diagnostic_figure(payload, "svg").decode("utf-8").startswith("<svg ")
     assert render_residuals_diagnostic_figure(payload, "pdf").startswith(b"%PDF-1.4")
+
+
+def test_m23_t1_reporting_types_extensions_and_immutability(tmp_path: Path) -> None:
+    """M23 (T1): New PlotType members, PlotSeries fields, PlotSpecification.metadata, and LoadedExperimentData.leader_oof_predictions."""
+    from dataclasses import replace
+    from types import MappingProxyType
+
+    from experimental_ml.reporting.types import (
+        ArtifactProvenance,
+        PlotSeries,
+        PlotSpecification,
+        PlotType,
+    )
+
+    # 1. New PlotType enum members
+    assert PlotType.HORIZONTAL_RANKING == "HORIZONTAL_RANKING"
+    assert PlotType.FOREST_CI == "FOREST_CI"
+    assert PlotType.DUMBBELL_TRAIN_VAL == "DUMBBELL_TRAIN_VAL"
+    assert PlotType.CONFUSION_MATRIX == "CONFUSION_MATRIX"
+
+    # 2. PlotSeries backward-compatible defaults and coercion
+    series_default = PlotSeries(name="s0", x_values=("a", "b"), y_values=(1.0, 2.0))
+    assert series_default.annotations == ()
+    assert series_default.is_baseline == ()
+    assert series_default.x_err is None
+
+    series_ext = PlotSeries(
+        name="s1",
+        x_values=(1.0, 2.0),
+        y_values=(0.5, 0.8),
+        annotations=["0.50 ± 0.05", 42],  # type: ignore[arg-type]
+        is_baseline=[0, 1],  # type: ignore[arg-type]
+        x_err=[0.1, 0.2],  # type: ignore[arg-type]
+    )
+    assert series_ext.annotations == ("0.50 ± 0.05", "42")
+    assert series_ext.is_baseline == (False, True)
+    assert series_ext.x_err == (0.1, 0.2)
+
+    # 3. PlotSpecification.metadata default & frozen MappingProxyType
+    prov = ArtifactProvenance(
+        artifact_id="fig_m23_t1",
+        artifact_type="figure",
+        family=ReportFamily.D_PREDICTIVE_PERFORMANCE,
+        experiment_id="exp_fig",
+        partition_plan_id="pp_fig",
+        model_ids=("m1",),
+        scenario_ids=("s1",),
+        metrics=("rmse",),
+        source_relative_paths=("statistics/descriptive_consolidation.json",),
+        created_at_utc="2026-12-07T00:00:00Z",
+    )
+    spec_default = PlotSpecification(
+        plot_id="fig_default",
+        family=ReportFamily.D_PREDICTIVE_PERFORMANCE,
+        plot_type=PlotType.HORIZONTAL_RANKING,
+        title="Ranking",
+        x_label="RMSE",
+        y_label="Config",
+        series=(series_ext,),
+        notes=(),
+        provenance=prov,
+    )
+    assert isinstance(spec_default.metadata, MappingProxyType)
+    assert dict(spec_default.metadata) == {}
+
+    spec_meta = PlotSpecification(
+        plot_id="fig_meta",
+        family=ReportFamily.F_STABILITY_COST_PARETO,
+        plot_type=PlotType.PARETO_TRADEOFF,
+        title="Pareto",
+        x_label="X",
+        y_label="Y",
+        series=(series_ext,),
+        notes=(),
+        provenance=prov,
+        metadata={"n_outliers_clipped": 2, "top_n": 15},
+    )
+    assert isinstance(spec_meta.metadata, MappingProxyType)
+    assert spec_meta.metadata["n_outliers_clipped"] == 2
+    with pytest.raises(TypeError):
+        spec_meta.metadata["top_n"] = 10  # type: ignore[index]
+
+    # 4. LoadedExperimentData.leader_oof_predictions default & frozen MappingProxyType
+    _create_fig_experiment(tmp_path)
+    loaded = load_experiment_artifacts_readonly(tmp_path)
+    assert loaded.leader_oof_predictions is None
+
+    loaded_with_oof = replace(
+        loaded,
+        leader_oof_predictions={"model_id": "m1", "scenario_id": "s1", "y_true": [1.0, 2.0]},
+    )
+    assert isinstance(loaded_with_oof.leader_oof_predictions, MappingProxyType)
+    assert loaded_with_oof.leader_oof_predictions["model_id"] == "m1"
+    with pytest.raises(TypeError):
+        loaded_with_oof.leader_oof_predictions["model_id"] = "m2"  # type: ignore[index]
