@@ -383,12 +383,12 @@
 
 ## Handoff
 
-- **Feature**: Marco `M17` (`m17-researcher-docs-consolidation`) Concluído, Verificado (`PASS`) e Aprovado
-- **Phase / Task**: `M17` concluído (`T1`–`T6`, `670 passed`, `verification.md: PASS` após fechamento em `d3be05a`/`b14e454`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
+- **Feature**: Marco `M23` (`m23-reporting-figures-overhaul`) Concluído, Verificado (`PASS`) e Aprovado
+- **Phase / Task**: `M23` concluído (`T1`–`T10` + `0fa253a`, `691 passed`, `verification.md: PASS` após fechamento dos 5 achados do Verifier em `0fa253a`, `RESULTS.md: APROVADO`). Pronto para merge em `main`.
 - **Completed**:
-  - `M1`–`M12`, `M14` e `M16` integrados em `main`.
-  - `M17` (`docs/m17-researcher-docs-consolidation`) concluído, verificado e aprovado (`670 passed`, zero alterações em `src/`).
-- **In-progress**: Merge da branch `docs/m17-researcher-docs-consolidation` em `main` pelo desenvolvedor.
-- **Next step**: Iniciar Marco `M13` (`VAL-ENH-008`) ou `M15` (`VAL-ENH-009`) após autorização.
+  - `M1`–`M12`, `M14`, `M16`–`M18` integrados em `main`.
+  - `M23` (`feat/m23-reporting-figures-overhaul`) concluído, verificado e aprovado (`691 passed`, `XCUT-02` e `CA-E6-01` preservados).
+- **In-progress**: Merge da branch `feat/m23-reporting-figures-overhaul` em `main` pelo desenvolvedor.
+- **Next step**: Iniciar Marco `M13` (`VAL-ENH-008` / paridade CLI `M11.2`) após autorização.
 - **Blockers**: none
-- **Branch**: docs/m17-researcher-docs-consolidation
+- **Branch**: feat/m23-reporting-figures-overhaul

@@ -137,5 +137,6 @@ O processo de aceite integra-se às fases do TLC:
 | **Roteiro Didático e Paridade (`M16`)** | `m16-didactic-guide-parity` | Concluída (`T1`–`T6`) | 668/668 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `1474fb8`) | **Aprovado** |
 | **Consolidação Documental Pesquisador (`M17`)** | `m17-researcher-docs-consolidation` | Concluída (`T1`–`T6`) | 670/670 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `83fdd48`) | **Aprovado** |
 | **Enxugamento Docs Engenharia (`M18`)** | `m18-engineering-docs-consolidation` | Concluída (`T1`–`T5`) | 673/673 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `064f797`) | **Aprovado** |
-| **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md) | Em andamento (Pesquisador) | 673/673 base | — | Em execução contínua em dados reais | **Em Validação** |
+| **Redesenho de Figuras Científicas (`M23`)** | `m23-reporting-figures-overhaul` | Concluída (`T1`–`T10` + `0fa253a`) | 691/691 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`feat/m23-reporting-figures-overhaul`) | **Aprovado** |
+| **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md) | Em andamento (Pesquisador) | 691/691 base | — | Em execução contínua em dados reais | **Em Validação** |
 

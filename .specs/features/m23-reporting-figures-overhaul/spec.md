@@ -164,8 +164,8 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 ## Success Criteria
 
-- [ ] `C1`: Filtros `FULL_LAB`/`ARTICLE_COMPACT`/`CUSTOM` e Família F respeitados 100%, e geração multi-métrica automática com `primary_metric` em índice `0`.
-- [ ] `C2`: Zero gráficos *placeholder* (`OMITTED_NO_DATA` registrado no manifesto) e zero `nan`/`N/A` nos títulos de `render_residuals_diagnostic_figure`.
-- [ ] `C3`: Teste de estresse ($\ge 56$ configurações, nomes $> 40$ chars, baseline extremo e $p > 30$ na Etapa 2) aprovado em SVG, PNG (300 DPI) e PDF com legibilidade verificada.
-- [ ] `C4`: *Dumbbell* Treino vs. Validação (`collect_train_metrics=True`) e diagnóstico do líder OOF (regressão $1:1$ com `y_std`/`hexbin` e classificação Matriz de Confusão) gerados e embutidos em modo somente-leitura (`CA-E6-01`).
-- [ ] `C5`: Tema unificado `mpl.rc_context` (Okabe-Ito, `layout='constrained'`, `plt.close(fig)`), zero legendas redundantes, zero strings técnicas cruas e `XCUT-02` (zero `scipy`) preservado.
+- [x] `C1`: Filtros `FULL_LAB`/`ARTICLE_COMPACT`/`CUSTOM` e Família F respeitados 100%, e geração multi-métrica automática com `primary_metric` em índice `0`.
+- [x] `C2`: Zero gráficos *placeholder* (`OMITTED_NO_DATA` registrado no manifesto) e zero `nan`/`N/A` nos títulos de `render_residuals_diagnostic_figure`.
+- [x] `C3`: Teste de estresse ($\ge 56$ configurações, nomes $> 40$ chars, baseline extremo e $p > 30$ na Etapa 2) aprovado em SVG, PNG (300 DPI) e PDF com legibilidade verificada.
+- [x] `C4`: *Dumbbell* Treino vs. Validação (`collect_train_metrics=True`) e diagnóstico do líder OOF (regressão $1:1$ com `y_std`/`hexbin` e classificação Matriz de Confusão) gerados e embutidos em modo somente-leitura (`CA-E6-01`).
+- [x] `C5`: Tema unificado `mpl.rc_context` (Okabe-Ito, `layout='constrained'`, `plt.close(fig)`), zero legendas redundantes, zero strings técnicas cruas e `XCUT-02` (zero `scipy`) preservado.

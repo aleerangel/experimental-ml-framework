@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m23-reporting-figures-overhaul/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-07 - user: "um subagente pra cada uma das 3 fases"
 **Build**: `.venv/bin/pytest -q`
 **Run m23_e2e**: `.venv/bin/pytest tests/integration/reporting/test_m23_reporting_figures_overhaul_e2e.py tests/integration/test_mvp_audit_invariants.py -v`
@@ -275,7 +275,8 @@ Proof: run m23_e2e | test_m23_c5_unified_theme_clean_labels_and_xcut02 PASSED
 ## Handoff
 
 - **Feature**: `m23-reporting-figures-overhaul` (`M23`)
-- **Phase**: Validate (`T1`–`T10` concluídas)
+- **Phase**: Complete (`T1`–`T10` + Verificação Independente `PASS` após fechamento em `0fa253a` + Aceite `APROVADO`)
 - **Settled mid-build**: user: "pode restringir e despachar o verificador independente" (restringir checks `git diff main..HEAD` em `test_m17_zero_src_changes` e `test_m18_constraints_and_state_untouched` às branches `docs/m17-*` e `docs/m18-*`).
-- **Dispatched**: Phase 1 (`c8281ff`, `46bf600`), Phase 2 (`35a6a6f`, `27b7bd1`, `8bb8e7e`, `cee7271`), Phase 3 (`15dec37`, `c858d1b`, `cabe78e`, `88628cd`) returned.
-- **Next**: Rodar `check_proofs.py` e despachar Verificador independente.
+- **Dispatched**: Phase 1 (`c8281ff`, `46bf600`), Phase 2 (`35a6a6f`, `27b7bd1`, `8bb8e7e`, `cee7271`), Phase 3 (`15dec37`, `c858d1b`, `cabe78e`, `88628cd`) returned; Verifier (self) at `758ed03` returned (`5 findings`, all closed in `0fa253a`).
+- **Closed**: `PASS` — `RESULTS.md`, `PROCESSO_DE_ACEITE_DE_MARCOS.md` (§5) e `STATE.md` atualizados.
+- **Next**: Aguardar instrução explícita do desenvolvedor para merge em `main`.
