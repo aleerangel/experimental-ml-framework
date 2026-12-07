@@ -1,7 +1,7 @@
 # Roadmap de Evolução — `experimental-ml-framework`
 
 > **Documento:** Planejamento Evolutivo (Fechamento da Onda 1 & Horizonte Onda 2)  
-> **Data:** 02 de Dezembro de 2026  
+> **Data:** 06 de Dezembro de 2026  
 > **Documentos Relacionados:** [`ESPECIFICACAO_REQUISITOS.md`](./ESPECIFICACAO_REQUISITOS.md) | [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md) | [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md)
 
 ---
@@ -49,7 +49,49 @@ Restam apenas **2 pendências técnicas para fechamento da Onda 1** (`M13` → `
 | Campo | Definição |
 | :--- | :--- |
 | **Identificador** | `Onda 2` (Frentes temáticas sob prioridade `P2`, iniciar após fechamento e homologação da Onda 1) |
-| **Frentes previstas** | 1. **Estatística Multi-Dataset, *Algorithm Selection* & MLE Avançado:** Teste omnibus de Friedman, post-hoc de Nemenyi, Diagramas de Diferença Crítica (Demšar, 2006), Bootstrap BCa, $g$ de Hedges, $\delta$ de Cliff, estabilidade de Nogueira et al. (2018); agregador *cross-experiment* relacionando `dataset_meta_features` × desempenho de famílias de modelos; e ajuste exploratório multi-distribuição por MLE (Gamma, Weibull, Beta, Log-normal, Student-$t$) com AIC/BIC e Anderson-Darling.<br/>2. **Quantificação de Incerteza:** Predição Conforme (*Split Conformal* e *Cross-Conformal / CV+*) com garantia de cobertura empírica $1 - \alpha$.<br/>3. **QML — Aprendizado de Máquina Quântico e Híbrido:** Adaptadores concretos para Kernels Quânticos (`QSVM`), Circuitos Variacionais (`VQC`) e resolvedores lineares quânticos (`HHL`) consumindo `AngularScaler` e metadados quânticos já preparados na Onda 1.<br/>4. **Etapa 2 — Destaque de Variáveis Candidatas a Descarte:** Sinalização objetiva de variância quase nula, alta taxa de nulos e alta redundância entre preditores com limiares configuráveis.<br/>5. **Documentação Avançada e Notebooks (Cat. 8, item 6):** Reescrita seletiva de guias práticos avançados (ex.: LS-SVM, Pareto, kernels quânticos) e enxugamento/melhoria dos `notebooks/`.<br/>6. ***Refit* e Predição em Novos Dados (`SPEC-REFIT-PREDICT` / `RF4.8` — Aprovado em Engenharia de Requisitos, aguardando planejamento):** Fluxo nativo em memória para reajustar `(model_id, scenario_id)` sob escopo configurável (`DEV_ONLY`/`FULL_DATA`), reexecutando tuning com sobrescrita opcional, e prever sobre `X_new` sem `target_col` com rastreabilidade completa (persistência em disco adiada).<br/>7. **API Programática Unificada por Etapa (`SPEC-EXPERIMENT-WORKSPACE` / `RNF07` — Aprovado em Engenharia de Requisitos, aguardando planejamento):** Fachada `ExperimentWorkspace(exp_dir)` para execução, persistência canônica atômica (`force=False` por padrão), leitura e verificação de portões das Etapas 1–6 em scripts Python modulares, com interoperabilidade bidirecional 100% com a CLI e `reporting`.<br/>8. **Frequência de Seleção por Feature e *Permutation Importance* OOF (`SPEC-SELECTION-FREQ-PERM-IMPORTANCE` / `RF2.5`, `RF4.6` — Aprovado em Engenharia de Requisitos, aguardando planejamento):** Frequência automática de seleção por feature nos $K$ folds na Etapa 5 + *Permutation Importance* opt-in (`False` por padrão, `n_repeats`/métrica configuráveis, pulando kernels pré-computados e `UNDEFINED_NAN` com motivo explícito e sem coerção a zero), com tabela completa, gráfico horizontal ordenado (média ± DP) e relatório na Etapa 6 mantendo estabilidade separada de impacto preditivo.<br/>9. **Transformação Reversível Declarativa do Alvo (`SPEC-TARGET-TRANSFORM` / `RF3.7` — Aprovado em Engenharia de Requisitos, aguardando planejamento):** Catálogo fechado em `ModelSpec` (`log`, `log1p`, `sqrt`, `standard` intra-fold, apenas `REGRESSION`), transformação inversa antes de métricas/testes em todo o ciclo (Nested CV, `DEV_CV`, `FINAL_HOLDOUT`, `train_metrics`, `RF4.8`), `y_std=None` com aviso em não lineares e escala exata em `standard` (customizadas adiadas). |
+| **Frentes previstas** | 1. **Estatística Multi-Dataset, *Algorithm Selection* & MLE Avançado:** Teste omnibus de Friedman, post-hoc de Nemenyi, Diagramas de Diferença Crítica (Demšar, 2006), Bootstrap BCa, $g$ de Hedges, $\delta$ de Cliff, estabilidade de Nogueira et al. (2018); agregador *cross-experiment* relacionando `dataset_meta_features` × desempenho de famílias de modelos; e ajuste exploratório multi-distribuição por MLE (Gamma, Weibull, Beta, Log-normal, Student-$t$) com AIC/BIC e Anderson-Darling.<br/>2. **Quantificação de Incerteza:** Predição Conforme (*Split Conformal* e *Cross-Conformal / CV+*) com garantia de cobertura empírica $1 - \alpha$.<br/>3. **QML — Aprendizado de Máquina Quântico e Híbrido:** Adaptadores concretos para Kernels Quânticos (`QSVM`), Circuitos Variacionais (`VQC`) e resolvedores lineares quânticos (`HHL`) consumindo `AngularScaler` e metadados quânticos já preparados na Onda 1.<br/>4. **Etapa 2 — Destaque de Variáveis Candidatas a Descarte:** Sinalização objetiva de variância quase nula, alta taxa de nulos e alta redundância entre preditores com limiares configuráveis.<br/>5. **Documentação Avançada e Notebooks (Cat. 8, item 6):** Reescrita seletiva de guias práticos avançados (ex.: LS-SVM, Pareto, kernels quânticos) e enxugamento/melhoria dos `notebooks/`.<br/>6. ***Refit* e Predição em Novos Dados (`SPEC-REFIT-PREDICT` / `RF4.8`):** Planejado como **Marco `M21`** (Seção 3.1).<br/>7. **API Programática Unificada por Etapa (`SPEC-EXPERIMENT-WORKSPACE` / `RNF07`):** Planejado como **Marco `M22`** (Seção 3.1).<br/>8. **Frequência de Seleção por Feature e *Permutation Importance* OOF (`SPEC-SELECTION-FREQ-PERM-IMPORTANCE` / `RF2.5`, `RF4.6`):** Planejado como **Marco `M20`** (Seção 3.1).<br/>9. **Transformação Reversível Declarativa do Alvo (`SPEC-TARGET-TRANSFORM` / `RF3.7`):** Planejado como **Marco `M19`** (Seção 3.1). |
+
+### 3.1 Marcos Planejados para as Especificações Aprovadas (`M19` → `M20` → `M21` → `M22`)
+
+#### Marco `M19` — Transformação Reversível Declarativa do Alvo (`SPEC-TARGET-TRANSFORM` / `RF3.7`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador / Branch** | `M19` — `feat/m19-target-transform` |
+| **Objetivo** | Declarar `target_transform` em `ModelSpec` (`models.json`) exclusivamente para `TaskType.REGRESSION`, com ajuste intra-fold e avaliação sempre na escala original após $T^{-1}$. |
+| **Escopo** | Catálogo fechado (`None`, `"log"`, `"log1p"`, `"sqrt"`, `"standard"` intra-fold com tratamento seguro de variância zero); rejeição em classificação e valores fora do catálogo; validação de domínio de `y_train`; aplicação de $T^{-1}$ antes de métricas/OOF/testes em Nested CV, `DEV_CV`, `FINAL_HOLDOUT` e `train_metrics`; não-finitos via `UNDEFINED_NAN` (`ADR-005`); `y_std=None` com motivo explícito sob não lineares e escala exata por $\sigma_{y_{\text{train}}}$ em `"standard"`; exibição em `models.json`, células e Tabela C / relatórios mantendo retrocompatibilidade. *(Fora de escopo: pares customizados).* |
+| **Requisitos / Módulos** | `RF3.7`, `ADR-001`, `ADR-005`, `XCUT-02`, `RNF02`/`AD-012` — `models/{types,spec,codecs,execution}.py`, `tuning/engine.py`, `orchestration/{types,execution,codecs}.py`, `reporting/tables.py`, `tests/`. |
+| **Critérios de Aceite** | `C1` (validação catálogo/tarefa/domínio); `C2` (zero leakage em `"standard"`); `C3` (avaliação na escala original em todo o ciclo); `C4` (regra de `y_std`); `C5` (retrocompatibilidade e `UNDEFINED_NAN`); `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### Marco `M20` — Frequência de Seleção e *Permutation Importance* OOF (`SPEC-SELECTION-FREQ-PERM-IMPORTANCE` / `RF2.5`, `RF4.6`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador / Branch** | `M20` — `feat/m20-selection-freq-perm-importance` |
+| **Objetivo** | Calcular automaticamente frequência de seleção por feature nos $K$ folds na Etapa 5 e adicionar *Permutation Importance* OOF *opt-in* (`False` por padrão) em NumPy puro (`XCUT-02`), com persistência em `statistics/` e apresentação na Etapa 6. |
+| **Escopo** | Frequência `count / n_completed_folds` na Etapa 5 (`RF2.5`); *Permutation Importance* opt-in (`n_repeats` e métrica configuráveis, semente determinística, respeitando `MAXIMIZE`/`MINIMIZE`) sobre `(X_val, y_val)` na Etapa 4B (`RF4.6`), pulando com motivo explícito `supports_precomputed_kernel=True` e `UNDEFINED_NAN` sem coerção a zero (`ADR-005`); agregação média ± DP (`ddof=1` para $n \ge 2$, `None` para $n < 2$) separada da estabilidade de seleção; na Etapa 6, tabela completa, gráfico horizontal ordenado (média ± DP, limite configurável) e relato textual, com retrocompatibilidade JSON. |
+| **Requisitos / Módulos** | `RF2.5`, `RF4.6`, `AD-033`, `AD-038`, `ADR-005`, `XCUT-02`, `XCUT-03`, `RNF02` — `orchestration/`, `statistics/`, `reporting/`, `pipeline.py`, `cli/`, `tests/`. |
+| **Critérios de Aceite** | `C1` (frequência exata); `C2` (opt-in sem overhead + determinismo); `C3` (casos ignorados sem coerção a zero); `C4` (tabela completa + gráfico horizontal + texto); `C5` (retrocompatibilidade JSON); `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### Marco `M21` — *Refit* e Predição em Novos Dados (`SPEC-REFIT-PREDICT` / `RF4.8`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador / Branch** | `M21` — `feat/m21-refit-predict` |
+| **Objetivo** | Reajustar `(model_id, scenario_id)` de um experimento validado e prever em memória sobre novos dados não rotulados (`X_new`), preservando integralmente o pipeline metodológico (incluindo `target_transform` de `M19`). |
+| **Escopo** | Escopo configurável (`DEV_ONLY` ou `FULL_DATA`, com alerta quando incluir `HOLDOUT`); reaplicação de `PreparationPlan`, `FIXED`/`DYNAMIC`, `TwoLayerPreprocessingSpec`, `target_transform` (`M19`) e `instantiate_fresh_model`; reexecução de `HyperparameterSearchSpec` sob semente determinística com sobrescrita manual opcional; suporte a `requires_fit=False`, `supports_uncertainty=True` e `supports_precomputed_kernel=True`; `X_new` nos formatos de `load_dataset` sem `target_col`, sobrescrita de `CsvFormatSpec`, validação de colunas/tipos e retorno de `y_pred` (`y_std`/`y_proba`) + linhagem em memória. *(Fora de escopo: serialização `pickle`/`joblib` e CLI dedicada).* |
+| **Requisitos / Módulos** | `RF4.8`, `RF3.7` (`M19`), `ADR-001`, `ADR-005`, `XCUT-02`, `XCUT-03`, `RNF02` — novo fluxo em `orchestration/`/`inference/`, `__init__.py`/`pipeline.py`, `data/`, `models/`, `tuning/`, `docs/`, `tests/`. |
+| **Critérios de Aceite** | `C1` (paridade do pipeline e erro se faltar coluna em `X_new`); `C2` (`DEV_ONLY` vs. `FULL_DATA` + alerta); `C3` (tuning + sobrescrita); `C4` (analíticos, incerteza, classificação, kernel pré-computado); `verification.md: PASS` e `RESULTS.md: APROVADO`. |
+
+#### Marco `M22` — API Programática Unificada por Etapa (`SPEC-EXPERIMENT-WORKSPACE` / `RNF07`)
+
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador / Branch** | `M22` — `feat/m22-experiment-workspace` |
+| **Objetivo** | Fachada `ExperimentWorkspace(exp_dir)` para scripts Python modulares executarem e persistirem automaticamente Etapas 1–6 nos caminhos canônicos de `stage_gates.py`, sem expor caminhos internos ou codecs. |
+| **Escopo** | Execução + persistência canônica atômica (`force=False` por padrão) por etapa (Etapas 1–6, com gráficos/relatórios quando ativados), validação de portões upstream, retorno de objetos de domínio em memória, métodos `load_*` e `verify_*_gate` entre processos, interoperabilidade bidirecional 100% com CLI e `reporting`, e delegação pura sem duplicar lógica nem quebrar `run_experiment` / APIs granulares. |
+| **Requisitos / Módulos** | `RNF07`, `STORE-03`, `STORE-05`, `CA-GER-01`, `XCUT-02`, `RNF02` — `workspace.py` (ou `pipeline.py`), `__init__.py`, `docs/`, `tests/`. |
+| **Critérios de Aceite** | `C1` (Etapas 1–6 em instâncias separadas aprovando todos os `verify_*_gate`); `C2` (interoperabilidade bidirecional CLI ↔ Python); `C3` (`force=False` e bloqueio de portão); `C4` (retrocompatibilidade); `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
 ---
 
@@ -70,11 +112,14 @@ A validação empírica em dados reais pelo pesquisador (`CA02`, fora do reposit
 
 ```mermaid
 flowchart TD
-    Onda1Base["M1–M12, M14, M16, M17 (Concluídos em main)"]
-    M18["Marco M18: Enxugamento de docs/engenharia_software/"]
+    Onda1Base["M1–M12, M14, M16–M18 (Concluídos em main)"]
     M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008 / D2)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4 / VAL-ENH-009)"]
-    Onda2["Onda 2 (P2 — Pós-Fechamento e Homologação CA02)"]
+    M19["Marco M19: Target Transform (RF3.7)"]
+    M20["Marco M20: Freq. Seleção & Perm. Importance (RF2.5, RF4.6)"]
+    M21["Marco M21: Refit & Predict (RF4.8)"]
+    M22["Marco M22: ExperimentWorkspace (RNF07)"]
+    Onda2["Onda 2 (Demais Frentes P2 — Pós-CA02)"]
 
-    Onda1Base --> M18 --> M13 --> M15 --> Onda2
+    Onda1Base --> M13 --> M15 --> M19 --> M20 --> M21 --> M22 --> Onda2
 ```
