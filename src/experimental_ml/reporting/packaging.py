@@ -17,9 +17,9 @@ from typing import Any
 
 import numpy as np
 
-from experimental_ml.core.findings import ConfigurationError, ContractViolationError
+from experimental_ml.core.findings import ContractViolationError
 from experimental_ml.core.storage import write_json_atomic
-from experimental_ml.reporting.figures import build_figure_spec, render_figure
+from experimental_ml.reporting.figures import build_all_report_figures, render_figure
 from experimental_ml.reporting.loader import select_report_content
 from experimental_ml.reporting.report import render_full_report
 from experimental_ml.reporting.tables import (
@@ -33,16 +33,8 @@ from experimental_ml.reporting.types import (
     LoadedExperimentData,
     PackageMode,
     ReportContentSelection,
-    ReportFamily,
     ReproducibilityPackageManifest,
     ResearcherDeclarations,
-)
-
-_FIGURE_FAMILIES: tuple[ReportFamily, ...] = (
-    ReportFamily.D_PREDICTIVE_PERFORMANCE,
-    ReportFamily.E_STATISTICAL_COMPARISONS,
-    ReportFamily.F_STABILITY_COST_PARETO,
-    ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS,
 )
 
 
@@ -185,17 +177,11 @@ def build_reproducibility_package(
                 }
             )
 
-    # 2. Figures (SVG, PNG 300 DPI, PDF)
-    for family in _FIGURE_FAMILIES:
-        if family not in sel.families:
-            continue
-        try:
-            fig_spec = build_figure_spec(family, loaded_data, sel)
-        except ConfigurationError:
-            continue
-        slug = family.value.lower()
+    # 2. Figures (SVG, PNG 300 DPI, PDF) via multi-metric/diagnostic orchestrator (M23)
+    specs, omitted = build_all_report_figures(loaded_data, sel)
+    for fig_spec in specs:
         for fmt in ("svg", "png", "pdf"):
-            rel_path = f"figures/fig_{slug}.{fmt}"
+            rel_path = f"figures/{fig_spec.plot_id}.{fmt}"
             staged_files[rel_path] = render_figure(fig_spec, fmt=fmt)
             if fmt == "svg":
                 figure_rel_paths.append(rel_path)
@@ -203,11 +189,23 @@ def build_reproducibility_package(
                 {
                     "output_relative_path": rel_path,
                     "kind": "figure",
-                    "family": family.value,
+                    "family": fig_spec.family.value,
+                    "plot_id": fig_spec.plot_id,
                     "format": fmt,
                     "provenance": _serialize_provenance(fig_spec.provenance),
                 }
             )
+    for om in omitted:
+        provenance_entries.append(
+            {
+                "output_relative_path": None,
+                "kind": "figure",
+                "family": om["family"],
+                "plot_id": om["plot_id"],
+                "status": "OMITTED_NO_DATA",
+                "reason": om["reason"],
+            }
+        )
 
     # 3. Full Reports (Markdown & HTML)
     report_prov = {
@@ -320,7 +318,15 @@ def build_reproducibility_package(
         "partition_plan_id": loaded_data.partition_plan_id,
         "package_mode": resolved_mode.value,
         "reproduction_level": reproduction_level,
-        "artifacts": sorted(provenance_entries, key=lambda e: e["output_relative_path"]),
+        "artifacts": sorted(
+            provenance_entries,
+            key=lambda e: (
+                e["output_relative_path"] is None,
+                e["output_relative_path"] or "",
+                str(e.get("family") or ""),
+                str(e.get("plot_id") or ""),
+            ),
+        ),
     }
     env_doc = {
         "experiment_id": loaded_data.experiment_id,

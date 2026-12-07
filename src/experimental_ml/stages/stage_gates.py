@@ -609,6 +609,8 @@ def verify_report_gate(package_dir: Path | str) -> dict[str, Any]:
     for entry in artifacts:
         if not isinstance(entry, dict):
             raise DataIntegrityError("Invalid artifact entry in artifact_provenance.json.")
+        if entry.get("status") == "OMITTED_NO_DATA" and entry.get("output_relative_path") is None:
+            continue
         rel_out = _assert_safe_relative_posix_path(entry.get("output_relative_path", ""), "artifact_provenance.json")
         provenance_paths.add(rel_out)
         prov_meta = entry.get("provenance")

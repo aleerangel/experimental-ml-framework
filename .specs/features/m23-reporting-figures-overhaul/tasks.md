@@ -191,9 +191,9 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-02`, `FIG-03`, `FIG-07`, `FIG-08`
 
 **Done when**:
-- [ ] `build_reproducibility_package` exporta SVG/PNG/PDF para todas as métricas selecionadas, Heatmap, Dumbbell e líder OOF
-- [ ] Famílias sem dados são registradas no manifesto com `status: "OMITTED_NO_DATA"` sem criar arquivos vazios
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
+- [x] `build_reproducibility_package` exporta SVG/PNG/PDF para todas as métricas selecionadas, Heatmap, Dumbbell e líder OOF
+- [x] Famílias sem dados são registradas no manifesto com `status: "OMITTED_NO_DATA"` sem criar arquivos vazios
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
 
 **Tests**: integration
 **Gate**: full
@@ -275,6 +275,6 @@ Proof: run m23_e2e | test_m23_c5_unified_theme_clean_labels_and_xcut02 PASSED
 ## Handoff
 
 - **Feature**: `m23-reporting-figures-overhaul` (`M23`)
-- **Phase**: Execute — Phase 2 (`T3`–`T6`)
-- **Dispatched**: Phase 1 worker (`T1`–`T2`) returned (`c8281ff`, `46bf600`); Phase 2 worker (self, `T3`–`T6`) at 46bf600
-- **Next**: Aguardar conclusão da Fase 2 (`T3`–`T6`) e despachar Fase 3 (`T7`–`T10`).
+- **Phase**: Execute — Phase 3 (`T7`–`T10`)
+- **Dispatched**: Phase 1 (`c8281ff`, `46bf600`) & Phase 2 (`35a6a6f`, `27b7bd1`, `8bb8e7e`, `cee7271`) returned; Phase 3 worker (self, `T7`–`T10`) at cee7271
+- **Next**: Aguardar conclusão da Fase 3 (`T7`–`T10`), rodar `check_proofs.py` e despachar Verificador independente.
