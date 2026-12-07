@@ -104,11 +104,11 @@ T3 → T4 → T5
 **Requirement**: `REF-01`, `REF-05`, `REF-06`
 
 **Done when**:
-- [ ] Família E move referência comum para subtítulo, usa `"Δ = 0 (sem diferença / H0)"`, seta direcional no eixo X e `"IC 95% marginal | p_adj"`
-- [ ] Família F exibe direção nos eixos, `"1 ponto"` no singular e até 64 chars na fronteira `|P| <= 3`
-- [ ] Resíduos OOF e Líder OOF preservam até 64 chars nos títulos e destacam caudas Q-Q (`|z| >= 2.0`) com `alpha >= 0.70`
-- [ ] Testes unitários adicionados em `tests/unit/reporting/test_reporting_figures.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ -q`
+- [x] Família E move referência comum para subtítulo, usa `"Δ = 0 (sem diferença / H0)"`, seta direcional no eixo X e `"IC 95% marginal | p_adj"`
+- [x] Família F exibe direção nos eixos, `"1 ponto"` no singular e até 64 chars na fronteira `|P| <= 3`
+- [x] Resíduos OOF e Líder OOF preservam até 64 chars nos títulos e destacam caudas Q-Q (`|z| >= 2.0`) com `alpha >= 0.70`
+- [x] Testes unitários adicionados em `tests/unit/reporting/test_reporting_figures.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ -q`
 
 **Tests**: unit
 **Gate**: quick

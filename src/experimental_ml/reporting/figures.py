@@ -712,17 +712,47 @@ def build_figure_spec(
         total_valid = len(valid_cmps)
         selected_cmps = valid_cmps[:top_n]
 
-        x_vals_e: list[str] = []
-        y_vals_e: list[float] = []
-        x_errs_e: list[float] = []
-        p_anns_e: list[str] = []
-        for _, cmp_res, diff_val, half_ci, p_lbl in selected_cmps:
-            lbl_a = _truncate_label(f"{cmp_res.config_a[0]}/{cmp_res.config_a[1]}", 18)
-            lbl_b = _truncate_label(f"{cmp_res.config_b[0]}/{cmp_res.config_b[1]}", 18)
-            x_vals_e.append(f"{lbl_a} vs {lbl_b}")
-            y_vals_e.append(diff_val)
-            x_errs_e.append(half_ci)
-            p_anns_e.append(p_lbl)
+        direction_e, compare_by_abs_e = _resolve_metric_direction(loaded_data, target_metric)
+        comp_spec_e = getattr(
+            loaded_data.statistics.comparisons,
+            "comparison_spec",
+            getattr(loaded_data.statistics.comparisons, "spec", None),
+        )
+        comp_scope_e = getattr(comp_spec_e, "comparison_scope", None)
+        scope_val_e = str(getattr(comp_scope_e, "value", comp_scope_e or "")).upper()
+        distinct_b = {cmp_res.config_b for _, cmp_res, _, _, _ in selected_cmps}
+        common_ref: tuple[str, str] | None = (
+            next(iter(distinct_b))
+            if len(distinct_b) == 1 and (scope_val_e == "AGAINST_BASELINE" or len(selected_cmps) > 1)
+            else None
+        )
+
+        if common_ref is not None:
+            raw_labels_e = [f"{cmp_res.config_a[0]}/{cmp_res.config_a[1]}" for _, cmp_res, _, _, _ in selected_cmps]
+            x_vals_e = _disambiguate_labels(raw_labels_e, max_len=56)
+            y_label_e = "Candidato"
+        else:
+            raw_a = [f"{cmp_res.config_a[0]}/{cmp_res.config_a[1]}" for _, cmp_res, _, _, _ in selected_cmps]
+            raw_b = [f"{cmp_res.config_b[0]}/{cmp_res.config_b[1]}" for _, cmp_res, _, _, _ in selected_cmps]
+            uniq_cfgs = list(dict.fromkeys(raw_a + raw_b))
+            disamb_map = dict(zip(uniq_cfgs, _disambiguate_labels(uniq_cfgs, max_len=26)))
+            x_vals_e = [f"{disamb_map[a]} vs {disamb_map[b]}" for a, b in zip(raw_a, raw_b)]
+            if len(set(x_vals_e)) < len(x_vals_e):
+                x_vals_e = _disambiguate_labels(x_vals_e, max_len=56)
+            y_label_e = "Comparação Pareada"
+
+        y_vals_e = [diff_val for _, _, diff_val, _, _ in selected_cmps]
+        x_errs_e = [half_ci for _, _, _, half_ci, _ in selected_cmps]
+        p_anns_e = [p_lbl for _, _, _, _, p_lbl in selected_cmps]
+
+        mult_raw = getattr(comp_spec_e, "multiplicity_method", None)
+        mult_val = str(getattr(mult_raw, "value", mult_raw or "")).upper()
+        mult_label_map = {
+            "HOLM_BONFERRONI": "Holm",
+            "BENJAMINI_HOCHBERG": "BH",
+            "NONE": "sem ajuste",
+        }
+        mult_lbl = mult_label_map.get(mult_val, "Holm")
 
         series = (
             PlotSeries(
@@ -734,11 +764,33 @@ def build_figure_spec(
             ),
         )
         plot_id = _metric_plot_id("fig_family_e", target_metric, loaded_data, sel)
-        subtitle = (
-            f"Top {top_n} de {total_valid} comparações por ranking competitivo | Teste t de Nadeau-Bengio"
+        base_sub_e = (
+            f"Top {top_n} de {total_valid} comparações"
             if total_valid > top_n
-            else "Ordenadas por ranking competitivo | Teste t corrigido de Nadeau-Bengio"
+            else "Ordenadas por ranking competitivo"
         )
+        stat_sub_e = f"IC 95% marginal | p_adj ({mult_lbl})"
+        if common_ref is not None:
+            ref_str = _truncate_label(f"{common_ref[0]}/{common_ref[1]}", 64)
+            subtitle = f"{base_sub_e} | Referência: {ref_str} | {stat_sub_e}"
+        else:
+            subtitle = f"{base_sub_e} | {stat_sub_e}"
+
+        if direction_e == MetricDirection.MAXIMIZE and not compare_by_abs_e:
+            x_label_e = f"Δ ({target_metric})  [favorece candidato →]"
+        else:
+            x_label_e = f"Δ ({target_metric})  [← favorece candidato]"
+
+        meta_e: dict[str, Any] = {
+            "top_n": top_n,
+            "total_valid": total_valid,
+            "metric_name": target_metric,
+            "comparison_ids": tuple(str(c[1].comparison_id) for c in selected_cmps),
+            "multiplicity_method": mult_lbl,
+        }
+        if common_ref is not None:
+            meta_e["common_reference"] = f"{common_ref[0]}/{common_ref[1]}"
+
         prov = _make_fig_provenance(plot_id, family, loaded_data, sel, ("statistics/statistical_comparisons.json",))
         return PlotSpecification(
             plot_id=plot_id,
@@ -746,30 +798,27 @@ def build_figure_spec(
             plot_type=PlotType.FOREST_CI,
             title=f"Comparações Estatísticas Pareadas — {target_metric}",
             subtitle=subtitle,
-            x_label=f"Δ ({target_metric}) ± IC 95%",
-            y_label="Comparação Pareada",
+            x_label=x_label_e,
+            y_label=y_label_e,
             series=series,
             notes=tuple(notes),
             provenance=prov,
             reference_y=0.0,
-            reference_label="Δ = 0 (equivalência)",
-            metadata={
-                "top_n": top_n,
-                "total_valid": total_valid,
-                "metric_name": target_metric,
-                "comparison_ids": tuple(str(c[1].comparison_id) for c in selected_cmps),
-            },
+            reference_label="Δ = 0 (sem diferença / H0)",
+            metric_direction=direction_e.value,
+            metadata=meta_e,
         )
 
     if family == ReportFamily.F_STABILITY_COST_PARETO:
         pareto_x: list[float] = []
         pareto_y: list[float] = []
-        pareto_labels: list[str] = []
+        raw_pareto_labels: list[str] = []
         dom_x: list[float] = []
         dom_y: list[float] = []
         pareto = loaded_data.statistics.pareto
         if pareto is not None and len(pareto.objectives) >= 2:
-            o1, o2 = pareto.objectives[0].name, pareto.objectives[1].name
+            o1_obj, o2_obj = pareto.objectives[0], pareto.objectives[1]
+            o1, o2 = o1_obj.name, o2_obj.name
             for pt in pareto.pareto_frontier:
                 m_id, sc_id = pt.config_id
                 if (sel.model_ids and m_id not in sel.model_ids) or (sel.scenario_ids and sc_id not in sel.scenario_ids):
@@ -780,7 +829,7 @@ def build_figure_spec(
                     continue
                 pareto_x.append(xv)
                 pareto_y.append(yv)
-                pareto_labels.append(_truncate_label(f"{m_id}/{sc_id}", 30))
+                raw_pareto_labels.append(f"{m_id}/{sc_id}")
             for pt in pareto.dominated_configurations:
                 m_id, sc_id = pt.config_id
                 if (sel.model_ids and m_id not in sel.model_ids) or (sel.scenario_ids and sc_id not in sel.scenario_ids):
@@ -791,11 +840,19 @@ def build_figure_spec(
                     continue
                 dom_x.append(xv)
                 dom_y.append(yv)
-            x_lbl, y_lbl = o1, o2
+            d1_lbl = "maior é melhor" if o1_obj.direction == MetricDirection.MAXIMIZE else "menor é melhor"
+            d2_lbl = "maior é melhor" if o2_obj.direction == MetricDirection.MAXIMIZE else "menor é melhor"
+            x_lbl, y_lbl = f"{o1} ({d1_lbl})", f"{o2} ({d2_lbl})"
         else:
             if target_metric is None:
                 return None
-            x_lbl, y_lbl = "Tempo médio por célula (s)", target_metric
+            d_metric_f, cmp_abs_f = _resolve_metric_direction(loaded_data, target_metric)
+            d2_lbl = (
+                "mais próximo de 0 é melhor"
+                if cmp_abs_f
+                else ("maior é melhor" if d_metric_f == MetricDirection.MAXIMIZE else "menor é melhor")
+            )
+            x_lbl, y_lbl = "Tempo médio por célula (s) (menor é melhor)", f"{target_metric} ({d2_lbl})"
             for (m_id, sc_id), summary in sorted(loaded_data.statistics.consolidation.configurations.items()):
                 if (sel.model_ids and m_id not in sel.model_ids) or (sel.scenario_ids and sc_id not in sel.scenario_ids):
                     continue
@@ -805,10 +862,13 @@ def build_figure_spec(
                     if math.isfinite(t_val):
                         pareto_x.append(float(t_val))
                         pareto_y.append(float(agg.mean))
-                        pareto_labels.append(_truncate_label(f"{m_id}/{sc_id}", 30))
+                        raw_pareto_labels.append(f"{m_id}/{sc_id}")
 
         if not pareto_x and not dom_x:
             return None
+
+        frontier_max_len = 64 if len(raw_pareto_labels) <= 3 else 30
+        pareto_labels = _disambiguate_labels(raw_pareto_labels, max_len=frontier_max_len)
 
         # Automatic Tukey IQR zoom onto competitive region when extreme outliers compress axes
         all_x_arr = np.asarray(pareto_x + dom_x, dtype=np.float64)
@@ -865,10 +925,11 @@ def build_figure_spec(
             meta_f["zoom_xlim"] = zoom_xlim
             meta_f["zoom_ylim"] = zoom_ylim
 
+        pts_txt = "1 ponto" if len(pareto_x) == 1 else f"{len(pareto_x)} pontos"
         subtitle_f = (
-            f"Fronteira de Pareto ({len(pareto_x)} pontos) | Zoom automático ({n_clipped} outlier(s) fora dos limites)"
+            f"Fronteira de Pareto ({pts_txt}) | Zoom automático ({n_clipped} outlier(s) fora dos limites)"
             if n_clipped > 0
-            else f"Fronteira de Pareto ({len(pareto_x)} pontos) e configurações dominadas"
+            else f"Fronteira de Pareto ({pts_txt}) e configurações dominadas"
         )
         prov = _make_fig_provenance("fig_family_f", family, loaded_data, sel, ("statistics/pareto_summary.json",))
         return PlotSpecification(
@@ -1239,7 +1300,7 @@ def build_leader_oof_figure_spec(
         return None
 
     task_type = str(oof.get("task_type", "")).strip().upper()
-    leader_lbl = _truncate_label(f"{model_id}/{scenario_id}", 42) if (model_id or scenario_id) else "Líder"
+    leader_lbl = _truncate_label(f"{model_id}/{scenario_id}", 64) if (model_id or scenario_id) else "Líder"
     rel_oof = f"runs/oof/oof_{model_id}__{scenario_id}.json" if (model_id and scenario_id) else "runs/oof"
     prov = _make_fig_provenance(
         "fig_leader_oof_diagnostic",
@@ -2392,16 +2453,31 @@ def render_residuals_diagnostic_figure(oof_diagnostics: dict[str, Any], fmt: str
                 qq_alpha = 0.75
                 qq_size = 28
 
-            ax2.scatter(
-                qq_x,
-                qq_y,
-                s=qq_size,
-                color=_OKABE_ITO_PALETTE[2],
-                alpha=qq_alpha,
-                edgecolor="#1e293b",
-                linewidth=0.3,
-                zorder=3,
-            )
+            tail_mask = np.abs(qq_x) >= 2.0
+            body_mask = ~tail_mask
+            if np.any(body_mask):
+                ax2.scatter(
+                    qq_x[body_mask],
+                    qq_y[body_mask],
+                    s=qq_size,
+                    color=_OKABE_ITO_PALETTE[2],
+                    alpha=qq_alpha,
+                    edgecolor="#1e293b",
+                    linewidth=0.3,
+                    zorder=3,
+                )
+            if np.any(tail_mask):
+                ax2.scatter(
+                    qq_x[tail_mask],
+                    qq_y[tail_mask],
+                    s=max(qq_size, 24),
+                    color="#004D40",
+                    alpha=0.85,
+                    edgecolor="#0f172a",
+                    linewidth=0.45,
+                    label="Caudas (|z| ≥ 2)",
+                    zorder=4,
+                )
             ax2.plot(
                 [theo_q[0], theo_q[-1]],
                 [mu_r + std_r * theo_q[0], mu_r + std_r * theo_q[-1]],
@@ -2409,7 +2485,7 @@ def render_residuals_diagnostic_figure(oof_diagnostics: dict[str, Any], fmt: str
                 linestyle="--",
                 linewidth=1.1,
                 label="Referência Normal",
-                zorder=4,
+                zorder=5,
             )
             ax2.set_title("Q-Q Plot Normal (Resíduos OOF)", fontsize=10.5, fontweight="bold", loc="left")
             ax2.set_xlabel("Quantis Teóricos N(0, 1)", fontsize=9)
@@ -2417,7 +2493,7 @@ def render_residuals_diagnostic_figure(oof_diagnostics: dict[str, Any], fmt: str
             ax2.legend(fontsize=8, frameon=True)
 
             # Sanitize figure title: omit absent/non-finite lilliefors_p or missing preferred_family (FIG-03)
-            cfg_lbl = _truncate_label(f"{target_cfg.get('model_id', '')}/{target_cfg.get('scenario_id', '')}", 42)
+            cfg_lbl = _truncate_label(f"{target_cfg.get('model_id', '')}/{target_cfg.get('scenario_id', '')}", 64)
             title_parts: list[str] = []
             lill_raw = target_cfg.get("lilliefors_p")
             if lill_raw is not None:

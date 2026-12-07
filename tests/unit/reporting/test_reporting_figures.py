@@ -1316,3 +1316,122 @@ def test_m23_2_t2_heatmap_directional_robust_norm_and_outlier_gray_cells(tmp_pat
     svg_hm = render_figure(hm_rmse, "svg").decode("utf-8")
     assert "#475569" in svg_hm.lower()
     assert render_figure(hm_rmse, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_m23_2_t3_family_e_against_baseline_subtitle_terminology_and_direction(tmp_path: Path) -> None:
+    """M23.2 (T3, REF-01, REF-05): Family E moves common ref to subtitle, uses H0 label, direction arrow, and IC 95% marginal."""
+    # 1. AGAINST_BASELINE + HOLM_BONFERRONI
+    _create_m23_2_synthetic_experiment(
+        tmp_path / "exp_e_base",
+        comparison_scope=ComparisonScope.AGAINST_BASELINE,
+        baseline_config=("ridge_linear", "selecao_atributos_correlacao_top_15_intra_fold"),
+        multiplicity_method=MultiplicityMethod.HOLM_BONFERRONI,
+    )
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_e_base")
+
+    spec_rmse = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded, metric_name="rmse", top_n=10)
+    assert spec_rmse is not None
+    assert "Referência: ridge_linear/selecao_atributos_correlacao_top_15_intra_fold" in spec_rmse.subtitle
+    assert "IC 95% marginal | p_adj (Holm)" in spec_rmse.subtitle
+    assert spec_rmse.reference_label == "Δ = 0 (sem diferença / H0)"
+    assert "equivalência" not in spec_rmse.reference_label.lower()
+    assert "← favorece candidato" in spec_rmse.x_label
+    y_lbls = spec_rmse.series[0].x_values
+    assert all(" vs " not in str(lbl) for lbl in y_lbls)
+    assert len(set(y_lbls)) == len(y_lbls)
+    assert all(len(str(lbl)) <= 56 for lbl in y_lbls)
+
+    spec_r2 = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded, metric_name="r2", top_n=10)
+    assert spec_r2 is not None
+    assert "favorece candidato →" in spec_r2.x_label
+
+    svg_e = render_figure(spec_rmse, "svg").decode("utf-8")
+    assert "sem diferença / H0" in svg_e
+    assert "equivalência" not in svg_e.lower()
+
+    # 2. ALL_PAIRWISE + BENJAMINI_HOCHBERG -> keeps "A vs B" on Y-axis
+    _create_m23_2_synthetic_experiment(
+        tmp_path / "exp_e_all",
+        comparison_scope=ComparisonScope.ALL_PAIRWISE,
+        baseline_config=None,
+        multiplicity_method=MultiplicityMethod.BENJAMINI_HOCHBERG,
+    )
+    loaded_all = load_experiment_artifacts_readonly(tmp_path / "exp_e_all")
+    spec_all = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded_all, metric_name="rmse", top_n=8)
+    assert spec_all is not None
+    assert "Referência:" not in spec_all.subtitle
+    assert "IC 95% marginal | p_adj (BH)" in spec_all.subtitle
+    assert all(" vs " in str(lbl) for lbl in spec_all.series[0].x_values)
+    assert len(set(spec_all.series[0].x_values)) == len(spec_all.series[0].x_values)
+
+
+def test_m23_2_t3_family_f_axis_directions_singular_plural_and_64char_frontier(tmp_path: Path) -> None:
+    """M23.2 (T3, REF-06): Family F shows axis directions, singular '1 ponto', and up to 64 chars when |P| <= 3."""
+    from experimental_ml.reporting.types import ReportAudience, ReportContentSelection
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_f_polish", dummy_rmse=150.0)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_f_polish")
+
+    # Select single frontier point with a long (>40, <=64 chars) config name
+    sel_one = ReportContentSelection(
+        audience=ReportAudience.FULL_LAB,
+        model_ids=("gbdt_extra_long_architecture_name",),
+        scenario_ids=("selecao_atributos_correlacao_top_5_intra_fold",),
+    )
+    spec_f1 = build_figure_spec(ReportFamily.F_STABILITY_COST_PARETO, loaded, selection=sel_one)
+    assert spec_f1 is not None
+    assert "(menor é melhor)" in spec_f1.x_label
+    assert "(maior é melhor)" in spec_f1.y_label
+    assert "(1 ponto)" in spec_f1.subtitle
+    assert "1 pontos" not in spec_f1.subtitle
+    # Label length is 79 chars > 64, truncated to 64 (not 30!)
+    assert len(spec_f1.series[0].point_labels[0]) == 64
+
+
+def test_m23_2_t3_oof_titles_64char_and_qq_high_contrast_tails(tmp_path: Path) -> None:
+    """M23.2 (T3, REF-06): OOF titles allow >= 64 chars and Q-Q plot highlights extreme tails (|z| >= 2.0) with alpha >= 0.70."""
+    from dataclasses import replace
+    import numpy as np
+    from experimental_ml.reporting import build_leader_oof_figure_spec
+    from experimental_ml.reporting.figures import render_residuals_diagnostic_figure
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_oof_64")
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_oof_64")
+    matched_model = "ridge_linear"
+    matched_scen = "selecao_atributos_correlacao_top_15_intra_fold"  # combined: 59 chars (<= 64, > 42)
+    matched_full = f"{matched_model}/{matched_scen}"
+    assert 42 < len(matched_full) <= 64
+    loaded_oof = replace(
+        loaded,
+        leader_oof_predictions={
+            "model_id": matched_model,
+            "scenario_id": matched_scen,
+            "task_type": "REGRESSION",
+            "y_true": [1.0, 2.0, 3.0, 4.0],
+            "y_pred": [1.1, 1.9, 3.05, 3.95],
+        },
+    )
+    spec_oof = build_leader_oof_figure_spec(loaded_oof)
+    assert spec_oof is not None
+    assert matched_full in spec_oof.title
+
+    rng = np.random.default_rng(123)
+    res_vals = rng.normal(0.0, 1.0, 1500)
+    res_vals[:15] -= 4.5
+    res_vals[-15:] += 4.5
+    payload = {
+        "configurations": [
+            {
+                "model_id": matched_model,
+                "scenario_id": matched_scen,
+                "lilliefors_p": 0.0123,
+                "preferred_family": "STUDENT_T",
+                "y_pred": rng.normal(10.0, 2.0, 1500).tolist(),
+                "residuals": res_vals.tolist(),
+            }
+        ]
+    }
+    svg_res = render_residuals_diagnostic_figure(payload, "svg").decode("utf-8")
+    assert matched_full in svg_res
+    assert "#004d40" in svg_res.lower()
+    assert render_residuals_diagnostic_figure(payload, "png")[:8] == b"\x89PNG\r\n\x1a\n"
