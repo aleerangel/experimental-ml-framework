@@ -2,7 +2,7 @@
 
 Bem-vindo ao portal oficial do **Experimental ML Framework (`experimental-ml`)**, um framework científico com núcleo em Python puro e NumPy (`XCUT-02`) e camada de apresentação em Matplotlib/Pandas, projetado para experimentos rigorosos, reprodutíveis e livres de *data leakage* (vazamento de dados).
 
-> **Fase Atual:** Acompanhe o andamento técnico em [Processo de Aceite e Estado](engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md) e [Roadmap de Evolução](engenharia_software/ROADMAP_EVOLUCAO.md).
+> **Fase Atual:** Marcos `M1`–`M14` e `M16`–`M18` integrados em `main`; fila planejada: `M13` → `M15` → `M19`–`M22`. Acompanhe o andamento técnico em [Processo de Aceite e Estado](engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md) e [Roadmap de Evolução](engenharia_software/ROADMAP_EVOLUCAO.md).
 
 ---
 
