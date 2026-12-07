@@ -169,21 +169,23 @@ def test_m72_01_unsupported_format_raises(tmp_path: Path) -> None:
 
 
 def test_m10_figures_pareto_paired_parity_and_formats(tmp_path: Path) -> None:
-    """C2 (M10): Figures use real numeric (x, y) in Pareto, y=0 in PAIRED_DIFF_CI, SCATTER_PARITY, and valid PNG/SVG/PDF."""
+    """C2 (M10/M23): Figures use real numeric (x, y) in Pareto, Δ=0 in FOREST_CI, SCATTER_PARITY, and valid PNG/SVG/PDF."""
     from experimental_ml.reporting.types import PlotSeries, PlotSpecification, PlotType
 
-    _create_fig_experiment(tmp_path)
+    _create_multimetric_experiment(tmp_path)
     loaded = load_experiment_artifacts_readonly(tmp_path)
 
-    # 1. PAIRED_DIFF_CI has reference_y=0.0 and renders SVG with reference line
+    # 1. FOREST_CI has reference_y=0.0 and renders SVG with reference line
     plot_e = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded, metric_name="rmse")
-    assert plot_e.plot_type == PlotType.PAIRED_DIFF_CI
+    assert plot_e is not None
+    assert plot_e.plot_type == PlotType.FOREST_CI
     assert plot_e.reference_y == 0.0
     svg_e = render_figure(plot_e, "svg").decode("utf-8")
     assert "Δ = 0" in svg_e
 
     # 2. PARETO_TRADEOFF preserves real numeric x_values (not index 0..n-1) and point_labels
     plot_f = build_figure_spec(ReportFamily.F_STABILITY_COST_PARETO, loaded, metric_name="rmse")
+    assert plot_f is not None
     assert plot_f.plot_type == PlotType.PARETO_TRADEOFF
     assert all(isinstance(x, float) for x in plot_f.series[0].x_values)
     assert len(plot_f.series[0].point_labels) == len(plot_f.series[0].x_values)
@@ -191,8 +193,6 @@ def test_m10_figures_pareto_paired_parity_and_formats(tmp_path: Path) -> None:
     assert render_figure(plot_f, "pdf").startswith(b"%PDF-1.4")
 
     # 3. SCATTER_PARITY renders cleanly in all 3 formats
-    from experimental_ml.reporting.types import PlotSeries, PlotSpecification
-
     prov = plot_e.provenance
     parity_spec = PlotSpecification(
         plot_id="fig_parity",
@@ -723,3 +723,112 @@ def test_m23_t3_zero_placeholders_for_empty_families_and_g_ranking(tmp_path: Pat
     assert spec_g.plot_type == PlotType.HORIZONTAL_RANKING
     assert spec_g.series[0].x_values == ("feat_a", "feat_b")
     assert render_figure(spec_g, "svg").decode("utf-8").startswith("<svg ")
+
+
+def test_m23_t4_family_e_forest_plot_competitive_rank_and_p_adj(tmp_path: Path) -> None:
+    """M23 (T4, FIG-05): Family E uses FOREST_CI sorted by competitive_rank, capped at top_n, with p_adj and Δ=0."""
+    from experimental_ml.reporting.types import PlotType
+
+    # Single valid config -> no comparisons -> returns None
+    _create_fig_experiment(tmp_path / "empty_e")
+    loaded_empty = load_experiment_artifacts_readonly(tmp_path / "empty_e")
+    assert build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded_empty, metric_name="rmse") is None
+
+    # High-cardinality experiment -> Forest Plot capped at top_n=6, rank-1 config appears first
+    _create_high_cardinality_experiment(tmp_path / "hc_e", n_models=5, n_scenarios=2, include_extreme_baseline=True)
+    loaded_hc = load_experiment_artifacts_readonly(tmp_path / "hc_e")
+    spec_e = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded_hc, metric_name="rmse", top_n=6)
+    assert spec_e is not None
+    assert spec_e.plot_type == PlotType.FOREST_CI
+    assert spec_e.reference_y == 0.0
+    s0 = spec_e.series[0]
+    assert len(s0.x_values) == 6
+    assert s0.x_err is not None and len(s0.x_err) == 6
+    assert len(s0.annotations) == 6
+    assert all("p_adj" in a for a in s0.annotations)
+    # First comparison must involve the rank-1 configuration (modelo_experimental_muito_longo_00...)
+    assert "00" in s0.x_values[0]
+
+    svg_e = render_figure(spec_e, "svg").decode("utf-8")
+    assert "Δ = 0" in svg_e
+    assert "p_adj" in svg_e
+    assert render_figure(spec_e, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+    assert render_figure(spec_e, "pdf").startswith(b"%PDF-1.4")
+
+
+def test_m23_t4_family_f_pareto_selection_filter_labels_and_auto_zoom(tmp_path: Path) -> None:
+    """M23 (T4, FIG-01, FIG-06): Family F filters by selection, labels frontier only (<=8 and >8), and zooms Tukey outliers."""
+    from dataclasses import replace
+    from experimental_ml.reporting.types import (
+        PlotSeries,
+        PlotSpecification,
+        PlotType,
+        ReportAudience,
+        ReportContentSelection,
+    )
+
+    _create_high_cardinality_experiment(tmp_path / "hc_f", n_models=6, n_scenarios=2, include_extreme_baseline=True)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "hc_f")
+
+    # 1. Full Pareto with extreme baseline outlier -> auto_zoom_outliers clips outlier and annotates count
+    spec_zoom = build_figure_spec(ReportFamily.F_STABILITY_COST_PARETO, loaded, auto_zoom_outliers=True)
+    assert spec_zoom is not None
+    assert spec_zoom.plot_type == PlotType.PARETO_TRADEOFF
+    assert spec_zoom.metadata["n_clipped_outliers"] >= 1
+    assert "zoom_xlim" in spec_zoom.metadata and "zoom_ylim" in spec_zoom.metadata
+    # Frontier has point_labels; Dominated has empty point_labels
+    assert len(spec_zoom.series[0].point_labels) == len(spec_zoom.series[0].x_values)
+    if len(spec_zoom.series) > 1:
+        assert spec_zoom.series[1].point_labels == ()
+
+    svg_zoom = render_figure(spec_zoom, "svg").decode("utf-8")
+    assert "outlier" in svg_zoom.lower()
+
+    # 2. auto_zoom_outliers=False disables clipping
+    spec_no_zoom = build_figure_spec(ReportFamily.F_STABILITY_COST_PARETO, loaded, auto_zoom_outliers=False)
+    assert spec_no_zoom is not None
+    assert spec_no_zoom.metadata["n_clipped_outliers"] == 0
+    assert "zoom_xlim" not in spec_no_zoom.metadata
+
+    # 3. FIG-01 selection filtering restricts Pareto frontier & dominated points
+    sel_subset = ReportContentSelection(
+        audience=ReportAudience.FULL_LAB,
+        model_ids=("modelo_experimental_muito_longo_00_alpha_beta",),
+        scenario_ids=("cenario_sintetico_00",),
+    )
+    spec_filtered = build_figure_spec(ReportFamily.F_STABILITY_COST_PARETO, loaded, selection=sel_subset)
+    assert spec_filtered is not None
+    total_pts = sum(len(s.x_values) for s in spec_filtered.series)
+    assert total_pts == 1
+
+    # 4. |P| > 8 numbered markers + compact legend rendering
+    many_x = tuple(float(i) for i in range(1, 11))
+    many_y = tuple(float(11 - i) for i in range(1, 11))
+    many_lbls = tuple(f"cfg_{i}/sc_{i}" for i in range(1, 11))
+    spec_many = PlotSpecification(
+        plot_id="fig_family_f_many",
+        family=ReportFamily.F_STABILITY_COST_PARETO,
+        plot_type=PlotType.PARETO_TRADEOFF,
+        title="Fronteira Densa",
+        x_label="Obj 1",
+        y_label="Obj 2",
+        series=(
+            PlotSeries("Fronteira de Pareto", many_x, many_y, point_labels=many_lbls),
+            PlotSeries("Dominadas", (12.0, 13.0), (12.0, 13.0), point_labels=()),
+        ),
+        notes=(),
+        provenance=spec_zoom.provenance,
+        metadata={"n_clipped_outliers": 0, "frontier_count": 10},
+    )
+    svg_many = render_figure(spec_many, "svg").decode("utf-8")
+    assert "1: cfg_1/sc_1" in svg_many
+    assert "10: cfg_10/sc_10" in svg_many
+    assert render_figure(spec_many, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # 5. Zero-IQR / uniform points guard: no false clipping
+    spec_const = replace(
+        spec_many,
+        series=(PlotSeries("Fronteira de Pareto", (1.0, 1.0, 1.0, 1.0), (2.0, 2.0, 2.0, 2.0), point_labels=("a", "b", "c", "d")),),
+        metadata={"n_clipped_outliers": 0, "frontier_count": 4},
+    )
+    assert render_figure(spec_const, "svg").decode("utf-8").startswith("<svg ")

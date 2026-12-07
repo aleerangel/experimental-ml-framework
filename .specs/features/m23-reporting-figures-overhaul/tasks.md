@@ -132,10 +132,10 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-01`, `FIG-05`, `FIG-06`
 
 **Done when**:
-- [ ] Família E renderiza `FOREST_CI` horizontal ordenado por `competitive_rank`, limitado a `top_n` e com `p_adj`
-- [ ] Família F aplica filtros `model_ids`/`scenario_ids`, rotula somente fronteira (`|P| <= 8` e `|P| > 8`) e aplica `auto_zoom_outliers=True` com nota de outliers fora do zoom
-- [ ] Testes unitários cobrindo `FIG-01` (Família F), `FIG-05` e `FIG-06` adicionados em `tests/unit/reporting/test_reporting_figures.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
+- [x] Família E renderiza `FOREST_CI` horizontal ordenado por `competitive_rank`, limitado a `top_n` e com `p_adj`
+- [x] Família F aplica filtros `model_ids`/`scenario_ids`, rotula somente fronteira (`|P| <= 8` e `|P| > 8`) e aplica `auto_zoom_outliers=True` com nota de outliers fora do zoom
+- [x] Testes unitários cobrindo `FIG-01` (Família F), `FIG-05` e `FIG-06` adicionados em `tests/unit/reporting/test_reporting_figures.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
 
 **Tests**: unit
 **Gate**: quick

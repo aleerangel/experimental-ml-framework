@@ -70,11 +70,15 @@ _SCIENTIFIC_THEME_RC: dict[str, Any] = {
 
 
 def _truncate_label(text: str, max_len: int = _DEFAULT_LABEL_MAX_LEN) -> str:
-    """Truncate long configuration/feature labels cleanly with ellipsis."""
+    """Truncate long configuration/feature labels cleanly with middle ellipsis preserving suffixes."""
     if len(text) <= max_len:
         return text
     if max_len <= 1:
         return "…"
+    if max_len >= 12:
+        tail = max(4, (max_len - 1) // 3)
+        head = max_len - 1 - tail
+        return f"{text[:head].rstrip()}…{text[-tail:].lstrip()}"
     return text[: max_len - 1].rstrip() + "…"
 
 
@@ -161,6 +165,109 @@ def _is_baseline_model(
 
     lowered = model_id.lower()
     return "dummy" in lowered or "baseline" in lowered
+
+
+def _format_p_adj(p_val: float | None) -> str:
+    """Format adjusted p-value cleanly for Forest Plot annotations."""
+    if p_val is None or not math.isfinite(p_val):
+        return ""
+    if p_val < 0.001:
+        return "p_adj < 0.001"
+    return f"p_adj = {p_val:.3f}"
+
+
+def _compute_competitive_ranks(
+    loaded_data: LoadedExperimentData,
+    target_metric: str,
+) -> dict[tuple[str, str], int]:
+    """Rank all valid configurations by optimization direction (1 = best)."""
+    direction, compare_by_abs = _resolve_metric_direction(loaded_data, target_metric)
+    valid_items: list[tuple[tuple[str, str], float]] = []
+    for cfg_key, summary in sorted(loaded_data.statistics.consolidation.configurations.items()):
+        agg = summary.aggregated_metrics.get(target_metric)
+        if agg is None or agg.status == MetricStatus.UNDEFINED_NAN or agg.mean is None or not math.isfinite(agg.mean):
+            continue
+        valid_items.append((cfg_key, float(agg.mean)))
+
+    if compare_by_abs:
+        valid_items.sort(key=lambda item: (abs(item[1]), item[0][0], item[0][1]))
+    elif direction == MetricDirection.MAXIMIZE:
+        valid_items.sort(key=lambda item: (-item[1], item[0][0], item[0][1]))
+    else:
+        valid_items.sort(key=lambda item: (item[1], item[0][0], item[0][1]))
+
+    return {cfg_key: rank for rank, (cfg_key, _) in enumerate(valid_items, start=1)}
+
+
+def _tukey_fences(values: np.ndarray) -> tuple[float, float] | None:
+    """Compute Tukey extreme outlier fences (Q1 - 3*IQR, Q3 + 3*IQR) with safe zero-IQR guard."""
+    if values.size < 4:
+        return None
+    q1, q3 = float(np.percentile(values, 25.0)), float(np.percentile(values, 75.0))
+    iqr = q3 - q1
+    if not math.isfinite(iqr) or iqr <= 1e-12:
+        return None
+    return (q1 - 3.0 * iqr, q3 + 3.0 * iqr)
+
+
+def _repel_labels_2d(
+    xs: np.ndarray,
+    ys: np.ndarray,
+    x_lim: tuple[float, float],
+    y_lim: tuple[float, float],
+) -> list[tuple[float, float]]:
+    """Deterministic pure-NumPy 2D label repulsion returning (dx_pts, dy_pts) offsets."""
+    n = len(xs)
+    if n == 0:
+        return []
+    x_span = max(x_lim[1] - x_lim[0], 1e-12)
+    y_span = max(y_lim[1] - y_lim[0], 1e-12)
+    px = (xs - x_lim[0]) / x_span
+    py = (ys - y_lim[0]) / y_span
+
+    # Initial deterministic offsets in normalized space
+    lx = px + 0.025
+    ly = py + 0.025
+    min_dx, min_dy = 0.16, 0.075
+
+    for _ in range(60):
+        moved = False
+        for i in range(n):
+            for j in range(i + 1, n):
+                dx = lx[i] - lx[j]
+                dy = ly[i] - ly[j]
+                if abs(dx) < min_dx and abs(dy) < min_dy:
+                    moved = True
+                    # Deterministic push apart (tie-break by index)
+                    push_y = 0.5 * (min_dy - abs(dy)) + 0.004
+                    if dy >= 0.0:
+                        ly[i] += push_y
+                        ly[j] -= push_y
+                    else:
+                        ly[i] -= push_y
+                        ly[j] += push_y
+                    push_x = 0.25 * (min_dx - abs(dx))
+                    if dx >= 0.0:
+                        lx[i] += push_x
+                        lx[j] -= push_x
+                    else:
+                        lx[i] -= push_x
+                        lx[j] += push_x
+        # Mild spring toward anchor + clamp inside canvas
+        lx = np.clip(lx * 0.96 + (px + 0.02) * 0.04, 0.02, 0.94)
+        ly = np.clip(ly * 0.96 + (py + 0.02) * 0.04, 0.04, 0.94)
+        if not moved:
+            break
+
+    # Convert normalized delta to approximate offset points (typical axes ~420x280 pt)
+    offsets: list[tuple[float, float]] = []
+    for i in range(n):
+        dx_pts = float(np.clip((lx[i] - px[i]) * 360.0, -55.0, 55.0))
+        dy_pts = float(np.clip((ly[i] - py[i]) * 240.0, -38.0, 38.0))
+        if abs(dx_pts) < 4.0 and abs(dy_pts) < 4.0:
+            dx_pts, dy_pts = 6.0, 6.0
+        offsets.append((dx_pts, dy_pts))
+    return offsets
 
 
 def _make_fig_provenance(
@@ -346,9 +453,10 @@ def build_figure_spec(
     if family == ReportFamily.E_STATISTICAL_COMPARISONS:
         if target_metric is None:
             return None
-        x_vals_e: list[str] = []
-        y_vals_e: list[float] = []
-        y_errs_e: list[float] = []
+        rank_map = _compute_competitive_ranks(loaded_data, target_metric)
+        default_rank = len(rank_map) + 1
+        valid_cmps: list[tuple[tuple[int, int, str], Any, float, float, str]] = []
+
         for cmp_res in loaded_data.statistics.comparisons.comparisons:
             if cmp_res.metric_name != target_metric:
                 continue
@@ -361,26 +469,83 @@ def build_figure_spec(
             if not (math.isfinite(diff) and math.isfinite(ci_lo) and math.isfinite(ci_hi)):
                 notes.append(f"Comparação {cmp_res.comparison_id} excluída por diferença/IC não finito.")
                 continue
-            x_vals_e.append(f"{cmp_res.config_a[0]}/{cmp_res.config_a[1]} vs {cmp_res.config_b[0]}/{cmp_res.config_b[1]}")
-            y_vals_e.append(float(diff))
-            y_errs_e.append(0.5 * abs(float(ci_hi) - float(ci_lo)))
 
-        series = (PlotSeries(name=f"Diferença ({target_metric})", x_values=tuple(x_vals_e), y_values=tuple(y_vals_e), y_err=tuple(y_errs_e)),)
+            rank_a = rank_map.get(cmp_res.config_a, default_rank)
+            rank_b = rank_map.get(cmp_res.config_b, default_rank)
+            sort_key = (min(rank_a, rank_b), max(rank_a, rank_b), str(cmp_res.comparison_id))
+
+            p_adj_val: float | None = None
+            if math.isfinite(cmp_res.nadeau_bengio_adjusted_p):
+                p_adj_val = float(cmp_res.nadeau_bengio_adjusted_p)
+            elif math.isfinite(cmp_res.wilcoxon_adjusted_p):
+                p_adj_val = float(cmp_res.wilcoxon_adjusted_p)
+            elif math.isfinite(cmp_res.nadeau_bengio.p_value):
+                p_adj_val = float(cmp_res.nadeau_bengio.p_value)
+
+            valid_cmps.append(
+                (
+                    sort_key,
+                    cmp_res,
+                    float(diff),
+                    0.5 * abs(float(ci_hi) - float(ci_lo)),
+                    _format_p_adj(p_adj_val),
+                )
+            )
+
+        if not valid_cmps:
+            return None
+
+        valid_cmps.sort(key=lambda item: item[0])
+        total_valid = len(valid_cmps)
+        selected_cmps = valid_cmps[:top_n]
+
+        x_vals_e: list[str] = []
+        y_vals_e: list[float] = []
+        x_errs_e: list[float] = []
+        p_anns_e: list[str] = []
+        for _, cmp_res, diff_val, half_ci, p_lbl in selected_cmps:
+            lbl_a = _truncate_label(f"{cmp_res.config_a[0]}/{cmp_res.config_a[1]}", 18)
+            lbl_b = _truncate_label(f"{cmp_res.config_b[0]}/{cmp_res.config_b[1]}", 18)
+            x_vals_e.append(f"{lbl_a} vs {lbl_b}")
+            y_vals_e.append(diff_val)
+            x_errs_e.append(half_ci)
+            p_anns_e.append(p_lbl)
+
+        series = (
+            PlotSeries(
+                name=f"Diferença ({target_metric})",
+                x_values=tuple(x_vals_e),
+                y_values=tuple(y_vals_e),
+                x_err=tuple(x_errs_e),
+                annotations=tuple(p_anns_e),
+            ),
+        )
         plot_id = _metric_plot_id("fig_family_e", target_metric, loaded_data, sel)
+        subtitle = (
+            f"Top {top_n} de {total_valid} comparações por ranking competitivo | Teste t de Nadeau-Bengio"
+            if total_valid > top_n
+            else "Ordenadas por ranking competitivo | Teste t corrigido de Nadeau-Bengio"
+        )
         prov = _make_fig_provenance(plot_id, family, loaded_data, sel, ("statistics/statistical_comparisons.json",))
         return PlotSpecification(
             plot_id=plot_id,
             family=family,
-            plot_type=PlotType.PAIRED_DIFF_CI,
-            title=f"Diferenças Pareadas e IC 95% ({target_metric})",
-            subtitle="Teste t corrigido de Nadeau-Bengio",
-            x_label="Comparação",
-            y_label=f"Δ ({target_metric})",
+            plot_type=PlotType.FOREST_CI,
+            title=f"Comparações Estatísticas Pareadas — {target_metric}",
+            subtitle=subtitle,
+            x_label=f"Δ ({target_metric}) ± IC 95%",
+            y_label="Comparação Pareada",
             series=series,
             notes=tuple(notes),
             provenance=prov,
             reference_y=0.0,
             reference_label="Δ = 0 (equivalência)",
+            metadata={
+                "top_n": top_n,
+                "total_valid": total_valid,
+                "metric_name": target_metric,
+                "comparison_ids": tuple(str(c[1].comparison_id) for c in selected_cmps),
+            },
         )
 
     if family == ReportFamily.F_STABILITY_COST_PARETO:
@@ -389,18 +554,30 @@ def build_figure_spec(
         pareto_labels: list[str] = []
         dom_x: list[float] = []
         dom_y: list[float] = []
-        dom_labels: list[str] = []
         pareto = loaded_data.statistics.pareto
         if pareto is not None and len(pareto.objectives) >= 2:
             o1, o2 = pareto.objectives[0].name, pareto.objectives[1].name
             for pt in pareto.pareto_frontier:
-                pareto_x.append(float(pt.objective_values[o1]))
-                pareto_y.append(float(pt.objective_values[o2]))
-                pareto_labels.append(f"{pt.config_id[0]}/{pt.config_id[1]}")
+                m_id, sc_id = pt.config_id
+                if (sel.model_ids and m_id not in sel.model_ids) or (sel.scenario_ids and sc_id not in sel.scenario_ids):
+                    continue
+                xv = float(pt.objective_values[o1])
+                yv = float(pt.objective_values[o2])
+                if not (math.isfinite(xv) and math.isfinite(yv)):
+                    continue
+                pareto_x.append(xv)
+                pareto_y.append(yv)
+                pareto_labels.append(_truncate_label(f"{m_id}/{sc_id}", 30))
             for pt in pareto.dominated_configurations:
-                dom_x.append(float(pt.objective_values[o1]))
-                dom_y.append(float(pt.objective_values[o2]))
-                dom_labels.append(f"{pt.config_id[0]}/{pt.config_id[1]}")
+                m_id, sc_id = pt.config_id
+                if (sel.model_ids and m_id not in sel.model_ids) or (sel.scenario_ids and sc_id not in sel.scenario_ids):
+                    continue
+                xv = float(pt.objective_values[o1])
+                yv = float(pt.objective_values[o2])
+                if not (math.isfinite(xv) and math.isfinite(yv)):
+                    continue
+                dom_x.append(xv)
+                dom_y.append(yv)
             x_lbl, y_lbl = o1, o2
         else:
             if target_metric is None:
@@ -412,28 +589,87 @@ def build_figure_spec(
                 agg = summary.aggregated_metrics.get(target_metric)
                 if agg is not None and agg.mean is not None and math.isfinite(agg.mean):
                     t_val = summary.aggregated_timing.total_cell_mean_s if summary.aggregated_timing else float(len(pareto_x) + 1)
-                    pareto_x.append(float(t_val))
-                    pareto_y.append(float(agg.mean))
-                    pareto_labels.append(f"{m_id}/{sc_id}")
+                    if math.isfinite(t_val):
+                        pareto_x.append(float(t_val))
+                        pareto_y.append(float(agg.mean))
+                        pareto_labels.append(_truncate_label(f"{m_id}/{sc_id}", 30))
 
-        series_list_f = [
-            PlotSeries("Fronteira de Pareto", tuple(pareto_x), tuple(pareto_y), point_labels=tuple(pareto_labels)),
+        if not pareto_x and not dom_x:
+            return None
+
+        # Automatic Tukey IQR zoom onto competitive region when extreme outliers compress axes
+        all_x_arr = np.asarray(pareto_x + dom_x, dtype=np.float64)
+        all_y_arr = np.asarray(pareto_y + dom_y, dtype=np.float64)
+        n_clipped = 0
+        zoom_xlim: tuple[float, float] | None = None
+        zoom_ylim: tuple[float, float] | None = None
+
+        if auto_zoom_outliers and all_x_arr.size >= 4:
+            x_fence = _tukey_fences(all_x_arr)
+            y_fence = _tukey_fences(all_y_arr)
+            inlier_mask = np.ones(all_x_arr.size, dtype=bool)
+            if x_fence is not None:
+                inlier_mask &= (all_x_arr >= x_fence[0]) & (all_x_arr <= x_fence[1])
+            if y_fence is not None:
+                inlier_mask &= (all_y_arr >= y_fence[0]) & (all_y_arr <= y_fence[1])
+            n_out = int(np.sum(~inlier_mask))
+            if n_out > 0 and int(np.sum(inlier_mask)) >= 2:
+                n_clipped = n_out
+                in_x = all_x_arr[inlier_mask]
+                in_y = all_y_arr[inlier_mask]
+                x_lo, x_hi = float(np.min(in_x)), float(np.max(in_x))
+                y_lo, y_hi = float(np.min(in_y)), float(np.max(in_y))
+                x_pad = max((x_hi - x_lo) * 0.14, abs(x_lo) * 0.05, 1e-6)
+                y_pad = max((y_hi - y_lo) * 0.14, abs(y_lo) * 0.05, 1e-6)
+                zoom_xlim = (x_lo - x_pad, x_hi + x_pad)
+                zoom_ylim = (y_lo - y_pad, y_hi + y_pad)
+
+        # Label ONLY Pareto frontier points; Dominated points receive empty point_labels (FIG-06)
+        series_list_f: list[PlotSeries] = [
+            PlotSeries(
+                "Fronteira de Pareto",
+                tuple(pareto_x),
+                tuple(pareto_y),
+                point_labels=tuple(pareto_labels),
+            ),
         ]
         if dom_x:
-            series_list_f.append(PlotSeries("Dominadas", tuple(dom_x), tuple(dom_y), point_labels=tuple(dom_labels)))
+            series_list_f.append(
+                PlotSeries(
+                    "Dominadas",
+                    tuple(dom_x),
+                    tuple(dom_y),
+                    point_labels=(),
+                )
+            )
+
+        meta_f: dict[str, Any] = {
+            "auto_zoom_outliers": auto_zoom_outliers,
+            "n_clipped_outliers": n_clipped,
+            "frontier_count": len(pareto_x),
+        }
+        if zoom_xlim is not None and zoom_ylim is not None:
+            meta_f["zoom_xlim"] = zoom_xlim
+            meta_f["zoom_ylim"] = zoom_ylim
+
+        subtitle_f = (
+            f"Fronteira de Pareto ({len(pareto_x)} pontos) | Zoom automático ({n_clipped} outlier(s) fora dos limites)"
+            if n_clipped > 0
+            else f"Fronteira de Pareto ({len(pareto_x)} pontos) e configurações dominadas"
+        )
         prov = _make_fig_provenance("fig_family_f", family, loaded_data, sel, ("statistics/pareto_summary.json",))
         return PlotSpecification(
             plot_id="fig_family_f",
             family=family,
             plot_type=PlotType.PARETO_TRADEOFF,
             title="Trade-off Multiobjetivo e Fronteira de Pareto",
-            subtitle="Coordenadas numéricas reais dos objetivos",
+            subtitle=subtitle_f,
             x_label=x_lbl,
             y_label=y_lbl,
             series=tuple(series_list_f),
             notes=tuple(notes),
             provenance=prov,
-            metadata={"auto_zoom_outliers": auto_zoom_outliers},
+            metadata=meta_f,
         )
 
     if family == ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS and loaded_data.cell_diagnostics:
@@ -740,6 +976,224 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
         ax.grid(True, axis="x", linestyle="--", alpha=0.32, color="#94a3b8")
         ax.grid(False, axis="y")
 
+    elif spec.plot_type == PlotType.FOREST_CI:
+        primary_series = spec.series[0] if spec.series else None
+        n_items = len(primary_series.x_values) if primary_series is not None else 0
+        fig_h = max(3.4, min(14.0, 1.8 + 0.44 * max(1, n_items)))
+        fig, ax = plt.subplots(figsize=(9.8, fig_h))
+
+        ref_x = 0.0 if spec.reference_y is None else float(spec.reference_y)
+        ax.axvline(
+            ref_x,
+            color=palette[1],
+            linestyle="--",
+            linewidth=1.2,
+            zorder=2,
+            label=spec.reference_label or f"Δ = {ref_x:g}",
+        )
+
+        if primary_series is not None and n_items > 0:
+            y_pos = np.arange(n_items, dtype=float)
+            vals = np.asarray(primary_series.y_values, dtype=float)
+            xerrs = (
+                np.asarray(primary_series.x_err, dtype=float)
+                if primary_series.x_err is not None
+                else (
+                    np.asarray(primary_series.y_err, dtype=float)
+                    if primary_series.y_err is not None
+                    else np.zeros(n_items, dtype=float)
+                )
+            )
+            ax.errorbar(
+                vals,
+                y_pos,
+                xerr=xerrs,
+                fmt="o",
+                color=palette[0],
+                ecolor="#334155",
+                elinewidth=1.4,
+                capsize=3.5,
+                markersize=5.8,
+                zorder=3,
+                label=primary_series.name,
+            )
+            ax.set_yticks(y_pos)
+            ax.set_yticklabels([str(x) for x in primary_series.x_values], fontsize=8.3)
+            ax.invert_yaxis()
+
+            lo_x = float(np.nanmin(vals - xerrs)) if vals.size else ref_x - 1.0
+            hi_x = float(np.nanmax(vals + xerrs)) if vals.size else ref_x + 1.0
+            lo_x = min(lo_x, ref_x)
+            hi_x = max(hi_x, ref_x)
+            span = max(hi_x - lo_x, 1e-9)
+            ax.set_xlim(lo_x - span * 0.08, hi_x + span * 0.32)
+
+            if primary_series.annotations:
+                pad_x = span * 0.022
+                for idx in range(min(n_items, len(primary_series.annotations))):
+                    ann = primary_series.annotations[idx]
+                    if not ann:
+                        continue
+                    ax.text(
+                        float(vals[idx] + xerrs[idx]) + pad_x,
+                        y_pos[idx],
+                        ann,
+                        va="center",
+                        ha="left",
+                        fontsize=7.6,
+                        color="#1e293b",
+                    )
+
+        ax.grid(True, axis="x", linestyle="--", alpha=0.32, color="#94a3b8")
+        ax.grid(False, axis="y")
+
+    elif spec.plot_type == PlotType.PARETO_TRADEOFF:
+        frontier_series = spec.series[0] if spec.series else None
+        dominated_series = spec.series[1] if len(spec.series) > 1 else None
+        f_count = len(frontier_series.x_values) if frontier_series is not None else 0
+        fig_w = 10.6 if f_count > 8 else 8.8
+        fig, ax = plt.subplots(figsize=(fig_w, 5.2))
+
+        zoom_xlim = spec.metadata.get("zoom_xlim")
+        zoom_ylim = spec.metadata.get("zoom_ylim")
+        n_clipped = int(spec.metadata.get("n_clipped_outliers", 0))
+
+        # Plot dominated points first (muted, no labels)
+        if dominated_series is not None and dominated_series.x_values:
+            dx = np.asarray(dominated_series.x_values, dtype=float)
+            dy = np.asarray(dominated_series.y_values, dtype=float)
+            ax.scatter(
+                dx,
+                dy,
+                s=42,
+                marker="o",
+                color="#94a3b8",
+                alpha=0.55,
+                edgecolor="#475569",
+                linewidth=0.4,
+                label=dominated_series.name,
+                zorder=2,
+            )
+
+        # Apply zoom limits before computing repulsion offsets
+        if zoom_xlim is not None and zoom_ylim is not None and n_clipped > 0:
+            ax.set_xlim(float(zoom_xlim[0]), float(zoom_xlim[1]))
+            ax.set_ylim(float(zoom_ylim[0]), float(zoom_ylim[1]))
+
+        if frontier_series is not None and f_count > 0:
+            fx = np.asarray(frontier_series.x_values, dtype=float)
+            fy = np.asarray(frontier_series.y_values, dtype=float)
+            f_labels = frontier_series.point_labels or tuple(f"P{i + 1}" for i in range(f_count))
+
+            if f_count <= 8:
+                ax.scatter(
+                    fx,
+                    fy,
+                    s=125,
+                    marker="*",
+                    color=palette[0],
+                    edgecolor="#0f172a",
+                    linewidth=0.55,
+                    label=frontier_series.name,
+                    zorder=4,
+                )
+                cur_xlim = ax.get_xlim()
+                cur_ylim = ax.get_ylim()
+                offsets = _repel_labels_2d(fx, fy, cur_xlim, cur_ylim)
+                for px, py, lbl, (dx_pt, dy_pt) in zip(fx, fy, f_labels, offsets):
+                    if zoom_xlim is not None and zoom_ylim is not None and n_clipped > 0:
+                        if not (cur_xlim[0] <= px <= cur_xlim[1] and cur_ylim[0] <= py <= cur_ylim[1]):
+                            continue
+                    ax.annotate(
+                        lbl,
+                        (px, py),
+                        textcoords="offset points",
+                        xytext=(dx_pt, dy_pt),
+                        fontsize=7.6,
+                        color="#0f172a",
+                        arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.6},
+                        zorder=5,
+                    )
+            else:
+                ax.scatter(
+                    fx,
+                    fy,
+                    s=165,
+                    marker="o",
+                    color=palette[0],
+                    edgecolor="#0f172a",
+                    linewidth=0.6,
+                    label=frontier_series.name,
+                    zorder=4,
+                )
+                cur_xlim = ax.get_xlim()
+                cur_ylim = ax.get_ylim()
+                numbered_handles: list[Any] = [
+                    Line2D(
+                        [0],
+                        [0],
+                        marker="o",
+                        color="none",
+                        markerfacecolor=palette[0],
+                        markeredgecolor="#0f172a",
+                        markersize=7.0,
+                        label=f"{idx}: {lbl}",
+                    )
+                    for idx, lbl in enumerate(f_labels, start=1)
+                ]
+                for idx, (px, py) in enumerate(zip(fx, fy), start=1):
+                    if zoom_xlim is not None and zoom_ylim is not None and n_clipped > 0:
+                        if not (cur_xlim[0] <= px <= cur_xlim[1] and cur_ylim[0] <= py <= cur_ylim[1]):
+                            continue
+                    ax.text(
+                        px,
+                        py,
+                        str(idx),
+                        ha="center",
+                        va="center",
+                        fontsize=7.0,
+                        fontweight="bold",
+                        color="white",
+                        zorder=5,
+                    )
+                if dominated_series is not None and dominated_series.x_values:
+                    numbered_handles.append(
+                        Line2D(
+                            [0],
+                            [0],
+                            marker="o",
+                            color="none",
+                            markerfacecolor="#94a3b8",
+                            markeredgecolor="#475569",
+                            markersize=6.0,
+                            label=dominated_series.name,
+                        )
+                    )
+                ax.legend(
+                    handles=numbered_handles,
+                    title="Fronteira de Pareto",
+                    title_fontsize=8.2,
+                    fontsize=7.4,
+                    frameon=True,
+                    loc="upper left",
+                    bbox_to_anchor=(1.02, 1.0),
+                )
+                legend_handles_override = []
+
+        if n_clipped > 0:
+            ax.text(
+                0.98,
+                0.03,
+                f"Zoom ativo: {n_clipped} outlier(s) fora dos limites",
+                transform=ax.transAxes,
+                ha="right",
+                va="bottom",
+                fontsize=7.6,
+                color="#7c2d12",
+                bbox={"boxstyle": "round,pad=0.3", "facecolor": "#fff7ed", "edgecolor": palette[1], "linewidth": 0.7},
+                zorder=6,
+            )
+
     elif spec.plot_type == PlotType.HEATMAP:
         n_rows = len(spec.series)
         n_cols = len(spec.series[0].x_values) if spec.series else 0
@@ -842,7 +1296,7 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
             ref_y = 0.0 if spec.reference_y is None else spec.reference_y
             ax.axhline(ref_y, color=palette[1], linestyle="--", linewidth=1.1, label=spec.reference_label or f"y = {ref_y}")
 
-        elif spec.plot_type in (PlotType.PARETO_TRADEOFF, PlotType.SCATTER_PARITY):
+        elif spec.plot_type == PlotType.SCATTER_PARITY:
             all_x: list[float] = []
             all_y: list[float] = []
             for s_idx, s in enumerate(spec.series):
@@ -850,23 +1304,18 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
                 ys = [float(v) for v in s.y_values]
                 all_x.extend(xs)
                 all_y.extend(ys)
-                marker = "*" if s_idx == 0 and spec.plot_type == PlotType.PARETO_TRADEOFF else "o"
-                size = 110 if marker == "*" else 55
                 ax.scatter(
                     xs,
                     ys,
-                    s=size,
-                    marker=marker,
+                    s=50,
+                    marker="o",
                     color=palette[s_idx % len(palette)],
                     edgecolor="#1e293b",
                     linewidth=0.5,
                     label=s.name,
                     zorder=3,
                 )
-                if s.point_labels:
-                    for px, py, lbl in zip(xs, ys, s.point_labels):
-                        ax.annotate(lbl, (px, py), textcoords="offset points", xytext=(5, 5), fontsize=7.5, color="#334155")
-            if spec.plot_type == PlotType.SCATTER_PARITY and all_x and all_y:
+            if all_x and all_y:
                 lo = min(min(all_x), min(all_y))
                 hi = max(max(all_x), max(all_y))
                 ax.plot([lo, hi], [lo, hi], linestyle="--", color="#64748b", linewidth=1.0, label="Identidade (y = x)")
