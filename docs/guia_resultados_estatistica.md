@@ -70,7 +70,7 @@ assert efeito_ab.cohens_d > 0.0 and wilcox_ab.p_value >= 0.0
 
 Por transparência metodológica, diagnósticos computacionalmente custosos ou adicionais são ativados explicitamente pelo pesquisador:
 
-- **Treino vs. Teste (`collect_train_metrics=True` / `--collect-train-metrics`):** avalia erro *in-sample* por dobra para diagnosticar *overfitting*, mantendo os testes pareados estritamente isolados sobre `DEV_CV`.
+- **Treino vs. Teste (`collect_train_metrics=True` / `--collect-train-metrics`):** avalia erro *in-sample* por dobra para diagnosticar *overfitting* (incluindo o gráfico *Dumbbell* Treino vs. Validação na Etapa 6), mantendo os testes pareados estritamente isolados sobre `DEV_CV`. Além disso, a Etapa 6 gera o diagnóstico visual do líder OOF (Predito vs. Observado $1:1$ em regressão ou Matriz de Confusão OOF em classificação).
 - **Dataset Shift KS (`check_ks_drift=True`):** aplica o teste Kolmogorov-Smirnov de 2 amostras entre `DEV` e `FINAL_HOLDOUT` (ou partições temporais), gravando `statistics/ks_drift_report.json`.
 - **Resíduos OOF (`analyze_oof_residuals=True`):** aplica Lilliefors e compara Normal vs. Student-$t$ (AIC) em regressão, gerando `figures/fig_oof_residuals_qq.png`.
 - **Caracterização Ampliada (`extended_stats=True`, `export_meta_features=True`):** calcula razão $n/p$, dimensionalidade intrínseca SVD ($\ge 95\%$ variância), VIF, *Distance Correlation* e grava `dataset_meta_features.json`.

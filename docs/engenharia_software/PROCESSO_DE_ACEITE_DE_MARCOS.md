@@ -11,7 +11,7 @@
 ## 0. Resumo Executivo do Estado Atual
 
 - **Fase Atual:** Fechamento da Onda 1 (`M13` e `M15` pendentes) & Validação Contínua do MVP (`CA02` / `TA-POS.4`).
-- **Base Integrada em `main`:** Marcos `M1`–`M12`, `M14` e `M16`–`M18` concluídos e aprovados (**673 testes automatizados**; ressalva CLI `M11.2` `D2` encaminhada para `M13`).
+- **Base Integrada em `main`:** Marcos `M1`–`M12`, `M14`, `M16`–`M18` concluídos e aprovados, e `M23` implementado e integrado (`d5a66e7`, **691 testes automatizados**, aguardando validação em projeto real; ressalva CLI `M11.2` `D2` encaminhada para `M13`).
 - **Núcleo Científico (`XCUT-02`):** `core`, `metrics`, `data`, `features` (estatística/seleção), `models`, `tuning`, `validation`, `stages`, `orchestration` e `statistics` operam 100% em Python stdlib + NumPy, com `matplotlib>=3.7.0` restrito à renderização visual (`features/visualization.py`, `reporting/figures.py` — `AD-033`) e `pandas>=2.0.0` restrito à preparação tabular (`reporting/tables.py` — `AD-034`).
 - **Próximos Marcos Planejados (ordem priorizada em [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md)):** `M13` (`VAL-ENH-008`, paridade CLI `M11.2`) → `M15` (`VAL-ENH-009` / `RF4.4`, `inner_model_threads`) → `Onda 2` (após homologação científica `CA02`).
 
@@ -137,6 +137,6 @@ O processo de aceite integra-se às fases do TLC:
 | **Roteiro Didático e Paridade (`M16`)** | `m16-didactic-guide-parity` | Concluída (`T1`–`T6`) | 668/668 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `1474fb8`) | **Aprovado** |
 | **Consolidação Documental Pesquisador (`M17`)** | `m17-researcher-docs-consolidation` | Concluída (`T1`–`T6`) | 670/670 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `83fdd48`) | **Aprovado** |
 | **Enxugamento Docs Engenharia (`M18`)** | `m18-engineering-docs-consolidation` | Concluída (`T1`–`T5`) | 673/673 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`main`: `064f797`) | **Aprovado** |
-| **Redesenho de Figuras Científicas (`M23`)** | `m23-reporting-figures-overhaul` | Concluída (`T1`–`T10` + `0fa253a`) | 691/691 Aprovados | Aprovado (`PASS`) | Executada e aprovada (`feat/m23-reporting-figures-overhaul`) | **Aprovado** |
+| **Redesenho de Figuras Científicas (`M23`)** | `m23-reporting-figures-overhaul` | Concluída (`T1`–`T10` + `0fa253a`) | 691/691 Aprovados | Aprovado (`PASS`) | Integrada em `main` (`d5a66e7`); validação em projeto real pendente | **Pendente de Homologação Manual** |
 | **Validação Contínua e Externa (`TA-POS.4` / `CA02`)** | [`ROADMAP_EVOLUCAO.md`](./ROADMAP_EVOLUCAO.md) | Em andamento (Pesquisador) | 691/691 base | — | Em execução contínua em dados reais | **Em Validação** |
 

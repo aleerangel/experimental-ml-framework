@@ -8,9 +8,9 @@
 
 ## 1. Estado do Ciclo Evolutivo
 
-Os marcos **`M1`–`M12`**, **`M14`** e **`M16`–`M18`** estão concluídos, aprovados e integrados em `main` (histórico completo de entregas e aceite em [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos); registros históricos de auditoria pré-`M18` preservados no histórico Git).
+Os marcos **`M1`–`M12`**, **`M14`** e **`M16`–`M18`** estão concluídos, aprovados e integrados em `main`, e o marco **`M23`** (`SPEC-REPORTING-FIGURES-OVERHAUL`) está implementado e integrado em `main` (`d5a66e7`, aguardando validação em projeto real) — histórico completo em [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos); registros históricos de auditoria pré-`M18` preservados no histórico Git.
 
-Restam apenas **2 pendências técnicas originais da Onda 1** (`M13` → `M15`) e o marco prioritário **`M23`** (`SPEC-REPORTING-FIGURES-OVERHAUL`), além da **Validação Externa (`CA02` / `TA-POS.4`)**, antes da entrada na **Segunda Onda (`Onda 2`)**.
+Restam apenas **2 pendências técnicas originais da Onda 1** (`M13` → `M15`), além da **Validação Externa (`CA02` / `TA-POS.4`)**, antes da entrada na **Segunda Onda (`Onda 2`)**.
 
 ---
 
@@ -42,7 +42,7 @@ Restam apenas **2 pendências técnicas originais da Onda 1** (`M13` → `M15`) 
 | **Dependências e Riscos** | Configurar variáveis BLAS/OpenMP apenas no escopo de workers isolados (`ProcessPoolExecutor`) sem mutar globalmente processos externos nem quebrar determinismo (`XCUT-03`). |
 | **Critérios de Aceite** | `inner_model_threads` validado (`<= 0` rejeitado) e propagado ponta a ponta; estimadores com `n_jobs` recebem o limite efetivo; variáveis BLAS/OpenMP limitadas em workers de `ProcessPoolExecutor`; reprodutibilidade (`XCUT-03`) e pureza (`XCUT-02`) preservadas; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
-### 2.3 Marco `M23` — Correção de Bugs, Legibilidade em Alta Cardinalidade e Diagnósticos Visuais (`SPEC-REPORTING-FIGURES-OVERHAUL`) — *Próximo Marco Prioritário*
+### 2.3 Marco `M23` — Correção de Bugs, Legibilidade em Alta Cardinalidade e Diagnósticos Visuais (`SPEC-REPORTING-FIGURES-OVERHAUL`) — *Integrado em `main` (`d5a66e7`), aguardando validação em projeto real*
 
 | Campo | Definição |
 | :--- | :--- |
@@ -123,9 +123,8 @@ A validação empírica em dados reais pelo pesquisador (`CA02`, fora do reposit
 
 ```mermaid
 flowchart TD
-    Onda1Base["M1–M12, M14, M16–M18 (Concluídos em main)"]
-    M23["Marco M23 (Próximo Prioritário): Reporting Figures Overhaul (REQ-FIG-01..09)"]
-    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008 / D2)"]
+    Onda1Base["M1–M12, M14, M16–M18 + M23 (Integrados em main; M23 em validação real)"]
+    M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008 / D2)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4 / VAL-ENH-009)"]
     M19["Marco M19: Target Transform (RF3.7)"]
     M20["Marco M20: Freq. Seleção & Perm. Importance (RF2.5, RF4.6)"]
@@ -133,5 +132,5 @@ flowchart TD
     M22["Marco M22: ExperimentWorkspace (RNF07)"]
     Onda2["Onda 2 (Demais Frentes P2 — Pós-CA02)"]
 
-    Onda1Base --> M23 --> M13 --> M15 --> M19 --> M20 --> M21 --> M22 --> Onda2
+    Onda1Base --> M13 --> M15 --> M19 --> M20 --> M21 --> M22 --> Onda2
 ```

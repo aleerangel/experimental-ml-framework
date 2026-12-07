@@ -13,7 +13,7 @@ Um dos principais objetivos do framework é **democratizar o acesso à pesquisa 
 
 ## Fase Atual do Projeto
 > **Status:** **Validação Contínua do MVP (Onda 1)** — identificando correções/melhorias e definindo o escopo da **Segunda Onda (`Onda 2`)**.
-Após os marcos `M1`–`M14` e `M16`–`M18` (**673 testes aprovados**), atuamos na validação prática em dados reais (`CA02`), com **`M23`** (reformulação de figuras) como próximo marco prioritário à frente de `M13`, `M15` e `M19`–`M22` ([Roadmap e Validação](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Aceite e Estado](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md)).
+Após os marcos `M1`–`M14`, `M16`–`M18` e `M23` (**691 testes automatizados**; `M23` em validação prática em projeto real), atuamos na validação (`CA02`), com **`M13`** como próximo marco prioritário à frente de `M15` e `M19`–`M22` ([Roadmap e Validação](docs/engenharia_software/ROADMAP_EVOLUCAO.md) | [Aceite e Estado](docs/engenharia_software/PROCESSO_DE_ACEITE_DE_MARCOS.md)).
 
 ---
 
@@ -128,7 +128,7 @@ experimental-ml-framework/
 │       ├── statistics/                  # Consolidação, inferência pareada, Pareto e síntese (Nível 5)
 │       ├── tuning/                      # Particionamento interno e Nested CV (Nível 3)
 │       └── validation/                  # Particionamento compartilhado e validação matemática (Nível 2)
-├── tests/                               # Suíte de testes automatizados (673 verificações)
+├── tests/                               # Suíte de testes automatizados (691 verificações)
 │   ├── integration/                     # Testes de integração transversal e subprocessos
 │   ├── test_smoke.py                    # Testes de fumaça da CLI e metadados de empacotamento
 │   └── unit/                            # Testes unitários e de integridade documental

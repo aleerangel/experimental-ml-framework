@@ -86,7 +86,7 @@ Esta referência cataloga a **API pública oficial** do `experimental-ml`, delim
 
 ## 10. `experimental_ml.reporting` (Etapa 6 — Relatórios e Reprodutibilidade)
 
-- `load_experiment_artifacts_readonly`, `select_report_content`, `LoadedExperimentData`, `ReportContentSelection`, `ReportAudience`, `ReportFamily`, `ResearcherDeclarations`, `build_table_model`, `render_table_csv`, `render_table_markdown`, `render_table_latex`, `TableModel`, `build_figure_spec`, `render_figure`, `render_residuals_diagnostic_figure`, `PlotSpecification`, `PlotType`, `render_full_report`, `build_reproducibility_package`, `PackageMode`, `ReproducibilityPackageManifest`, `ArtifactProvenance`.
+- `load_experiment_artifacts_readonly`, `select_report_content`, `LoadedExperimentData`, `ReportContentSelection`, `ReportAudience`, `ReportFamily`, `ResearcherDeclarations`, `build_table_model`, `render_table_csv`, `render_table_markdown`, `render_table_latex`, `TableModel`, `build_figure_spec`, `build_family_d_heatmap_spec`, `build_train_val_dumbbell_spec`, `build_leader_oof_figure_spec`, `build_all_report_figures`, `render_figure`, `render_residuals_diagnostic_figure`, `PlotSpecification`, `PlotType`, `render_full_report`, `build_reproducibility_package`, `PackageMode`, `ReproducibilityPackageManifest`, `ArtifactProvenance`.
 
 ---
 

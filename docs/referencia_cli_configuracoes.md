@@ -92,7 +92,7 @@ Campos opcionais de `ProfileConfig`: `near_constant_top_frequency` (`0.99` em `(
 
 ### 3.4 Etapas 1 e 2 — Opções de Gráficos (`M14`)
 - `--no-plots` (`no_plots`) / `generate_plots` (`bool`, padrão `True`): desativa gráficos univariados (Etapa 1) e Grupo 2 (Etapa 2).
-- `--top-n` / `top_n` / `plot_top_n` (`int >= 1`, padrão `10`): ordem original + alvo na Etapa 1; ranking `mean_abs` na Etapa 2.
+- `--top-n` / `top_n` / `plot_top_n` (`int >= 1`, padrão `10`): ordem original + alvo na Etapa 1; ranking `mean_abs` na Etapa 2. No heatmap de redundância da Etapa 2 (`render_exploratory_redundancy_heatmap`), aplica-se limite padrão `top_n=30` quando $p > 30$ (e na Etapa 6, figuras sem dados são omitidas com registro `OMITTED_NO_DATA` no manifesto de proveniência).
 - `--columns` / `columns` (`list[str] | None`) e `--all` / `select_all` (`bool`, padrão `False`): mutuamente exclusivos. Na Etapa 2, categóricos >15 categorias são omitidos e registrados sem conversão numérica.
 
 ### 3.5 Etapa 2 — `FeatureScenario` / `scenarios.json`
