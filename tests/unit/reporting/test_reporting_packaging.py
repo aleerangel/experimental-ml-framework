@@ -178,6 +178,9 @@ def test_m73_01_relative_paths_and_structure(tmp_path: Path) -> None:
     prov = json.loads((repro_dir / "artifact_provenance.json").read_text(encoding="utf-8"))
     assert len(prov["artifacts"]) > 0
     for item in prov["artifacts"]:
+        if item.get("status") == "OMITTED_NO_DATA":
+            assert item["output_relative_path"] is None
+            continue
         rel = item["output_relative_path"]
         assert not rel.startswith("/")
         assert ".." not in rel.split("/")

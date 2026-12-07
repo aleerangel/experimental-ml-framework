@@ -298,10 +298,22 @@ def _prepare_target_chart_data(
     return target_name, labels, mean_abs_vals, signed_means, annotations
 
 
+_REDUNDANCY_TEXT_MAX_CELLS = 120
+
+
 def _prepare_redundancy_heatmap_data(
     report: ExploratoryFeatureReport,
+    *,
+    top_n: int | None = None,
 ) -> tuple[list[str], np.ndarray]:
-    """Pure data preparation for Stage 2 Predictor x Predictor redundancy heatmap."""
+    """Pure data preparation for Stage 2 Predictor x Predictor redundancy heatmap.
+
+    When ``top_n`` is provided and ``len(features) > top_n``, selects the ``top_n``
+    predictors with highest mean absolute off-diagonal redundancy (tie-breaking
+    lexicographically) while preserving a symmetric submatrix (FIG-09).
+    """
+    if top_n is not None and top_n < 1:
+        raise ConfigurationError(f"top_n must be >= 1, got {top_n}")
     features = list(report.pairwise_redundancy_matrix.keys())
     n = len(features)
     mat = np.full((n, n), np.nan, dtype=np.float64)
@@ -311,7 +323,36 @@ def _prepare_redundancy_heatmap_data(
             v = row.get(fb)
             if v is not None and math.isfinite(v):
                 mat[i, j] = abs(float(v))
+
+    if top_n is not None and n > top_n:
+        scores: list[tuple[float, str, int]] = []
+        for i, feat_name in enumerate(features):
+            off_vals = [
+                float(mat[i, j])
+                for j in range(n)
+                if j != i and math.isfinite(mat[i, j])
+            ]
+            mean_off = float(np.mean(off_vals)) if off_vals else 0.0
+            scores.append((-mean_off, feat_name, i))
+        scores.sort(key=lambda item: (item[0], item[1]))
+        keep_idx = [item[2] for item in scores[:top_n]]
+        features = [features[i] for i in keep_idx]
+        mat = mat[np.ix_(keep_idx, keep_idx)]
+
     return features, mat
+
+
+def _format_redundancy_heatmap_title(scope: str, n: int, total_p: int) -> str:
+    """Format Stage 2 redundancy heatmap title with truncation note when p > top_n."""
+    if total_p > n:
+        return (
+            f"Matriz de Redundância Preditor × Preditor\n"
+            f"Escopo: {scope} | Top {n} de {total_p} preditores"
+        )
+    return (
+        f"Matriz de Redundância Preditor × Preditor\n"
+        f"Escopo: {scope} | {n} × {n} preditores"
+    )
 
 
 def _fig_to_png_bytes(fig: Any) -> bytes:
@@ -399,64 +440,78 @@ def render_exploratory_target_chart(
 def render_exploratory_redundancy_heatmap(
     report: ExploratoryFeatureReport,
     fmt: str = "png",
+    *,
+    top_n: int = 30,
 ) -> bytes:
-    """Render legible symmetric Predictor x Predictor redundancy heatmap into PNG."""
+    """Render legible symmetric Predictor x Predictor redundancy heatmap into PNG (FIG-09)."""
     fmt_norm = fmt.strip().lower()
     if fmt_norm != "png":
         raise ConfigurationError(f"Unsupported chart format '{fmt}'; only 'png' is supported.")
+    if top_n < 1:
+        raise ConfigurationError(f"top_n must be >= 1, got {top_n}")
 
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    features, mat = _prepare_redundancy_heatmap_data(report)
+    total_p = len(report.pairwise_redundancy_matrix)
+    features, mat = _prepare_redundancy_heatmap_data(report, top_n=top_n)
     n = len(features)
-    if n == 0:
-        fig, ax = plt.subplots(figsize=(6.5, 2.4))
-        ax.axis("off")
-        ax.set_title("Matriz de Redundância Preditor × Preditor", fontsize=12, fontweight="bold", loc="left")
-        ax.text(0.02, 0.5, "Matriz vazia.", fontsize=10, color="#6b7280", transform=ax.transAxes)
-        data = _fig_to_png_bytes(fig)
-        plt.close(fig)
-        return data
 
-    side = max(4.8, min(12.0, 2.2 + 0.52 * n))
-    fig, ax = plt.subplots(figsize=(side + 1.4, side))
-    cmap = plt.get_cmap("YlOrRd").with_extremes(bad="#e5e7eb")
-    masked = np.ma.masked_invalid(mat)
-    im = ax.imshow(masked, cmap=cmap, vmin=0.0, vmax=1.0, aspect="equal")
+    rc_theme = {
+        "figure.constrained_layout.use": True,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+    }
 
-    ax.set_xticks(np.arange(n))
-    ax.set_yticks(np.arange(n))
-    tick_fs = 9 if n <= 12 else (7.5 if n <= 24 else 6)
-    ax.set_xticklabels(features, rotation=45, ha="right", rotation_mode="anchor", fontsize=tick_fs)
-    ax.set_yticklabels(features, fontsize=tick_fs)
+    with matplotlib.rc_context(rc_theme):
+        if n == 0:
+            fig, ax = plt.subplots(figsize=(6.5, 2.4))
+            try:
+                ax.axis("off")
+                ax.set_title("Matriz de Redundância Preditor × Preditor", fontsize=12, fontweight="bold", loc="left")
+                ax.text(0.02, 0.5, "Matriz vazia.", fontsize=10, color="#6b7280", transform=ax.transAxes)
+                return _fig_to_png_bytes(fig)
+            finally:
+                plt.close(fig)
 
-    if n <= 20:
-        ann_fs = 8 if n <= 10 else 6.5
-        for i in range(n):
-            for j in range(n):
-                val = mat[i, j]
-                if not math.isfinite(val):
-                    txt, col = "N/A", "#4b5563"
-                else:
-                    txt = f"{val:.2f}"
-                    col = "white" if val >= 0.65 else "#111827"
-                ax.text(j, i, txt, ha="center", va="center", fontsize=ann_fs, color=col)
+        side = max(4.8, min(12.5, 2.2 + 0.46 * n))
+        fig, ax = plt.subplots(figsize=(side + 1.4, side))
+        try:
+            cmap = plt.get_cmap("YlOrRd").with_extremes(bad="#e5e7eb")
+            masked = np.ma.masked_invalid(mat)
+            im = ax.imshow(masked, cmap=cmap, vmin=0.0, vmax=1.0, aspect="equal")
 
-    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label("|Redundância| (0.00 a 1.00)", fontsize=8.5)
-    ax.set_title(
-        f"Matriz de Redundância Preditor × Preditor\nEscopo: {report.scope} | {n} × {n} preditores",
-        fontsize=11,
-        fontweight="bold",
-        loc="left",
-        pad=12,
-    )
-    fig.tight_layout()
-    data = _fig_to_png_bytes(fig)
-    plt.close(fig)
-    return data
+            ax.set_xticks(np.arange(n))
+            ax.set_yticks(np.arange(n))
+            tick_fs = 9 if n <= 12 else (7.5 if n <= 24 else 6.2)
+            ax.set_xticklabels(features, rotation=45, ha="right", rotation_mode="anchor", fontsize=tick_fs)
+            ax.set_yticklabels(features, fontsize=tick_fs)
+
+            if (n * n) <= _REDUNDANCY_TEXT_MAX_CELLS:
+                ann_fs = 8.0 if n <= 8 else 6.8
+                for i in range(n):
+                    for j in range(n):
+                        val = mat[i, j]
+                        if not math.isfinite(val):
+                            txt, col = "N/A", "#4b5563"
+                        else:
+                            txt = f"{val:.2f}"
+                            col = "white" if val >= 0.65 else "#111827"
+                        ax.text(j, i, txt, ha="center", va="center", fontsize=ann_fs, color=col)
+
+            cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+            cbar.set_label("|Redundância| (0.00 a 1.00)", fontsize=8.5)
+            ax.set_title(
+                _format_redundancy_heatmap_title(report.scope, n, total_p),
+                fontsize=11,
+                fontweight="bold",
+                loc="left",
+                pad=12,
+            )
+            return _fig_to_png_bytes(fig)
+        finally:
+            plt.close(fig)
 
 
 def render_exploratory_target_csv(report: ExploratoryFeatureReport) -> str:

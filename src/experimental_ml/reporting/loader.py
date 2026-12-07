@@ -52,6 +52,13 @@ def load_experiment_artifacts_readonly(experiment_dir: Path | str) -> LoadedExpe
     oof_res_diag = _read_optional_json(exp_dir / "statistics" / "oof_residuals_diagnostics.json")
     meta_features = _read_optional_json(exp_dir / "dataset_meta_features.json")
 
+    leader_oof: dict[str, Any] | None = None
+    leader = stats.conclusion.observed_leader
+    if leader is not None and len(leader) == 2:
+        leader_oof = _read_optional_json(
+            exp_dir / "runs" / "oof" / f"oof_{leader[0]}__{leader[1]}.json"
+        )
+
     cell_diags: list[dict[str, Any]] = []
     cells_dir = exp_dir / "runs" / "cells"
     if cells_dir.is_dir():
@@ -82,6 +89,7 @@ def load_experiment_artifacts_readonly(experiment_dir: Path | str) -> LoadedExpe
         ks_drift_report=ks_drift,
         oof_residuals_diagnostics=oof_res_diag,
         dataset_meta_features=meta_features,
+        leader_oof_predictions=leader_oof,
     )
 
 
@@ -95,28 +103,40 @@ def select_report_content(
     consol = loaded_data.statistics.consolidation
     all_models = sorted({m for m, _ in consol.configurations.keys()})
     all_scenarios = sorted({s for _, s in consol.configurations.keys()})
-    all_metrics = sorted(
+    raw_metrics = sorted(
         {
             metric_name
             for summary in consol.configurations.values()
             for metric_name in summary.aggregated_metrics.keys()
         }
     )
+    conclusion = getattr(loaded_data.statistics, "conclusion", None)
+    primary_metric = getattr(conclusion, "primary_metric", None) if conclusion is not None else None
+    if primary_metric and primary_metric in raw_metrics:
+        all_metrics = [primary_metric, *(m for m in raw_metrics if m != primary_metric)]
+    else:
+        all_metrics = raw_metrics
+
+    m_ids = tuple(m for m in all_models if m in sel.model_ids) if sel.model_ids else tuple(all_models)
+    s_ids = tuple(s for s in all_scenarios if s in sel.scenario_ids) if sel.scenario_ids else tuple(all_scenarios)
+    met_ids = tuple(mt for mt in all_metrics if mt in sel.metric_ids) if sel.metric_ids else tuple(all_metrics)
 
     if sel.audience == ReportAudience.FULL_LAB:
+        fams = (
+            tuple(f for f in ReportFamily if f in sel.families)
+            if sel.families
+            else tuple(ReportFamily)
+        )
         return ReportContentSelection(
             audience=ReportAudience.FULL_LAB,
-            families=tuple(ReportFamily),
-            model_ids=tuple(all_models),
-            scenario_ids=tuple(all_scenarios),
-            metric_ids=tuple(all_metrics),
+            families=fams,
+            model_ids=m_ids,
+            scenario_ids=s_ids,
+            metric_ids=met_ids,
         )
 
     if sel.audience == ReportAudience.ARTICLE_COMPACT:
         fams = sel.families if sel.families else _ARTICLE_COMPACT_FAMILIES
-        m_ids = tuple(m for m in all_models if m in sel.model_ids) if sel.model_ids else tuple(all_models)
-        s_ids = tuple(s for s in all_scenarios if s in sel.scenario_ids) if sel.scenario_ids else tuple(all_scenarios)
-        met_ids = tuple(mt for mt in all_metrics if mt in sel.metric_ids) if sel.metric_ids else tuple(all_metrics)
         return ReportContentSelection(
             audience=ReportAudience.ARTICLE_COMPACT,
             families=fams,
@@ -126,9 +146,6 @@ def select_report_content(
         )
 
     # CUSTOM
-    m_ids = tuple(m for m in all_models if m in sel.model_ids) if sel.model_ids else tuple(all_models)
-    s_ids = tuple(s for s in all_scenarios if s in sel.scenario_ids) if sel.scenario_ids else tuple(all_scenarios)
-    met_ids = tuple(mt for mt in all_metrics if mt in sel.metric_ids) if sel.metric_ids else tuple(all_metrics)
     return ReportContentSelection(
         audience=ReportAudience.CUSTOM,
         families=sel.families,

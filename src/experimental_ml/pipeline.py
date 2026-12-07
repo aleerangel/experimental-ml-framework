@@ -38,8 +38,7 @@ from experimental_ml.orchestration import load_cell_artifacts, run_experiment_ma
 from experimental_ml.reporting import (
     ReportAudience,
     ReportContentSelection,
-    ReportFamily,
-    build_figure_spec,
+    build_all_report_figures,
     load_experiment_artifacts_readonly,
     render_figure,
     render_full_report,
@@ -616,17 +615,11 @@ def run_experiment(
     figures_dir = reports_dir / "figures"
     figures_dir.mkdir(parents=True, exist_ok=True)
     fig_rel_paths: list[str] = []
-    for fam in (
-        ReportFamily.D_PREDICTIVE_PERFORMANCE,
-        ReportFamily.E_STATISTICAL_COMPARISONS,
-        ReportFamily.F_STABILITY_COST_PARETO,
-        ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS,
-    ):
-        if fam in sel.families:
-            fig_spec = build_figure_spec(fam, loaded, sel)
-            fig_file = figures_dir / f"{fig_spec.plot_id}.png"
-            fig_file.write_bytes(render_figure(fig_spec, "png"))
-            fig_rel_paths.append(f"figures/{fig_file.name}")
+    specs, _omitted = build_all_report_figures(loaded, sel)
+    for fig_spec in specs:
+        fig_file = figures_dir / f"{fig_spec.plot_id}.png"
+        fig_file.write_bytes(render_figure(fig_spec, "png"))
+        fig_rel_paths.append(f"figures/{fig_file.name}")
 
     if loaded.oof_residuals_diagnostics and any(
         c.get("residuals") and c.get("y_pred")

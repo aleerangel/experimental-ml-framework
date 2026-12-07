@@ -170,3 +170,93 @@ def test_m10_exploratory_charts_matplotlib_utf8() -> None:
     png_hm = render_exploratory_redundancy_heatmap(report, fmt="png")
     assert png_bar.startswith(b"\x89PNG\r\n\x1a\n")
     assert png_hm.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def _build_redundancy_report(p: int) -> ExploratoryFeatureReport:
+    """Create a synthetic ExploratoryFeatureReport with p predictors for M23 T6 tests."""
+    feats = [f"feat_{i:02d}" for i in range(p)]
+    matrix: dict[str, dict[str, float]] = {}
+    for i, fa in enumerate(feats):
+        row: dict[str, float] = {}
+        for j, fb in enumerate(feats):
+            if i == j:
+                row[fb] = 1.0
+            else:
+                # First 10 features have high off-diagonal redundancy; remaining have low redundancy
+                hi_i = i < 10
+                hi_j = j < 10
+                if hi_i and hi_j:
+                    val = 0.85
+                elif hi_i or hi_j:
+                    val = 0.45
+                else:
+                    val = 0.08
+                row[fb] = val
+        matrix[fa] = row
+    return ExploratoryFeatureReport(
+        scope=SCOPE_EXPLORATORY_FULL_DATA,
+        dataset_hash="d" * 64,
+        task_type=TaskType.REGRESSION,
+        target_associations=(AssociationMeasure("feat_00", "alvo", "PEARSON", 0.5, MetricStatus.VALID),),
+        pairwise_redundancy_matrix=matrix,
+        high_redundancy_pairs=(),
+        warnings=METHODOLOGICAL_WARNINGS,
+    )
+
+
+def test_m23_t6_redundancy_heatmap_top_n_truncation_text_suppression_and_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """M23 (T6, FIG-09): Redundancy heatmap caps p=40 to top_n=30, suppresses text for >120 cells, and validates top_n>=1."""
+    import matplotlib.axes
+    import matplotlib.pyplot as plt
+    from experimental_ml.features.visualization import (
+        _format_redundancy_heatmap_title,
+        _prepare_redundancy_heatmap_data,
+    )
+
+    report_40 = _build_redundancy_report(40)
+
+    # 1. top_n < 1 raises ConfigurationError
+    with pytest.raises(ConfigurationError):
+        render_exploratory_redundancy_heatmap(report_40, top_n=0)
+    with pytest.raises(ConfigurationError):
+        _prepare_redundancy_heatmap_data(report_40, top_n=-3)
+
+    # 2. p=40 truncated to top_n=30, symmetric submatrix, highest-redundancy features selected first
+    sel_feats, sel_mat = _prepare_redundancy_heatmap_data(report_40, top_n=30)
+    assert len(sel_feats) == 30
+    assert sel_mat.shape == (30, 30)
+    assert np.allclose(sel_mat, sel_mat.T)
+    assert sel_feats[:10] == [f"feat_{i:02d}" for i in range(10)]
+
+    # Subtitle indicates truncation
+    title_40 = _format_redundancy_heatmap_title(report_40.scope, 30, 40)
+    assert "Top 30 de 40 preditores" in title_40
+
+    # Deterministic PNG rendering without mutating global rcParams or leaking figures
+    rc_before = plt.rcParams["figure.constrained_layout.use"]
+    png1 = render_exploratory_redundancy_heatmap(report_40, fmt="png")
+    png2 = render_exploratory_redundancy_heatmap(report_40, fmt="png")
+    assert png1 == png2
+    assert png1.startswith(b"\x89PNG\r\n\x1a\n")
+    assert plt.get_fignums() == []
+    assert plt.rcParams["figure.constrained_layout.use"] == rc_before
+
+    # 3. Cell text suppression: n*n <= 120 annotates cells; n*n > 120 suppresses cell text
+    orig_text = matplotlib.axes.Axes.text
+    text_calls: list[str] = []
+
+    def _spy_text(self, x, y, s, *args, **kwargs):
+        text_calls.append(str(s))
+        return orig_text(self, x, y, s, *args, **kwargs)
+
+    monkeypatch.setattr(matplotlib.axes.Axes, "text", _spy_text)
+
+    text_calls.clear()
+    render_exploratory_redundancy_heatmap(_build_redundancy_report(10), fmt="png")
+    assert len(text_calls) == 100  # 10x10 = 100 <= 120
+
+    text_calls.clear()
+    render_exploratory_redundancy_heatmap(_build_redundancy_report(12), fmt="png")
+    assert len(text_calls) == 0  # 12x12 = 144 > 120 -> suppressed
