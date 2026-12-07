@@ -1,7 +1,7 @@
 # Roadmap de Evolução — `experimental-ml-framework`
 
 > **Documento:** Planejamento Evolutivo (Fechamento da Onda 1 & Horizonte Onda 2)  
-> **Data:** 06 de Dezembro de 2026  
+> **Data:** 07 de Dezembro de 2026  
 > **Documentos Relacionados:** [`ESPECIFICACAO_REQUISITOS.md`](./ESPECIFICACAO_REQUISITOS.md) | [`ARQUITETURA_E_CONTRATOS.md`](./ARQUITETURA_E_CONTRATOS.md) | [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md)
 
 ---
@@ -10,7 +10,7 @@
 
 Os marcos **`M1`–`M12`**, **`M14`** e **`M16`–`M18`** estão concluídos, aprovados e integrados em `main` (histórico completo de entregas e aceite em [`PROCESSO_DE_ACEITE_DE_MARCOS.md`](./PROCESSO_DE_ACEITE_DE_MARCOS.md#5-situação-atual-dos-marcos); registros históricos de auditoria pré-`M18` preservados no histórico Git).
 
-Restam apenas **2 pendências técnicas para fechamento da Onda 1** (`M13` → `M15`), além da **Validação Externa (`CA02` / `TA-POS.4`)**, antes da entrada na **Segunda Onda (`Onda 2`)**.
+Restam apenas **2 pendências técnicas originais da Onda 1** (`M13` → `M15`) e o marco prioritário **`M23`** (`SPEC-REPORTING-FIGURES-OVERHAUL`), além da **Validação Externa (`CA02` / `TA-POS.4`)**, antes da entrada na **Segunda Onda (`Onda 2`)**.
 
 ---
 
@@ -42,11 +42,16 @@ Restam apenas **2 pendências técnicas para fechamento da Onda 1** (`M13` → `
 | **Dependências e Riscos** | Configurar variáveis BLAS/OpenMP apenas no escopo de workers isolados (`ProcessPoolExecutor`) sem mutar globalmente processos externos nem quebrar determinismo (`XCUT-03`). |
 | **Critérios de Aceite** | `inner_model_threads` validado (`<= 0` rejeitado) e propagado ponta a ponta; estimadores com `n_jobs` recebem o limite efetivo; variáveis BLAS/OpenMP limitadas em workers de `ProcessPoolExecutor`; reprodutibilidade (`XCUT-03`) e pureza (`XCUT-02`) preservadas; `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
-### 2.3 Especificação Aprovada — Correção de Bugs e Redesenho de Legibilidade das Figuras (`SPEC-REPORTING-FIGURES-OVERHAUL` — Aguardando Planejamento de Marco)
+### 2.3 Marco `M23` — Correção de Bugs, Legibilidade em Alta Cardinalidade e Diagnósticos Visuais (`SPEC-REPORTING-FIGURES-OVERHAUL`) — *Próximo Marco Prioritário*
 
-- **Prioridade:** Alta (`BUG` / `QUALITY` / `ENHANCEMENT` — originada de validação empírica em alta cardinalidade com 63 configurações e 91 features).
-- **Requisitos:** `RF6.1`, `RF6.2`, `RF6.3`, `RF2.1`, `RNF02`, `XCUT-02` (`REQ-FIG-01` a `REQ-FIG-09`).
-- **Resumo do escopo:** (1) corrigir filtros `ReportContentSelection` sob `FULL_LAB` e na Família F; (2) posicionar `primary_metric` em índice `0` e gerar/embutir figuras multi-métrica automaticamente; (3) proibir gráficos *placeholder* (`total_configs` → `OMITTED_NO_DATA`) e remover `p=nan`/`AIC: N/A` de títulos; (4) Família D em Ranking Horizontal `Top-N` + Heatmap `Modelo × Cenário`; (5) Família E em Forest Plot horizontal `Top-N` competitivo; (6) Família F com rótulos exclusivos na fronteira + zoom competitivo anotado; (7) *dumbbell* dedicado Treino vs. Validação (`collect_train_metrics=True`); (8) diagnóstico automático do líder (Predito vs. Observado $1:1$ simétrico com `y_std`/`hexbin` em regressão; Matriz de Confusão OOF em classificação); (9) tema unificado Okabe-Ito, mitigação de *overplotting* ($n > 1.000$), limite no Heatmap de Redundância da Etapa 2 para $p > 30$ e teste de estresse com $\ge 56$ configurações + nomes longos + baseline extremo.
+| Campo | Definição |
+| :--- | :--- |
+| **Identificador / Branch** | `M23` — `feat/m23-reporting-figures-overhaul` (marco único com decomposição interna em tarefas TLC) |
+| **Motivação / Objetivo** | Corrigir bugs de filtragem e títulos com `NaN`/`N/A`, eliminar placeholders, garantir legibilidade em alta cardinalidade (≥ 56 configs / 91 features) e adicionar diagnósticos visuais essenciais (*dumbbell* Treino vs. Validação e líder OOF) em modo somente-leitura (`CA-E6-01`). |
+| **Escopo** | • **`REQ-FIG-01`–`REQ-FIG-03`:** Corrigir filtros `ReportContentSelection` sob `FULL_LAB` e Família F; `primary_metric` no índice `0` e geração/embutimento multi-métrica automático; proibir *placeholders* (`OMITTED_NO_DATA` no manifesto) e omitir `lilliefors_p`/`preferred_family` ausentes no título de `render_residuals_diagnostic_figure`.<br/>• **`REQ-FIG-04`–`REQ-FIG-06`:** Família D em Ranking Horizontal `Top-N` (`top_n=15`, baseline incluído, anotações `média ± dp`) + Heatmap `Modelo × Cenário` automático; Família E em Forest Plot horizontal `Top-N` competitivo (`competitive_rank`, `p_adj`); Família F com rótulos apenas na fronteira (`|P| <= 8` repulsão em NumPy / `|P| > 8` numerado + legenda) e `auto_zoom_outliers=True` anotado.<br/>• **`REQ-FIG-07`–`REQ-FIG-09`:** *Dumbbell* Treino vs. Validação (`collect_train_metrics=True`); diagnóstico do líder OOF (Predito vs. Observado $1:1$ simétrico com `y_std`/`hexbin` se $n > 1.000$ em regressão; Matriz de Confusão OOF em classificação); tema unificado Okabe-Ito (`rc_context`, `layout='constrained'`, `plt.close(fig)`), mitigação de *overplotting* ($n > 1.000$) e limite `top_n` no Heatmap de Redundância da Etapa 2 para $p > 30$. |
+| **Fora do Escopo** | Curvas ROC/PR e Calibração OOF em classificação, Boxplot/Strip Plot inter-fold do Top-N e gráfico separado Desempenho × `fit_time_s` quando Pareto usar duas métricas preditivas (Onda 2 — Seção 3, item 10). |
+| **Requisitos / Módulos** | `RF6.1`, `RF6.2`, `RF6.3`, `RF2.1`, `RNF02`/`AD-012`, `CA-E6-01`, `XCUT-02` (`REQ-FIG-01` a `REQ-FIG-09`, **zero `scipy`**) — `reporting/{loader,figures,report,packaging}.py`, `features/visualization.py`, `pipeline.py`, `cli/cmd_report.py`, `tests/`. |
+| **Critérios de Aceite** | `C1` (filtros `FULL_LAB`/`CUSTOM` + multi-métrica com `primary_metric` em índice `0`); `C2` (zero placeholders + zero `nan`/`N/A` nos títulos); `C3` (teste de estresse ≥ 56 configs + nomes longos + baseline extremo + $p > 30$ na Etapa 2); `C4` (*dumbbell* + líder OOF regressão/classificação embutidos em modo somente-leitura); `C5` (Okabe-Ito, zero legendas redundantes, zero strings cruas, zero `scipy`); `verification.md: PASS` e `RESULTS.md: APROVADO`. |
 
 ---
 
@@ -119,7 +124,8 @@ A validação empírica em dados reais pelo pesquisador (`CA02`, fora do reposit
 ```mermaid
 flowchart TD
     Onda1Base["M1–M12, M14, M16–M18 (Concluídos em main)"]
-    M13["Marco M13 (Próximo Prioritário): Paridade CLI M11.2 (VAL-ENH-008 / D2)"]
+    M23["Marco M23 (Próximo Prioritário): Reporting Figures Overhaul (REQ-FIG-01..09)"]
+    M13["Marco M13 (Planejado): Paridade CLI M11.2 (VAL-ENH-008 / D2)"]
     M15["Marco M15 (Planejado): inner_model_threads (RF4.4 / VAL-ENH-009)"]
     M19["Marco M19: Target Transform (RF3.7)"]
     M20["Marco M20: Freq. Seleção & Perm. Importance (RF2.5, RF4.6)"]
@@ -127,5 +133,5 @@ flowchart TD
     M22["Marco M22: ExperimentWorkspace (RNF07)"]
     Onda2["Onda 2 (Demais Frentes P2 — Pós-CA02)"]
 
-    Onda1Base --> M13 --> M15 --> M19 --> M20 --> M21 --> M22 --> Onda2
+    Onda1Base --> M23 --> M13 --> M15 --> M19 --> M20 --> M21 --> M22 --> Onda2
 ```
