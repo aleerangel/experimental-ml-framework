@@ -375,9 +375,24 @@ def test_m23_2_c3_zero_centered_bias_ranking_and_diverging_heatmap(tmp_path: Pat
     assert "Baseline" not in svg_d_mbe
 
     # 2. Heatmap D for mbe (diverging_zero=True -> RdBu_r + TwoSlopeNorm(vcenter=0))
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import TwoSlopeNorm
+    from experimental_ml.reporting.figures import _draw_matplotlib_figure
+
     hm_mbe = build_family_d_heatmap_spec(loaded, metric_name="mbe")
     assert hm_mbe is not None
     assert hm_mbe.metadata.get("diverging_zero") is True
+    fig_hm_mbe = _draw_matplotlib_figure(hm_mbe)
+    try:
+        assert fig_hm_mbe.axes[0].images
+        im_mbe = fig_hm_mbe.axes[0].images[0]
+        assert im_mbe.cmap.name == "RdBu_r"
+        assert isinstance(im_mbe.norm, TwoSlopeNorm)
+        assert im_mbe.norm.vcenter == 0.0
+        assert im_mbe.norm.vmin == pytest.approx(-im_mbe.norm.vmax)
+        assert im_mbe.norm.vmax > 0.0
+    finally:
+        plt.close(fig_hm_mbe)
     assert render_figure(hm_mbe, "svg").startswith(b"<svg")
     assert render_figure(hm_mbe, "png")[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -393,6 +408,17 @@ def test_m23_2_c3_zero_centered_bias_ranking_and_diverging_heatmap(tmp_path: Pat
     hm_zero = build_family_d_heatmap_spec(loaded_zero, metric_name="mbe")
     assert hm_zero is not None
     assert hm_zero.metadata.get("diverging_zero") is True
+    fig_hm_zero = _draw_matplotlib_figure(hm_zero)
+    try:
+        assert fig_hm_zero.axes[0].images
+        im_zero = fig_hm_zero.axes[0].images[0]
+        assert im_zero.cmap.name == "RdBu_r"
+        assert isinstance(im_zero.norm, TwoSlopeNorm)
+        assert im_zero.norm.vcenter == 0.0
+        assert im_zero.norm.vmin == pytest.approx(-1e-9)
+        assert im_zero.norm.vmax == pytest.approx(1e-9)
+    finally:
+        plt.close(fig_hm_zero)
     assert render_figure(hm_zero, "svg").startswith(b"<svg")
 
 
