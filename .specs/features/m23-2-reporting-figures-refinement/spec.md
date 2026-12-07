@@ -97,15 +97,15 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| REF-01 | P1: Desambiguação de Rótulos, Semântica de Baseline e Métricas Centradas em Zero | Specify | Pending |
-| REF-02 | P1: Desambiguação de Rótulos, Semântica de Baseline e Métricas Centradas em Zero | Specify | Pending |
-| REF-03 | P1: Desambiguação de Rótulos, Semântica de Baseline e Métricas Centradas em Zero | Specify | Pending |
-| REF-04 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Specify | Pending |
-| REF-05 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Specify | Pending |
-| REF-06 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Specify | Pending |
-| REF-07 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Specify | Pending |
+| REF-01 | P1: Desambiguação de Rótulos, Semântica de Baseline e Métricas Centradas em Zero | Execute (T1, T3, T5) | Verified |
+| REF-02 | P1: Desambiguação de Rótulos, Semântica de Baseline e Métricas Centradas em Zero | Execute (T1, T5) | Verified |
+| REF-03 | P1: Desambiguação de Rótulos, Semântica de Baseline e Métricas Centradas em Zero | Execute (T1, T2, T5) | Verified |
+| REF-04 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Execute (T2, T5) | Verified |
+| REF-05 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Execute (T3, T5) | Verified |
+| REF-06 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Execute (T3, T5) | Verified |
+| REF-07 | P1: Contraste em Heatmaps, Terminologia Estatística, Polimento OOF/Pareto e Limpeza `force=True` | Execute (T4, T5) | Verified |
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped ⚠️
+**Coverage:** 7 total, 7 mapped to tasks (T1–T5), 0 unmapped ✅
 
 ---
 

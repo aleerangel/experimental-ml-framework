@@ -143,8 +143,8 @@ T3 → T4 → T5
 **Requirement**: `REF-01`, `REF-02`, `REF-03`, `REF-04`, `REF-05`, `REF-06`, `REF-07`
 
 **Done when**:
-- [ ] Todos os testes `test_m23_2_c1_*` a `test_m23_2_c5_*` passam
-- [ ] Gate check passes: `.venv/bin/pytest -q`
+- [x] Todos os testes `test_m23_2_c1_*` a `test_m23_2_c5_*` passam
+- [x] Gate check passes: `.venv/bin/pytest -q`
 
 **Tests**: integration
 **Gate**: build
