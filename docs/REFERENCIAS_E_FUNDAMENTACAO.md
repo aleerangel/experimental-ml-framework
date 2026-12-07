@@ -31,15 +31,11 @@ Para garantir rigor técnico e clareza conceitual, este catálogo adota três di
   * **Etapa 4 (Particionamento e Execução Matricial):** Geração e validação matemática de `PartitionPlan` compartilhado (*K-Fold*, *Stratified K-Fold*, *Group K-Fold*, *Bootstrap*, *Temporal Split* e *Holdout*), orquestração da matriz $M \times C \times F$ com tolerância a falhas, escrita em dois passos (`.tmp` + `os.replace`), rastreabilidade por `observation_id` e retomada verificada (*Checkpoint & Resume*).
   * **Etapa 5 (Consolidação e Comparação Estatística):** Consolidação descritiva, teste $t$ corrigido de Nadeau-Bengio, teste pareado de Wilcoxon, correções de multiplicidade de Holm-Bonferroni e Benjamini-Hochberg, análise multiobjetivo por Fronteira de Pareto, critérios de aquisição (`score_candidate_acquisition`) e síntese textual padronizada via `StructuredConclusion`.
   * **Etapa 6 (Relatórios Científicos Desacoplados):** Exportação modular em Markdown e HTML com 7 famílias de tabelas e figuras científicas (SVG/PNG/PDF), rastreabilidade por artefato (`ArtifactProvenance`) e resumos criptográficos (`SHA-256`) preservados internamente para auditoria.
-* **Onda 2 (Extensões Futuras):**
-  * Regressão multialvo (`MULTI_TARGET_REGRESSION`, `target_col: Sequence[str]`).
-  * Transformações reversíveis da variável-alvo (`TargetTransformSpec`).
-  * Conjunto externo de candidatos não rotulados (`unlabeled_pool`) integrado ao fluxo de execução matricial.
-  * Redução de dimensionalidade intra-fold (`PCA` em `select_features_in_fold`).
-* **Evoluções Pós-MVP (Planejamento Futuro — Seção 6.2 de `ARQUITETURA_E_CONTRATOS.md`):**
-  * Seletores *wrapper* (RFE), métodos embutidos ($L_1$/Lasso) e importância por permutação.
-  * Otimização Bayesiana de hiperparâmetros (Optuna) e execução distribuída em clusters.
-  * Testes estatísticos globais (Friedman + pós-testes de Nemenyi/Dunn) e testes formais de equivalência (TOST).
+* **Onda 2 e Especificações Aprovadas para Próximos Marcos (`M19`–`M22`, após `M13` e `M15`):**
+  * **Transformações reversíveis declarativas do alvo (`RF3.7` — Marco `M19`):** `target_transform` em `ModelSpec` para regressão (`None`, `"log"`, `"log1p"`, `"sqrt"`, `"standard"` intra-fold) com avaliação na escala original após $T^{-1}$.
+  * **Frequência de seleção e *Permutation Importance* OOF (`RF2.5`, `RF4.6` — Marco `M20`):** proporção de seleção por feature nos $K$ folds e importância por permutação *out-of-fold* opt-in em NumPy puro, mantidas separadas.
+  * ***Refit* e predição em novos dados (`RF4.8` — Marco `M21`) e fachada `ExperimentWorkspace` (`RNF07` — Marco `M22`):** reajuste em memória sobre `X_new` sem `target_col` e interface programática unificada por etapa interoperável com a CLI.
+  * **Demais frentes da Onda 2:** regressão multialvo (`MULTI_TARGET_REGRESSION`), `unlabeled_pool` integrado à matriz, redução de dimensionalidade intra-fold (`PCA`), seletores *wrapper* (RFE)/*embedded* ($L_1$/Lasso), otimização Bayesiana, testes globais (Friedman/Nemenyi) e equivalência (TOST).
 
 ---
 
@@ -91,6 +87,15 @@ Para garantir rigor técnico e clareza conceitual, este catálogo adota três di
   * Kapoor & Narayanan (2023, p. 100804) relatam casos práticos em que modelos publicados com elevado desempenho preditivo tiveram seus ganhos descaracterizados quando reproduzidos com isolamento correto do pré-processamento e da seleção de atributos.
 * **Limitações da Literatura e Soluções de Engenharia:**
   * A literatura científica identifica o problema e prescreve o isolamento metodológico, sem definir a arquitetura de software para aplicá-lo. O contrato em duas camadas definido no **ADR-002** e as verificações de `CA-E1-02` e `CA-E2-01` constituem mecanismos de software concebidos para prevenir essas violações estruturalmente.
+
+### 4.2. Transformações Reversíveis do Alvo (`RF3.7` / `M19`) e Importância por Permutação OOF (`RF4.6` / `M20`) *(Planejados)*
+
+* **Transformações reversíveis do alvo em regressão (`RF3.7` — Marco `M19`):**
+  * Transformações paramétricas da variável-alvo (como padronização `"standard"`) devem ter seus parâmetros ($\mu_{y_{\text{train}}}, \sigma_{y_{\text{train}}}$) ajustados estritamente sobre `y_train` de cada dobra ou sub-dobra interna para evitar vazamento de informação da distribuição de avaliação (Hastie et al., 2009; Kapoor & Narayanan, 2023).
+  * Para que modelos com e sem transformação sejam comparáveis sob os mesmos testes estatísticos pareados, todas as predições passam pela transformação inversa $T^{-1}(\hat{z})$ antes do cômputo de métricas na escala original; sob transformações não lineares (`"log"`, `"log1p"`, `"sqrt"`), a propagação linear de $\hat{\sigma}$ não preserva a variância na escala original, justificando a omissão explícita de `y_std` (`None`).
+* **Importância por permutação *out-of-fold* (`RF4.6` — Marco `M20`):**
+  * Introduzida por Breiman (2001) para florestas aleatórias e formalizada de maneira agnóstica ao modelo por Fisher, Rudin e Dominici (2019), a importância por permutação mede a degradação média de uma métrica de erro/desempenho ao permutar aleatoriamente os valores de uma variável em dados não vistos no treino (`X_val, y_val`), sem necessidade de retreinar o estimador.
+  * No framework, o diagnóstico OOF é mantido estritamente separado da estabilidade de seleção entre *folds* (Jaccard, Kuncheva e frequência de seleção de `RF2.5`), evitando confundir frequência de escolha estrutural com impacto preditivo marginal.
 
 ---
 
@@ -354,3 +359,5 @@ A tabela a seguir consolida a relação entre as decisões de projeto, os docume
 43. **SZÉKELY, Gábor J.; RIZZO, Maria L.; BAKIROV, Nail K.** Measuring and testing dependence by correlation of distances. *The Annals of Statistics*, v. 35, n. 6, p. 2769–2794, 2007. DOI: [10.1214/009053607000000505](https://doi.org/10.1214/009053607000000505).
 44. **UNICODE CONSORTIUM.** *Unicode Standard Annex #15: Unicode Normalization Forms*. UAX #15, Version 15.1.0, 2023. URL: [https://www.unicode.org/reports/tr15/](https://www.unicode.org/reports/tr15/).
 45. **WOLPERT, David H.** The Lack of A Priori Distinctions Between Learning Algorithms. *Neural Computation*, v. 8, n. 7, p. 1341–1390, 1996. DOI: [10.1162/neco.1996.8.7.1341](https://doi.org/10.1162/neco.1996.8.7.1341).
+46. **BREIMAN, Leo.** Random Forests. *Machine Learning*, v. 45, n. 1, p. 5–32, 2001. DOI: [10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324).
+47. **FISHER, Aaron; RUDIN, Cynthia; DOMINICI, Francesca.** All Models are Wrong, but Many are Useful: Learning a Variable's Importance by Studying an Entire Class of Prediction Models Simultaneously. *Journal of Machine Learning Research*, v. 20, n. 177, p. 1–81, 2019. URL: [https://jmlr.org/papers/v20/18-760.html](https://jmlr.org/papers/v20/18-760.html).
