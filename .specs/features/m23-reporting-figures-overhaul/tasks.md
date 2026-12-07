@@ -209,9 +209,9 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-02`, `FIG-03`, `FIG-07`, `FIG-08`
 
 **Done when**:
-- [ ] `run_experiment` gera e embute automaticamente figuras multi-métrica, Heatmap, Dumbbell (`collect_train_metrics=True`) e diagnóstico do líder OOF
-- [ ] `tests/integration/reporting/test_m11_1_train_test_e2e.py` atualizado para validar o Dumbbell dedicado (`fig_family_d_train_val`)
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
+- [x] `run_experiment` gera e embute automaticamente figuras multi-métrica, Heatmap, Dumbbell (`collect_train_metrics=True`) e diagnóstico do líder OOF
+- [x] `tests/integration/reporting/test_m11_1_train_test_e2e.py` atualizado para validar o Dumbbell dedicado (`fig_family_d_train_val`)
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
 
 **Tests**: integration
 **Gate**: full

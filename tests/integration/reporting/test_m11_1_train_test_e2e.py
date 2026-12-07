@@ -7,7 +7,14 @@ import numpy as np
 
 from experimental_ml.core.enums import TaskType
 from experimental_ml.pipeline import run_experiment
-from experimental_ml.reporting import ReportFamily, build_figure_spec, build_table_model, load_experiment_artifacts_readonly, render_figure
+from experimental_ml.reporting import (
+    PlotType,
+    ReportFamily,
+    build_table_model,
+    build_train_val_dumbbell_spec,
+    load_experiment_artifacts_readonly,
+    render_figure,
+)
 
 
 class _SimpleLinearRegressor:
@@ -74,9 +81,20 @@ def test_m11_1_e2e_train_vs_test_table_and_figure(tmp_path: Path) -> None:
     assert "train_mean" in [c.key for c in tbl_on.columns]
     assert all(r["train_mean"] is not None for r in tbl_on.rows)
 
-    fig_d = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_on, metric_name="rmse")
-    assert any("(Treino)" in s.name for s in fig_d.series)
-    assert render_figure(fig_d, "png")[:8] == b"\x89PNG\r\n\x1a\n"
-    assert render_figure(fig_d, "svg").decode("utf-8").startswith("<svg ")
-    assert render_figure(fig_d, "pdf").startswith(b"%PDF-1.4")
-    assert "Train Mean" in summary.report_md_path.read_text(encoding="utf-8")
+    fig_db = build_train_val_dumbbell_spec(loaded_on, metric_name="rmse")
+    assert fig_db is not None
+    assert fig_db.plot_type == PlotType.DUMBBELL_TRAIN_VAL
+    assert any(s.name == "Treino" for s in fig_db.series)
+    assert any(s.name == "Validação Cruzada" for s in fig_db.series)
+    assert render_figure(fig_db, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+    assert render_figure(fig_db, "svg").decode("utf-8").startswith("<svg ")
+    assert render_figure(fig_db, "pdf").startswith(b"%PDF-1.4")
+
+    dumbbell_png = exp_on / "reports" / "figures" / "fig_family_d_train_val.png"
+    assert dumbbell_png.is_file()
+    assert dumbbell_png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    md_text = summary.report_md_path.read_text(encoding="utf-8")
+    html_text = summary.report_html_path.read_text(encoding="utf-8")
+    assert "Train Mean" in md_text
+    assert "figures/fig_family_d_train_val.png" in md_text
+    assert "figures/fig_family_d_train_val.png" in html_text
