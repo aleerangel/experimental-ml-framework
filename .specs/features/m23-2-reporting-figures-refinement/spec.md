@@ -119,8 +119,8 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 ## Success Criteria
 
-- [ ] `C1`: Rótulos 100% únicos (zero colisões) nas Famílias D e E, com referência comum movida para o subtítulo em `AGAINST_BASELINE` (`REF-01`).
-- [ ] `C2`: `baseline_config` científico incluído na Família D, `ModelFamily.BASELINE` invariante colapsado e outliers extremos (`> 3*IQR`) reportados em nota sem achatar a escala (`REF-02`).
-- [ ] `C3`: Métricas centradas em zero (`mbe` / `compare_by_abs=True`) exibem `(mais próximo de 0 é melhor)`, `x = 0`, sem `dummy_*` no ranking e Heatmap divergente `RdBu_r` com `TwoSlopeNorm(vcenter=0)` (`REF-03`).
-- [ ] `C4`: Heatmap D direcional ancora `vmin`/`vmax` nas células competitivas (outliers em cinza neutro), Família E usa `"Δ = 0 (sem diferença / H0)"` + seta direcional + `"IC 95% marginal | p_adj"`, e Família F/OOF têm singular/plural, direção nos eixos, caudas Q-Q legíveis e títulos >= 64 chars (`REF-04`–`REF-06`).
-- [ ] `C5`: `build_reproducibility_package(..., force=True)` limpa `figures/fig_*` órfãos antes de gravar novos artefatos, mantendo `XCUT-02` (zero `scipy`), `RNF02`/`AD-012` e `CA-E6-01` (`REF-07`).
+- [x] `C1`: Rótulos 100% únicos (zero colisões) nas Famílias D e E, com referência comum movida para o subtítulo em `AGAINST_BASELINE` (`REF-01`).
+- [x] `C2`: `baseline_config` científico incluído na Família D, `ModelFamily.BASELINE` invariante colapsado e outliers extremos (`> 3*IQR`) reportados em nota sem achatar a escala (`REF-02`).
+- [x] `C3`: Métricas centradas em zero (`mbe` / `compare_by_abs=True`) exibem `(mais próximo de 0 é melhor)`, `x = 0`, sem `dummy_*` no ranking e Heatmap divergente `RdBu_r` com `TwoSlopeNorm(vcenter=0)` (`REF-03`).
+- [x] `C4`: Heatmap D direcional ancora `vmin`/`vmax` nas células competitivas (outliers em cinza neutro), Família E usa `"Δ = 0 (sem diferença / H0)"` + seta direcional + `"IC 95% marginal | p_adj"`, e Família F/OOF têm singular/plural, direção nos eixos, caudas Q-Q legíveis e títulos >= 64 chars (`REF-04`–`REF-06`).
+- [x] `C5`: `build_reproducibility_package(..., force=True)` limpa `figures/fig_*` órfãos antes de gravar novos artefatos, mantendo `XCUT-02` (zero `scipy`), `RNF02`/`AD-012` e `CA-E6-01` (`REF-07`).

@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m23-2-reporting-figures-refinement/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-07 - user: "aprovado. um subagente pra cada fase"
 **Build**: `.venv/bin/pytest -q`
 **Run m23_2_e2e**: `.venv/bin/pytest tests/integration/reporting/test_m23_2_figures_refinement_e2e.py tests/integration/test_mvp_audit_invariants.py -v`
@@ -173,6 +173,7 @@ Proof: run m23_2_e2e | test_m23_2_c5_package_force_cleans_stale_figures_and_inva
 ## Handoff
 
 - **Feature**: `m23-2-reporting-figures-refinement` (`M23.2`)
-- **Phase**: Execute — Phase 2 (`T4`–`T5`)
-- **Dispatched**: Phase 1 worker (`T1`–`T3`) returned (`ddff977`, `06ddb97`, `d5d82e2`); Phase 2 worker (self, `T4`–`T5`) at d5d82e2
-- **Next**: Aguardar conclusão da Fase 2 (`T4`–`T5`), rodar `check_proofs.py` e despachar Verificador independente.
+- **Phase**: Complete (`T1`–`T5` + Verificação Independente `PASS` após fechamento em `aed44d6`; homologação visual externa pendente)
+- **Dispatched**: Phase 1 (`ddff977`, `06ddb97`, `d5d82e2`) & Phase 2 (`64e0123`, `6985a6e`) returned; Verifier (self) at `6985a6e` returned (`1 finding`, closed in `aed44d6`).
+- **Closed**: `PASS` — `RESULTS.md` atualizado (automação APROVADA; homologação visual externa PENDENTE).
+- **Next**: Aguardar validação visual externa e instrução explícita do desenvolvedor para merge em `main`.
