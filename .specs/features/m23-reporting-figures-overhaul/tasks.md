@@ -111,12 +111,12 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-03`, `FIG-04`, `FIG-09`
 
 **Done when**:
-- [ ] Família D gera `HORIZONTAL_RANKING` ordenado por direção da métrica (`top_n=15`, baseline abaixo de divisória se fora do Top-N, `média ± dp`)
-- [ ] `build_family_d_heatmap_spec` gera heatmap `Modelo × Cenário` e suprime texto se `n_rows * n_cols > 120`
-- [ ] Famílias A/B/C ou G sem dados retornam `None` sem gerar `total_configs`
-- [ ] Tema `mpl.rc_context` com Okabe-Ito e zero strings cruas aplicado
-- [ ] Testes unitários cobrindo `FIG-03`, `FIG-04` e `FIG-09` adicionados em `tests/unit/reporting/test_reporting_figures.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
+- [x] Família D gera `HORIZONTAL_RANKING` ordenado por direção da métrica (`top_n=15`, baseline abaixo de divisória se fora do Top-N, `média ± dp`)
+- [x] `build_family_d_heatmap_spec` gera heatmap `Modelo × Cenário` e suprime texto se `n_rows * n_cols > 120`
+- [x] Famílias A/B/C ou G sem dados retornam `None` sem gerar `total_configs`
+- [x] Tema `mpl.rc_context` com Okabe-Ito e zero strings cruas aplicado
+- [x] Testes unitários cobrindo `FIG-03`, `FIG-04` e `FIG-09` adicionados em `tests/unit/reporting/test_reporting_figures.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
 
 **Tests**: unit
 **Gate**: quick
@@ -275,6 +275,6 @@ Proof: run m23_e2e | test_m23_c5_unified_theme_clean_labels_and_xcut02 PASSED
 ## Handoff
 
 - **Feature**: `m23-reporting-figures-overhaul` (`M23`)
-- **Phase**: Execute — Phase 1 (`T1`–`T2`)
-- **Dispatched**: Phase 1 worker (self, `T1`–`T2`) at 8770651
-- **Next**: Aguardar conclusão da Fase 1 (`T1`–`T2`) e despachar Fase 2 (`T3`–`T6`).
+- **Phase**: Execute — Phase 2 (`T3`–`T6`)
+- **Dispatched**: Phase 1 worker (`T1`–`T2`) returned (`c8281ff`, `46bf600`); Phase 2 worker (self, `T3`–`T6`) at 46bf600
+- **Next**: Aguardar conclusão da Fase 2 (`T3`–`T6`) e despachar Fase 3 (`T7`–`T10`).

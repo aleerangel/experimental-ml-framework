@@ -211,9 +211,10 @@ def test_m10_figures_pareto_paired_parity_and_formats(tmp_path: Path) -> None:
 
 
 def test_m11_1_figure_d_train_vs_test_series(tmp_path: Path) -> None:
-    """M11.1 (T3): Figure D includes Treino series alongside DEV_CV and renders SVG/PNG/PDF."""
+    """M23/M11.1: Figure D renders clean HORIZONTAL_RANKING without raw DEV_CV or merged Treino bars."""
     from dataclasses import replace
     from experimental_ml.core.enums import MetricStatus
+    from experimental_ml.reporting.types import PlotType
     from experimental_ml.statistics.types import AggregatedMetricStats
 
     _create_fig_experiment(tmp_path)
@@ -233,9 +234,11 @@ def test_m11_1_figure_d_train_vs_test_series(tmp_path: Path) -> None:
     loaded_with_train = replace(loaded, statistics=new_stats)
 
     spec_d = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_with_train, metric_name="rmse")
+    assert spec_d is not None
+    assert spec_d.plot_type == PlotType.HORIZONTAL_RANKING
     series_names = [s.name for s in spec_d.series]
-    assert "rmse (Treino)" in series_names
-    assert "rmse (DEV_CV)" in series_names
+    assert "Validação Cruzada" in series_names
+    assert all("DEV_CV" not in name and "(Treino)" not in name for name in series_names)
     assert render_figure(spec_d, "svg").decode("utf-8").startswith("<svg ")
     assert render_figure(spec_d, "png")[:8] == b"\x89PNG\r\n\x1a\n"
     assert render_figure(spec_d, "pdf").startswith(b"%PDF-1.4")
@@ -520,3 +523,203 @@ def test_m23_t2_readonly_loader_loads_leader_oof_predictions(tmp_path: Path) -> 
     assert loaded_present.leader_oof_predictions["model_id"] == "m1"
     assert loaded_present.leader_oof_predictions["scenario_id"] == "s1"
     assert loaded_present.leader_oof_predictions["y_true"] == [1.0, 2.0, 3.0]
+
+
+def _create_high_cardinality_experiment(
+    exp_dir: Path,
+    *,
+    n_models: int = 8,
+    n_scenarios: int = 3,
+    include_extreme_baseline: bool = True,
+    baseline_wins: bool = False,
+) -> None:
+    """Create a synthetic high-cardinality experiment for M23 T3/T4/T5 unit tests."""
+    n_folds = 3
+    folds = tuple(
+        FoldPartition(
+            fold_index=i,
+            train_ids=tuple(ObservationId(f"tr_{i}_{k}") for k in range(20)),
+            val_ids=tuple(ObservationId(f"va_{i}_{k}") for k in range(5)),
+        )
+        for i in range(n_folds)
+    )
+    plan = PartitionPlan(
+        plan_id="pp_m23_hc",
+        source_dataset_hash="c" * 64,
+        regime=EvaluationRegime.CV_ONLY,
+        strategy=PartitionStrategy.KFOLD,
+        development_ids=tuple(ObservationId(f"d_{k}") for k in range(25)),
+        holdout_ids=(),
+        folds=folds,
+        config=PartitionConfig(PartitionStrategy.KFOLD, EvaluationRegime.CV_ONLY, n_splits=n_folds),
+    )
+
+    configs: dict[tuple[str, str], ConfigurationSummary] = {}
+    model_names = [f"modelo_experimental_muito_longo_{i:02d}_alpha_beta" for i in range(n_models)]
+    if include_extreme_baseline:
+        model_names.append("dummy_baseline_ref")
+    scenario_names = [f"cenario_sintetico_{j:02d}" for j in range(n_scenarios)]
+
+    for m_idx, m_id in enumerate(model_names):
+        is_base = "dummy" in m_id
+        for s_idx, s_id in enumerate(scenario_names):
+            if is_base:
+                rmse_v = 0.05 if baseline_wins else (120.0 + s_idx * 5.0)
+                r2_v = 0.99 if baseline_wins else (-5.0 - s_idx)
+            else:
+                rmse_v = 1.0 + 0.15 * m_idx + 0.05 * s_idx
+                r2_v = 0.92 - 0.03 * m_idx - 0.01 * s_idx
+
+            configs[(m_id, s_id)] = ConfigurationSummary(
+                model_id=m_id,
+                scenario_id=s_id,
+                total_folds=n_folds,
+                completed_folds=n_folds,
+                failed_folds=0,
+                cancelled_folds=0,
+                coverage=1.0,
+                coverage_status=CoverageStatus.VALID,
+                completed_fold_ids=tuple(f"fold_{i}" for i in range(n_folds)),
+                failed_fold_ids=(),
+                cancelled_fold_ids=(),
+                fold_metrics={
+                    f"fold_{i}": {
+                        "rmse": MetricValue("rmse", rmse_v + 0.01 * i, MetricStatus.VALID, MetricDirection.MINIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                        "r2": MetricValue("r2", r2_v - 0.005 * i, MetricStatus.VALID, MetricDirection.MAXIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                    }
+                    for i in range(n_folds)
+                },
+                aggregated_metrics={
+                    "rmse": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, rmse_v, 0.01, rmse_v, 0.01, rmse_v, rmse_v, rmse_v, rmse_v),
+                    "r2": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, r2_v, 0.005, r2_v, 0.005, r2_v, r2_v, r2_v, r2_v),
+                },
+                pooled_oof_metrics={},
+                aggregated_timing=None,
+                feature_stability=None,
+            )
+
+    consol = DescriptiveConsolidation("exp_m23_hc", plan.plan_id, len(configs), configs, "2026-12-07T00:00:00Z")
+    suit = evaluate_method_suitability(plan, consol)
+    spec = ComparisonSpec(
+        ("rmse", "r2"),
+        {"rmse": MetricDirection.MINIMIZE, "r2": MetricDirection.MAXIMIZE},
+        ComparisonScope.ALL_PAIRWISE,
+        multiplicity_method=MultiplicityMethod.HOLM_BONFERRONI,
+    )
+    comp = run_statistical_comparisons(consol, plan, spec, suit)
+    pareto = compute_pareto_frontier(
+        consol,
+        MultiObjectiveSpec((ObjectiveSpec("rmse", MetricDirection.MINIMIZE), ObjectiveSpec("r2", MetricDirection.MAXIMIZE))),
+    )
+    conc = synthesize_conclusions(consol, suit, comp, "rmse", MetricDirection.MINIMIZE, pareto)
+    save_statistics_artifacts(exp_dir / "statistics", consol, suit, comp, conc, pareto=pareto)
+
+
+def test_m23_t3_family_d_horizontal_ranking_top_n_baseline_and_theme(tmp_path: Path) -> None:
+    """M23 (T3, FIG-04, FIG-09): Family D horizontal ranking, direction order, baseline separator, Okabe-Ito, no rcParams leak."""
+    import matplotlib.pyplot as plt
+    from experimental_ml.reporting.types import PlotType
+
+    _create_high_cardinality_experiment(tmp_path / "exp1", n_models=6, n_scenarios=3, include_extreme_baseline=True)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp1")
+
+    with pytest.raises(ConfigurationError):
+        build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="rmse", top_n=0)
+
+    # MINIMIZE metric (rmse): best (lowest) first, capped at top_n=5 + 3 baselines outside Top-N appended below separator
+    spec_rmse = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="rmse", top_n=5)
+    assert spec_rmse is not None
+    assert spec_rmse.plot_type == PlotType.HORIZONTAL_RANKING
+    s0 = spec_rmse.series[0]
+    assert spec_rmse.metadata["separator_after_index"] == 4
+    assert len(s0.x_values) == 8  # 5 top + 3 baseline scenarios outside top_n
+    assert list(s0.y_values[:5]) == sorted(s0.y_values[:5])
+    assert all(not b for b in s0.is_baseline[:5])
+    assert all(b for b in s0.is_baseline[5:])
+    assert all(len(lbl) <= 38 for lbl in s0.x_values)
+    assert all("±" in ann for ann in s0.annotations)
+
+    # MAXIMIZE metric (r2): best (highest) first
+    spec_r2 = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="r2", top_n=5)
+    assert spec_r2 is not None
+    assert spec_r2.plot_id == "fig_family_d_r2"
+    assert list(spec_r2.series[0].y_values[:5]) == sorted(spec_r2.series[0].y_values[:5], reverse=True)
+
+    # Baseline already inside Top-N -> highlighted in-place without duplication or separator
+    _create_high_cardinality_experiment(tmp_path / "exp2", n_models=4, n_scenarios=1, include_extreme_baseline=True, baseline_wins=True)
+    loaded_bw = load_experiment_artifacts_readonly(tmp_path / "exp2")
+    spec_bw = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_bw, metric_name="rmse", top_n=3)
+    assert spec_bw is not None
+    assert "separator_after_index" not in spec_bw.metadata
+    assert len(spec_bw.series[0].x_values) == 3
+    assert spec_bw.series[0].is_baseline == (True, False, False)
+
+    # Render SVG and verify Okabe-Ito colors, zero raw tokens, no global rcParams mutation, no open figures
+    rc_before = dict(plt.rcParams)
+    svg_str = render_figure(spec_rmse, "svg").decode("utf-8")
+    assert "#0072b2" in svg_str.lower()
+    assert "#d55e00" in svg_str.lower()
+    for forbidden in ("DEV_CV", "FINAL_HOLDOUT", "A_DATA_CHARACTERIZATION", "total_configs"):
+        assert forbidden not in svg_str
+    assert plt.get_fignums() == []
+    assert plt.rcParams["figure.constrained_layout.use"] == rc_before["figure.constrained_layout.use"]
+
+
+def test_m23_t3_family_d_heatmap_and_text_suppression(tmp_path: Path) -> None:
+    """M23 (T3, FIG-04): build_family_d_heatmap_spec requires >=2x2 and suppresses cell text when >120 cells."""
+    from experimental_ml.reporting.figures import build_family_d_heatmap_spec
+    from experimental_ml.reporting.types import PlotType
+
+    # Single scenario -> returns None
+    _create_fig_experiment(tmp_path / "single_sc")
+    loaded_single = load_experiment_artifacts_readonly(tmp_path / "single_sc")
+    assert build_family_d_heatmap_spec(loaded_single, metric_name="rmse") is None
+
+    # 3x2 = 6 cells <= 120 -> text enabled
+    _create_high_cardinality_experiment(tmp_path / "small_grid", n_models=2, n_scenarios=2, include_extreme_baseline=True)
+    loaded_small = load_experiment_artifacts_readonly(tmp_path / "small_grid")
+    hm_small = build_family_d_heatmap_spec(loaded_small, metric_name="rmse")
+    assert hm_small is not None
+    assert hm_small.plot_type == PlotType.HEATMAP
+    assert hm_small.metadata["suppress_cell_text"] is False
+    assert render_figure(hm_small, "svg").decode("utf-8").startswith("<svg ")
+
+    # 12x11 = 132 cells > 120 -> text suppressed
+    _create_high_cardinality_experiment(tmp_path / "large_grid", n_models=11, n_scenarios=11, include_extreme_baseline=True)
+    loaded_large = load_experiment_artifacts_readonly(tmp_path / "large_grid")
+    hm_large = build_family_d_heatmap_spec(loaded_large, metric_name="rmse")
+    assert hm_large is not None
+    assert hm_large.metadata["n_rows"] == 12
+    assert hm_large.metadata["n_cols"] == 11
+    assert hm_large.metadata["suppress_cell_text"] is True
+    assert render_figure(hm_large, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_m23_t3_zero_placeholders_for_empty_families_and_g_ranking(tmp_path: Path) -> None:
+    """M23 (T3, FIG-03): Families A/B/C and empty G return None (zero total_configs); populated G uses HORIZONTAL_RANKING."""
+    from dataclasses import replace
+    from experimental_ml.reporting.types import PlotType
+
+    _create_fig_experiment(tmp_path)
+    loaded = load_experiment_artifacts_readonly(tmp_path)
+
+    for empty_fam in (
+        ReportFamily.A_DATA_CHARACTERIZATION,
+        ReportFamily.B_FEATURE_SCENARIOS,
+        ReportFamily.C_MODELS_CONFIG,
+        ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS,
+    ):
+        assert build_figure_spec(empty_fam, loaded, metric_name="rmse") is None
+
+    loaded_with_g = replace(
+        loaded,
+        cell_diagnostics=(
+            {"model_id": "m1", "scenario_id": "s1", "diagnostics": {"feature_importances": {"feat_a": 0.6, "feat_b": 0.4}}},
+            {"model_id": "m1", "scenario_id": "s1", "diagnostics": {"feature_importances": {"feat_a": 0.8, "feat_b": 0.2}}},
+        ),
+    )
+    spec_g = build_figure_spec(ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS, loaded_with_g)
+    assert spec_g is not None
+    assert spec_g.plot_type == PlotType.HORIZONTAL_RANKING
+    assert spec_g.series[0].x_values == ("feat_a", "feat_b")
+    assert render_figure(spec_g, "svg").decode("utf-8").startswith("<svg ")
