@@ -172,10 +172,10 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-09`
 
 **Done when**:
-- [ ] `render_exploratory_redundancy_heatmap` limita matrizes $p > 30$ a `top_n=30` com subtítulo indicando truncamento e suprime texto quando `n_rows * n_cols > 120`
-- [ ] `top_n < 1` levanta `ConfigurationError`
-- [ ] Testes unitários para $p = 40$ e `top_n < 1` adicionados em `tests/unit/features/test_exploratory_visualization.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
+- [x] `render_exploratory_redundancy_heatmap` limita matrizes $p > 30$ a `top_n=30` com subtítulo indicando truncamento e suprime texto quando `n_rows * n_cols > 120`
+- [x] `top_n < 1` levanta `ConfigurationError`
+- [x] Testes unitários para $p = 40$ e `top_n < 1` adicionados em `tests/unit/features/test_exploratory_visualization.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
 
 **Tests**: unit
 **Gate**: quick
