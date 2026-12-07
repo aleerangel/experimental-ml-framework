@@ -329,6 +329,10 @@ def build_figure_spec(
     if not isinstance(family, ReportFamily):
         family = ReportFamily(family)
     sel = select_report_content(loaded_data, selection)
+    if not sel.model_ids or not sel.scenario_ids:
+        return None
+    if selection is not None and selection.metric_ids and not sel.metric_ids:
+        return None
     target_metric = metric_name or (sel.metric_ids[0] if sel.metric_ids else None)
     notes: list[str] = []
 
@@ -745,6 +749,10 @@ def build_family_d_heatmap_spec(
     have valid finite values for the target metric.
     """
     sel = select_report_content(loaded_data, selection)
+    if not sel.model_ids or not sel.scenario_ids:
+        return None
+    if selection is not None and selection.metric_ids and not sel.metric_ids:
+        return None
     target_metric = metric_name or (sel.metric_ids[0] if sel.metric_ids else None)
     if target_metric is None:
         return None
@@ -833,6 +841,10 @@ def build_train_val_dumbbell_spec(
     if top_n < 1:
         raise ConfigurationError(f"top_n must be >= 1; got {top_n}.")
     sel = select_report_content(loaded_data, selection)
+    if not sel.model_ids or not sel.scenario_ids:
+        return None
+    if selection is not None and selection.metric_ids and not sel.metric_ids:
+        return None
     target_metric = metric_name or (sel.metric_ids[0] if sel.metric_ids else None)
     if target_metric is None:
         return None
@@ -951,6 +963,10 @@ def build_leader_oof_figure_spec(
         return None
 
     sel = select_report_content(loaded_data, selection)
+    if not sel.model_ids or not sel.scenario_ids:
+        return None
+    if selection is not None and selection.metric_ids and not sel.metric_ids:
+        return None
     model_id = str(oof.get("model_id", "")).strip()
     scenario_id = str(oof.get("scenario_id", "")).strip()
     if sel.model_ids and model_id and model_id not in sel.model_ids:
@@ -1116,6 +1132,15 @@ def build_all_report_figures(
                 "reason": reason,
             }
         )
+
+    if (
+        not sel.model_ids
+        or not sel.scenario_ids
+        or (selection is not None and selection.metric_ids and not sel.metric_ids)
+    ):
+        for fam in sel.families:
+            _omit(fam, f"fig_{fam.value.lower()}", "Seleção de filtros sem interseção com dados do experimento.")
+        return (), tuple(omitted)
 
     for fam in sel.families:
         if fam in (

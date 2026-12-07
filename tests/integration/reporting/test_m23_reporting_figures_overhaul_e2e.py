@@ -300,7 +300,7 @@ def test_m23_c1_filters_and_multimetric_primary_first(tmp_path: Path) -> None:
             "reg_beta": _SyntheticLinearRegressor(0.5),
             "reg_gamma": _SyntheticLinearRegressor(3.0),
         },
-        metrics=["mae", "r2", "rmse"],
+        metrics=["rmse", "mae", "r2"],
         output_dir=exp_dir,
         cv_folds=3,
         master_seed=11,
@@ -308,7 +308,7 @@ def test_m23_c1_filters_and_multimetric_primary_first(tmp_path: Path) -> None:
 
     loaded = load_experiment_artifacts_readonly(exp_dir)
     primary = loaded.statistics.conclusion.primary_metric
-    assert primary is not None
+    assert primary == "rmse"  # NOT lexicographically first among ["mae", "r2", "rmse"]
 
     # 1. FULL_LAB with non-empty filters MUST intersect (never ignore filters)
     sel_full_filtered = select_report_content(
@@ -317,7 +317,7 @@ def test_m23_c1_filters_and_multimetric_primary_first(tmp_path: Path) -> None:
             audience=ReportAudience.FULL_LAB,
             families=(ReportFamily.D_PREDICTIVE_PERFORMANCE, ReportFamily.F_STABILITY_COST_PARETO),
             model_ids=("reg_alpha", "reg_beta"),
-            metric_ids=("r2", primary, "mae"),
+            metric_ids=("r2", "mae", "rmse"),
         ),
     )
     assert sel_full_filtered.families == (
@@ -325,32 +325,47 @@ def test_m23_c1_filters_and_multimetric_primary_first(tmp_path: Path) -> None:
         ReportFamily.F_STABILITY_COST_PARETO,
     )
     assert sel_full_filtered.model_ids == ("reg_alpha", "reg_beta")
-    # primary_metric always at index 0, remaining lexicographical
-    assert sel_full_filtered.metric_ids[0] == primary
-    assert list(sel_full_filtered.metric_ids[1:]) == sorted(sel_full_filtered.metric_ids[1:])
+    # primary_metric ("rmse") forced to index 0 ahead of lexicographical order ("mae", "r2")
+    assert sel_full_filtered.metric_ids == ("rmse", "mae", "r2")
 
-    # 2. CUSTOM filter respects subset
+    # 2. CUSTOM filter respects subset and preserves primary_metric at index 0
     sel_custom = select_report_content(
         loaded,
         ReportContentSelection(
             audience=ReportAudience.CUSTOM,
             families=(ReportFamily.D_PREDICTIVE_PERFORMANCE, ReportFamily.F_STABILITY_COST_PARETO),
             model_ids=("reg_alpha",),
-            metric_ids=("mae", primary),
+            metric_ids=("mae", "rmse"),
         ),
     )
     assert sel_custom.model_ids == ("reg_alpha",)
-    assert sel_custom.metric_ids[0] == primary
+    assert sel_custom.metric_ids == ("rmse", "mae")
 
-    # 3. Family F Pareto strictly filters to selected model_ids
+    # 2b. Empty filter intersection MUST return None / OMITTED_NO_DATA (never fall back to all models)
+    sel_nonexistent = ReportContentSelection(
+        audience=ReportAudience.FULL_LAB,
+        model_ids=("does_not_exist",),
+    )
+    assert build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, sel_nonexistent) is None
+    assert build_family_d_heatmap_spec(loaded, sel_nonexistent) is None
+    assert build_train_val_dumbbell_spec(loaded, sel_nonexistent) is None
+    assert build_leader_oof_figure_spec(loaded, sel_nonexistent) is None
+    empty_specs, empty_omitted = build_all_report_figures(loaded, sel_nonexistent)
+    assert empty_specs == ()
+    assert len(empty_omitted) > 0
+    assert all(o["status"] == "OMITTED_NO_DATA" for o in empty_omitted)
+
+    # 3. Family F Pareto strictly filters to selected model_ids (inspecting point_labels)
     fig_f_filtered = build_figure_spec(
         ReportFamily.F_STABILITY_COST_PARETO,
         loaded,
         sel_full_filtered,
     )
     assert fig_f_filtered is not None
-    all_f_annotations = [ann for s in fig_f_filtered.series for ann in s.annotations]
-    assert all("reg_gamma" not in ann for ann in all_f_annotations)
+    frontier_labels = list(fig_f_filtered.series[0].point_labels)
+    assert len(frontier_labels) > 0
+    all_f_labels = [lbl for s in fig_f_filtered.series for lbl in s.point_labels]
+    assert all("reg_gamma" not in lbl for lbl in all_f_labels)
     total_f_points = sum(len(s.x_values) for s in fig_f_filtered.series)
     assert total_f_points == 2
 
@@ -500,14 +515,19 @@ def test_m23_c3_high_cardinality_stress_and_stage2_redundancy(
     assert fig_hm.metadata["n_rows"] == 8 and fig_hm.metadata["n_cols"] == 7
     assert fig_hm.metadata["suppress_cell_text"] is False  # 56 <= 120
 
-    # 2. Family E: Horizontal Forest Plot ordered by competitive_rank + p_adj
+    # 2. Family E: Horizontal Forest Plot ordered by competitive_rank + reference_y == 0.0 + p_adj
     fig_e = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded_stress, metric_name="rmse", top_n=15)
     assert fig_e is not None
     assert fig_e.plot_type == PlotType.FOREST_CI
+    assert fig_e.reference_y == 0.0
     assert len(fig_e.series[0].x_values) == 15
     assert all("p_adj" in ann for ann in fig_e.series[0].annotations)
+    # Verify competitive_rank ordering: rank-1 config (top bar of fig_d) appears in the top comparison
+    top_cfg_label = str(fig_d.series[0].x_values[0])
+    top_model_prefix = top_cfg_label.split("/")[0][:12]
+    assert top_model_prefix in str(fig_e.series[0].x_values[0])
 
-    # 3. Family F: |P| <= 8 (repulsion) + auto_zoom_outliers=True annotated
+    # 3. Family F: |P| <= 8 (repulsion, frontier-only point_labels) + auto_zoom_outliers=True annotated
     fig_f_small = build_figure_spec(
         ReportFamily.F_STABILITY_COST_PARETO,
         loaded_stress,
@@ -517,8 +537,10 @@ def test_m23_c3_high_cardinality_stress_and_stage2_redundancy(
     assert fig_f_small.metadata["frontier_count"] == 6
     assert fig_f_small.metadata["n_clipped_outliers"] > 0
     assert "outlier" in fig_f_small.subtitle.lower()
+    frontier_series = fig_f_small.series[0]
+    assert len(frontier_series.point_labels) == 6
     dom_series = [s for s in fig_f_small.series if "Dominada" in s.name]
-    assert dom_series and len(dom_series[0].annotations) == 0
+    assert dom_series and dom_series[0].point_labels == ()
 
     # Family F: |P| > 8 (numbered frontier markers + compact legend)
     loaded_many_p = _build_high_cardinality_loaded_data(tmp_path / "stress_11", n_models=8, n_scenarios=7, n_pareto_frontier=11)
@@ -529,6 +551,9 @@ def test_m23_c3_high_cardinality_stress_and_stage2_redundancy(
     )
     assert fig_f_large is not None
     assert fig_f_large.metadata["frontier_count"] == 11
+    assert len(fig_f_large.series[0].point_labels) == 11
+    dom_series_large = [s for s in fig_f_large.series if "Dominada" in s.name]
+    assert dom_series_large and dom_series_large[0].point_labels == ()
 
     # Render all stress figures in SVG, PNG (300 DPI pHYs), and PDF
     for spec in (fig_d, fig_hm, fig_e, fig_f_small, fig_f_large):
