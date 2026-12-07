@@ -227,9 +227,9 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-02`, `FIG-03`, `FIG-07`, `FIG-08`
 
 **Done when**:
-- [ ] `expml report generate` gera e embute figuras multi-métrica, Dumbbell e líder OOF sem placeholders
-- [ ] Pureza `CLI-10` mantida (imports tardios dentro do handler)
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
+- [x] `expml report generate` gera e embute figuras multi-métrica, Dumbbell e líder OOF sem placeholders
+- [x] Pureza `CLI-10` mantida (imports tardios dentro do handler)
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
 
 **Tests**: integration
 **Gate**: full

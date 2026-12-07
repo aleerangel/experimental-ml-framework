@@ -47,12 +47,12 @@ def handle_report_generate(args: argparse.Namespace) -> int:
     """Handle `expml report generate`."""
     from experimental_ml.core.findings import ContractViolationError
     from experimental_ml.reporting import (
-        ReportFamily,
         ResearcherDeclarations,
-        build_figure_spec,
+        build_all_report_figures,
         load_experiment_artifacts_readonly,
         render_figure,
         render_full_report,
+        render_residuals_diagnostic_figure,
         select_report_content,
     )
 
@@ -79,17 +79,19 @@ def handle_report_generate(args: argparse.Namespace) -> int:
     figures_dir = out_dir / "figures"
     figures_dir.mkdir(parents=True, exist_ok=True)
     fig_rel_paths: list[str] = []
-    for fam in (
-        ReportFamily.D_PREDICTIVE_PERFORMANCE,
-        ReportFamily.E_STATISTICAL_COMPARISONS,
-        ReportFamily.F_STABILITY_COST_PARETO,
-        ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS,
+    specs, _omitted = build_all_report_figures(loaded, sel)
+    for fig_spec in specs:
+        fig_file = figures_dir / f"{fig_spec.plot_id}.png"
+        fig_file.write_bytes(render_figure(fig_spec, "png"))
+        fig_rel_paths.append(f"figures/{fig_file.name}")
+
+    if loaded.oof_residuals_diagnostics and any(
+        c.get("residuals") and c.get("y_pred")
+        for c in loaded.oof_residuals_diagnostics.get("configurations", ())
     ):
-        if fam in sel.families:
-            fig_spec = build_figure_spec(fam, loaded, sel)
-            fig_file = figures_dir / f"{fig_spec.plot_id}.png"
-            fig_file.write_bytes(render_figure(fig_spec, "png"))
-            fig_rel_paths.append(f"figures/{fig_file.name}")
+        qq_file = figures_dir / "fig_oof_residuals_qq.png"
+        qq_file.write_bytes(render_residuals_diagnostic_figure(dict(loaded.oof_residuals_diagnostics), "png"))
+        fig_rel_paths.append(f"figures/{qq_file.name}")
 
     written: list[str] = []
     for render_fmt, target_path in targets:
