@@ -385,8 +385,16 @@ def test_m17_consolidated_docs_layout_and_cleanup() -> None:
 
 
 def test_m17_zero_src_changes() -> None:
-    """M17 (CONS-05): Garante zero alterações em src/ no diff main..HEAD."""
+    """M17 (CONS-05): Garante zero alterações em src/ no diff main..HEAD na branch documental M17."""
     import subprocess
+
+    branch = subprocess.check_output(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        cwd=REPO_ROOT,
+        text=True,
+    ).strip()
+    if not branch.startswith("docs/m17-"):
+        return
 
     out = subprocess.check_output(
         ["git", "diff", "--name-only", "main..HEAD", "--", "src/"],
@@ -410,10 +418,18 @@ def test_m18_engineering_docs_layout_and_cleanup() -> None:
 
 
 def test_m18_constraints_and_state_untouched() -> None:
-    """M18 (ENG-03): PROCESSO_DE_ACEITE_DE_MARCOS.md preservado; STATE.md, histórico .specs/features e src/ intocados."""
+    """M18 (ENG-03): PROCESSO_DE_ACEITE_DE_MARCOS.md preservado; checks de diff main..HEAD restritos à branch M18."""
     import subprocess
 
     assert (DOCS_DIR / "engenharia_software" / "PROCESSO_DE_ACEITE_DE_MARCOS.md").is_file()
+    branch = subprocess.check_output(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        cwd=REPO_ROOT,
+        text=True,
+    ).strip()
+    if not branch.startswith("docs/m18-"):
+        return
+
     changed = subprocess.check_output(
         ["git", "diff", "--name-only", "main..HEAD", "--", ".specs/STATE.md", "src/"],
         cwd=REPO_ROOT,

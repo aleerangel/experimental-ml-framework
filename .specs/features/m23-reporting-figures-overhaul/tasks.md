@@ -275,6 +275,7 @@ Proof: run m23_e2e | test_m23_c5_unified_theme_clean_labels_and_xcut02 PASSED
 ## Handoff
 
 - **Feature**: `m23-reporting-figures-overhaul` (`M23`)
-- **Phase**: Execute — Phase 3 (`T7`–`T10`)
-- **Dispatched**: Phase 1 (`c8281ff`, `46bf600`) & Phase 2 (`35a6a6f`, `27b7bd1`, `8bb8e7e`, `cee7271`) returned; Phase 3 worker (self, `T7`–`T10`) at cee7271
-- **Next**: Aguardar conclusão da Fase 3 (`T7`–`T10`), rodar `check_proofs.py` e despachar Verificador independente.
+- **Phase**: Validate (`T1`–`T10` concluídas)
+- **Settled mid-build**: user: "pode restringir e despachar o verificador independente" (restringir checks `git diff main..HEAD` em `test_m17_zero_src_changes` e `test_m18_constraints_and_state_untouched` às branches `docs/m17-*` e `docs/m18-*`).
+- **Dispatched**: Phase 1 (`c8281ff`, `46bf600`), Phase 2 (`35a6a6f`, `27b7bd1`, `8bb8e7e`, `cee7271`), Phase 3 (`15dec37`, `c858d1b`, `cabe78e`, `88628cd`) returned.
+- **Next**: Rodar `check_proofs.py` e despachar Verificador independente.
