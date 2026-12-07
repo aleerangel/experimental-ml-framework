@@ -499,14 +499,15 @@ def test_m23_c3_high_cardinality_stress_and_stage2_redundancy(
     loaded_stress = _build_high_cardinality_loaded_data(tmp_path / "stress_6", n_models=8, n_scenarios=7, n_pareto_frontier=6)
     assert len(loaded_stress.statistics.consolidation.configurations) == 56
 
-    # 1. Family D: Horizontal Top-N + baseline below separator + Heatmap
+    # 1. Family D: Horizontal Top-N + extreme outlier baseline omitted into note (M23.2 REF-01/REF-02) + Heatmap
     fig_d = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_stress, metric_name="rmse", top_n=15)
     assert fig_d is not None
     assert fig_d.plot_type == PlotType.HORIZONTAL_RANKING
-    assert fig_d.metadata["separator_after_index"] == 14
-    assert len(fig_d.series[0].x_values) > 15
-    assert any(fig_d.series[0].is_baseline)
-    assert all(len(lbl) <= 40 for lbl in fig_d.series[0].x_values)
+    assert len(fig_d.series[0].x_values) == 15
+    assert len(set(fig_d.series[0].x_values)) == len(fig_d.series[0].x_values)
+    assert fig_d.metadata.get("omitted_outlier_baselines")
+    assert any("fora da escala competitiva" in n for n in fig_d.notes)
+    assert all(len(lbl) <= 56 for lbl in fig_d.series[0].x_values)
     assert all("±" in ann for ann in fig_d.series[0].annotations)
 
     fig_hm = build_family_d_heatmap_spec(loaded_stress, metric_name="rmse")
@@ -522,10 +523,10 @@ def test_m23_c3_high_cardinality_stress_and_stage2_redundancy(
     assert fig_e.reference_y == 0.0
     assert len(fig_e.series[0].x_values) == 15
     assert all("p_adj" in ann for ann in fig_e.series[0].annotations)
-    # Verify competitive_rank ordering: rank-1 config (top bar of fig_d) appears in the top comparison
-    top_cfg_label = str(fig_d.series[0].x_values[0])
-    top_model_prefix = top_cfg_label.split("/")[0][:12]
-    assert top_model_prefix in str(fig_e.series[0].x_values[0])
+    # Verify competitive_rank ordering and unique disambiguated labels (M23.2 REF-01)
+    assert len(set(fig_e.series[0].x_values)) == len(fig_e.series[0].x_values)
+    assert "0_arquitetura" in str(fig_e.series[0].x_values[0])
+    assert "s00" in str(fig_e.series[0].x_values[0])
 
     # 3. Family F: |P| <= 8 (repulsion, frontier-only point_labels) + auto_zoom_outliers=True annotated
     fig_f_small = build_figure_spec(

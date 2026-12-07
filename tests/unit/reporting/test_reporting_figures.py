@@ -626,18 +626,36 @@ def test_m23_t3_family_d_horizontal_ranking_top_n_baseline_and_theme(tmp_path: P
     with pytest.raises(ConfigurationError):
         build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="rmse", top_n=0)
 
-    # MINIMIZE metric (rmse): best (lowest) first, capped at top_n=5 + 3 baselines outside Top-N appended below separator
+    # MINIMIZE metric (rmse): best (lowest) first, capped at top_n=5; extreme dummy outliers omitted in notes (REF-02)
     spec_rmse = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="rmse", top_n=5)
     assert spec_rmse is not None
     assert spec_rmse.plot_type == PlotType.HORIZONTAL_RANKING
     s0 = spec_rmse.series[0]
-    assert spec_rmse.metadata["separator_after_index"] == 4
-    assert len(s0.x_values) == 8  # 5 top + 3 baseline scenarios outside top_n
+    assert len(s0.x_values) == 5
     assert list(s0.y_values[:5]) == sorted(s0.y_values[:5])
     assert all(not b for b in s0.is_baseline[:5])
-    assert all(b for b in s0.is_baseline[5:])
-    assert all(len(lbl) <= 38 for lbl in s0.x_values)
+    assert "omitted_outlier_baselines" in spec_rmse.metadata
+    assert any("fora da escala competitiva" in n for n in spec_rmse.notes)
+    assert all(len(lbl) <= 56 for lbl in s0.x_values)
+    assert len(set(s0.x_values)) == len(s0.x_values)
     assert all("±" in ann for ann in s0.annotations)
+
+    # Scientific baseline_config outside Top-N -> appended as 1 bar below separator with Okabe-Ito vermilion
+    from dataclasses import replace
+    sci_base_cfg = ("modelo_experimental_muito_longo_05_alpha_beta", "cenario_sintetico_02")
+    new_comp_spec = replace(loaded.statistics.comparisons.comparison_spec, baseline_config=sci_base_cfg)
+    loaded_sci = replace(
+        loaded,
+        statistics=replace(
+            loaded.statistics,
+            comparisons=replace(loaded.statistics.comparisons, comparison_spec=new_comp_spec),
+        ),
+    )
+    spec_rmse_sci = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_sci, metric_name="rmse", top_n=5)
+    assert spec_rmse_sci is not None
+    assert spec_rmse_sci.metadata["separator_after_index"] == 4
+    assert len(spec_rmse_sci.series[0].x_values) == 6
+    assert spec_rmse_sci.series[0].is_baseline == (False, False, False, False, False, True)
 
     # MAXIMIZE metric (r2): best (highest) first
     spec_r2 = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="r2", top_n=5)
@@ -656,7 +674,7 @@ def test_m23_t3_family_d_horizontal_ranking_top_n_baseline_and_theme(tmp_path: P
 
     # Render SVG and verify Okabe-Ito colors, zero raw tokens, no global rcParams mutation, no open figures
     rc_before = dict(plt.rcParams)
-    svg_str = render_figure(spec_rmse, "svg").decode("utf-8")
+    svg_str = render_figure(spec_rmse_sci, "svg").decode("utf-8")
     assert "#0072b2" in svg_str.lower()
     assert "#d55e00" in svg_str.lower()
     for forbidden in ("DEV_CV", "FINAL_HOLDOUT", "A_DATA_CHARACTERIZATION", "total_configs"):
@@ -1045,3 +1063,375 @@ def test_m23_t5_build_all_report_figures_multimetric_and_omitted(tmp_path: Path)
     assert ReportFamily.C_MODELS_CONFIG.value in omitted_fams
     assert ReportFamily.G_MODEL_SPECIFIC_ARTIFACTS.value in omitted_fams
     assert all("total_configs" not in s.plot_id for s in specs)
+
+
+def _create_m23_2_synthetic_experiment(
+    exp_dir: Path,
+    *,
+    dummy_rmse: float = 150.0,
+    include_mbe: bool = True,
+    comparison_scope: ComparisonScope = ComparisonScope.AGAINST_BASELINE,
+    baseline_config: tuple[str, str] | None = ("ridge_linear", "selecao_atributos_correlacao_top_15_intra_fold"),
+    multiplicity_method: MultiplicityMethod = MultiplicityMethod.HOLM_BONFERRONI,
+    all_dummy_only: bool = False,
+) -> None:
+    """Create a synthetic experiment for M23.2 unit tests (RNF02/AD-012)."""
+    n_folds = 3
+    folds = tuple(
+        FoldPartition(
+            fold_index=i,
+            train_ids=tuple(ObservationId(f"tr_{i}_{k}") for k in range(20)),
+            val_ids=tuple(ObservationId(f"va_{i}_{k}") for k in range(5)),
+        )
+        for i in range(n_folds)
+    )
+    plan = PartitionPlan(
+        plan_id="pp_m23_2",
+        source_dataset_hash="d" * 64,
+        regime=EvaluationRegime.CV_ONLY,
+        strategy=PartitionStrategy.KFOLD,
+        development_ids=tuple(ObservationId(f"d_{k}") for k in range(25)),
+        holdout_ids=(),
+        folds=folds,
+        config=PartitionConfig(PartitionStrategy.KFOLD, EvaluationRegime.CV_ONLY, n_splits=n_folds),
+    )
+
+    scenarios = [
+        "selecao_atributos_correlacao_top_5_intra_fold",
+        "selecao_atributos_correlacao_top_10_intra_fold",
+        "selecao_atributos_correlacao_top_15_intra_fold",
+        "selecao_atributos_correlacao_top_20_intra_fold",
+    ]
+    models = ["dummy_mean"] if all_dummy_only else ["gbdt_extra_long_architecture_name", "rf_extra_long_architecture_name", "ridge_linear", "dummy_mean"]
+
+    configs: dict[tuple[str, str], ConfigurationSummary] = {}
+    for m_idx, m_id in enumerate(models):
+        is_dummy = m_id == "dummy_mean"
+        for s_idx, s_id in enumerate(scenarios):
+            if is_dummy:
+                rmse_v = dummy_rmse
+                r2_v = -4.5 if dummy_rmse > 50.0 else 0.65
+                mbe_v = 0.0
+            else:
+                rmse_v = 1.0 + 0.25 * m_idx + 0.04 * s_idx
+                r2_v = 0.92 - 0.05 * m_idx - 0.01 * s_idx
+                mbe_v = (-0.15 + 0.08 * m_idx) + (0.02 * (s_idx - 1.5))
+
+            fold_metrics = {}
+            for i in range(n_folds):
+                fm = {
+                    "rmse": MetricValue("rmse", rmse_v + 0.01 * i, MetricStatus.VALID, MetricDirection.MINIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                    "r2": MetricValue("r2", r2_v - 0.005 * i, MetricStatus.VALID, MetricDirection.MAXIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                }
+                if include_mbe:
+                    fm["mbe"] = MetricValue("mbe", mbe_v + 0.005 * (i - 1), MetricStatus.VALID, MetricDirection.MINIMIZE, MetricEvaluationScope.PER_FOLD, 5)
+                fold_metrics[f"fold_{i}"] = fm
+
+            agg_metrics = {
+                "rmse": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, rmse_v, 0.01, rmse_v, 0.01, rmse_v, rmse_v, rmse_v, rmse_v),
+                "r2": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, r2_v, 0.005, r2_v, 0.005, r2_v, r2_v, r2_v, r2_v),
+            }
+            if include_mbe:
+                agg_metrics["mbe"] = AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, mbe_v, 0.005, mbe_v, 0.005, mbe_v, mbe_v, mbe_v, mbe_v)
+
+            configs[(m_id, s_id)] = ConfigurationSummary(
+                model_id=m_id,
+                scenario_id=s_id,
+                total_folds=n_folds,
+                completed_folds=n_folds,
+                failed_folds=0,
+                cancelled_folds=0,
+                coverage=1.0,
+                coverage_status=CoverageStatus.VALID,
+                completed_fold_ids=tuple(f"fold_{i}" for i in range(n_folds)),
+                failed_fold_ids=(),
+                cancelled_fold_ids=(),
+                fold_metrics=fold_metrics,
+                aggregated_metrics=agg_metrics,
+                pooled_oof_metrics={},
+                aggregated_timing=None,
+                feature_stability=None,
+            )
+
+    consol = DescriptiveConsolidation("exp_m23_2", plan.plan_id, len(configs), configs, "2026-12-07T00:00:00Z")
+    suit = evaluate_method_suitability(plan, consol)
+    metrics_tuple = ("rmse", "r2", "mbe") if include_mbe else ("rmse", "r2")
+    dirs_map = {"rmse": MetricDirection.MINIMIZE, "r2": MetricDirection.MAXIMIZE}
+    if include_mbe:
+        dirs_map["mbe"] = MetricDirection.MINIMIZE
+    eff_scope = ComparisonScope.ALL_PAIRWISE if all_dummy_only else comparison_scope
+    eff_base = None if all_dummy_only or eff_scope != ComparisonScope.AGAINST_BASELINE else baseline_config
+    spec = ComparisonSpec(
+        metrics_tuple,
+        dirs_map,
+        eff_scope,
+        baseline_config=eff_base,
+        multiplicity_method=multiplicity_method,
+    )
+    comp = run_statistical_comparisons(consol, plan, spec, suit)
+    pareto = compute_pareto_frontier(
+        consol,
+        MultiObjectiveSpec((ObjectiveSpec("rmse", MetricDirection.MINIMIZE), ObjectiveSpec("r2", MetricDirection.MAXIMIZE))),
+    )
+    conc = synthesize_conclusions(consol, suit, comp, "rmse", MetricDirection.MINIMIZE, pareto)
+    save_statistics_artifacts(exp_dir / "statistics", consol, suit, comp, conc, pareto=pareto)
+
+
+def test_m23_2_t1_disambiguate_labels_unique_and_diverging_preserved() -> None:
+    """M23.2 (T1, REF-01): _disambiguate_labels eliminates collisions and preserves diverging substrings."""
+    from experimental_ml.reporting.figures import _disambiguate_labels
+
+    assert _disambiguate_labels([]) == []
+
+    raw = [
+        "random_forest_regressor/selecao_atributos_correlacao_top_5_intra_fold",
+        "random_forest_regressor/selecao_atributos_correlacao_top_10_intra_fold",
+        "random_forest_regressor/selecao_atributos_correlacao_top_15_intra_fold",
+        "ridge/short",
+    ]
+    out = _disambiguate_labels(raw, max_len=56)
+    assert len(out) == len(raw)
+    assert len(set(out)) == len(raw)
+    assert "5" in out[0] and "10" in out[1] and "15" in out[2]
+    assert out[3] == "ridge/short"
+    assert all(len(lbl) <= 56 for lbl in out)
+
+    # Identical raw inputs still produce strictly unique labels
+    dups = _disambiguate_labels(["same_label", "same_label", "same_label"], max_len=56)
+    assert len(set(dups)) == 3
+
+
+def test_m23_2_t1_family_d_sci_baseline_collapse_and_outlier_omission(tmp_path: Path) -> None:
+    """M23.2 (T1, REF-01, REF-02): Family D prioritizes baseline_config, collapses dummy_*, and omits >3*IQR outliers."""
+    # 1. Extreme dummy outlier (150.0 vs 1.0..1.62) + scientific baseline outside top_n=4
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_outlier", dummy_rmse=150.0)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_outlier")
+
+    spec = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="rmse", top_n=4)
+    assert spec is not None
+    s0 = spec.series[0]
+    assert len(set(s0.x_values)) == len(s0.x_values)
+    assert len(s0.x_values) == 5  # top_n=4 + 1 scientific baseline below separator
+    assert spec.metadata["separator_after_index"] == 3
+    assert s0.is_baseline == (False, False, False, False, True)
+    assert "ridge_linear" in str(s0.x_values[4])
+    assert all("dummy_mean" not in str(lbl) for lbl in s0.x_values)
+    assert max(s0.y_values) < 5.0  # competitive scale preserved
+    assert len(spec.metadata["omitted_outlier_baselines"]) == 1
+    assert any("dummy_mean (todos os cenários)" in n and "fora da escala competitiva" in n for n in spec.notes)
+
+    # 2. In-scale invariant dummy across 4 scenarios -> collapsed into 1 bar "(todos os cenários)"
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_inscale", dummy_rmse=1.9)
+    loaded_in = load_experiment_artifacts_readonly(tmp_path / "exp_inscale")
+    spec_in = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_in, metric_name="rmse", top_n=15)
+    assert spec_in is not None
+    dummy_labels = [str(lbl) for lbl in spec_in.series[0].x_values if "dummy_mean" in str(lbl)]
+    assert dummy_labels == ["dummy_mean (todos os cenários)"]
+    assert "omitted_outlier_baselines" not in spec_in.metadata
+
+    # 3. Edge case: all configs are ModelFamily.BASELINE -> NOT omitted
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_all_dummy", dummy_rmse=150.0, all_dummy_only=True)
+    loaded_all_dummy = load_experiment_artifacts_readonly(tmp_path / "exp_all_dummy")
+    spec_all_dummy = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded_all_dummy, metric_name="rmse")
+    assert spec_all_dummy is not None
+    assert len(spec_all_dummy.series[0].x_values) == 1
+    assert "dummy_mean (todos os cenários)" in str(spec_all_dummy.series[0].x_values[0])
+
+
+def test_m23_2_t1_family_d_mbe_zero_centered_no_dummy_no_orphan_legend(tmp_path: Path) -> None:
+    """M23.2 (T1, REF-03): Family D for mbe uses (mais próximo de 0 é melhor), x=0, excludes dummy_*, no orphan Baseline legend."""
+    _create_m23_2_synthetic_experiment(
+        tmp_path / "exp_mbe",
+        dummy_rmse=150.0,
+        include_mbe=True,
+        comparison_scope=ComparisonScope.ALL_PAIRWISE,
+        baseline_config=None,
+    )
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_mbe")
+
+    spec_mbe = build_figure_spec(ReportFamily.D_PREDICTIVE_PERFORMANCE, loaded, metric_name="mbe", top_n=6)
+    assert spec_mbe is not None
+    assert "(mais próximo de 0 é melhor)" in spec_mbe.subtitle
+    assert "(menor é melhor)" not in spec_mbe.subtitle
+    assert spec_mbe.reference_y == 0.0
+    assert spec_mbe.metadata["compare_by_abs"] is True
+    assert spec_mbe.metadata["excluded_trivial_bias_count"] == 4
+    assert all("dummy_mean" not in str(lbl) for lbl in spec_mbe.series[0].x_values)
+    assert all(not b for b in spec_mbe.series[0].is_baseline)
+
+    svg_mbe = render_figure(spec_mbe, "svg").decode("utf-8")
+    assert "Baseline" not in svg_mbe
+    assert "mais próximo de 0 é melhor" in svg_mbe
+
+
+def test_m23_2_t2_heatmap_diverging_zero_mbe_and_all_zero_guard(tmp_path: Path) -> None:
+    """M23.2 (T2, REF-03): Heatmap D for compare_by_abs=True uses RdBu_r + TwoSlopeNorm(0) and guards all-zero matrix."""
+    from dataclasses import replace
+    from experimental_ml.reporting.figures import build_family_d_heatmap_spec
+    from experimental_ml.reporting.types import PlotSeries
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_hm_mbe", dummy_rmse=150.0, include_mbe=True)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_hm_mbe")
+
+    hm_mbe = build_family_d_heatmap_spec(loaded, metric_name="mbe")
+    assert hm_mbe is not None
+    assert hm_mbe.metadata["diverging_zero"] is True
+    assert "(mais próximo de 0 é melhor)" in hm_mbe.subtitle
+    assert "(menor é melhor)" not in hm_mbe.subtitle
+    assert "outlier_mask" not in hm_mbe.metadata
+    assert render_figure(hm_mbe, "svg").decode("utf-8").startswith("<svg ")
+    assert render_figure(hm_mbe, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # Edge case: all-zero matrix must not raise ValueError in TwoSlopeNorm
+    zero_series = tuple(
+        PlotSeries(name=s.name, x_values=s.x_values, y_values=tuple(0.0 for _ in s.y_values))
+        for s in hm_mbe.series
+    )
+    hm_zero = replace(hm_mbe, series=zero_series)
+    assert render_figure(hm_zero, "svg").decode("utf-8").startswith("<svg ")
+
+
+def test_m23_2_t2_heatmap_directional_robust_norm_and_outlier_gray_cells(tmp_path: Path) -> None:
+    """M23.2 (T2, REF-04): Directional Heatmap D anchors vmin/vmax on competitive cells and masks baseline outliers in #475569."""
+    from experimental_ml.reporting.figures import build_family_d_heatmap_spec
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_hm_dir", dummy_rmse=150.0, include_mbe=False)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_hm_dir")
+
+    hm_rmse = build_family_d_heatmap_spec(loaded, metric_name="rmse")
+    assert hm_rmse is not None
+    assert "diverging_zero" not in hm_rmse.metadata
+    assert "outlier_mask" in hm_rmse.metadata
+    assert hm_rmse.metadata["competitive_vmin"] >= 0.9
+    assert hm_rmse.metadata["competitive_vmax"] < 5.0
+
+    mask = hm_rmse.metadata["outlier_mask"]
+    row_names = [s.name for s in hm_rmse.series]
+    dummy_idx = next(i for i, name in enumerate(row_names) if "dummy_mean" in name)
+    assert all(mask[dummy_idx])
+    for i in range(len(row_names)):
+        if i != dummy_idx:
+            assert not any(mask[i])
+
+    svg_hm = render_figure(hm_rmse, "svg").decode("utf-8")
+    assert "#475569" in svg_hm.lower()
+    assert render_figure(hm_rmse, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_m23_2_t3_family_e_against_baseline_subtitle_terminology_and_direction(tmp_path: Path) -> None:
+    """M23.2 (T3, REF-01, REF-05): Family E moves common ref to subtitle, uses H0 label, direction arrow, and IC 95% marginal."""
+    # 1. AGAINST_BASELINE + HOLM_BONFERRONI
+    _create_m23_2_synthetic_experiment(
+        tmp_path / "exp_e_base",
+        comparison_scope=ComparisonScope.AGAINST_BASELINE,
+        baseline_config=("ridge_linear", "selecao_atributos_correlacao_top_15_intra_fold"),
+        multiplicity_method=MultiplicityMethod.HOLM_BONFERRONI,
+    )
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_e_base")
+
+    spec_rmse = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded, metric_name="rmse", top_n=10)
+    assert spec_rmse is not None
+    assert "Referência: ridge_linear/selecao_atributos_correlacao_top_15_intra_fold" in spec_rmse.subtitle
+    assert "IC 95% marginal | p_adj (Holm)" in spec_rmse.subtitle
+    assert spec_rmse.reference_label == "Δ = 0 (sem diferença / H0)"
+    assert "equivalência" not in spec_rmse.reference_label.lower()
+    assert "← favorece candidato" in spec_rmse.x_label
+    y_lbls = spec_rmse.series[0].x_values
+    assert all(" vs " not in str(lbl) for lbl in y_lbls)
+    assert len(set(y_lbls)) == len(y_lbls)
+    assert all(len(str(lbl)) <= 56 for lbl in y_lbls)
+
+    spec_r2 = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded, metric_name="r2", top_n=10)
+    assert spec_r2 is not None
+    assert "favorece candidato →" in spec_r2.x_label
+
+    svg_e = render_figure(spec_rmse, "svg").decode("utf-8")
+    assert "sem diferença / H0" in svg_e
+    assert "equivalência" not in svg_e.lower()
+
+    # 2. ALL_PAIRWISE + BENJAMINI_HOCHBERG -> keeps "A vs B" on Y-axis
+    _create_m23_2_synthetic_experiment(
+        tmp_path / "exp_e_all",
+        comparison_scope=ComparisonScope.ALL_PAIRWISE,
+        baseline_config=None,
+        multiplicity_method=MultiplicityMethod.BENJAMINI_HOCHBERG,
+    )
+    loaded_all = load_experiment_artifacts_readonly(tmp_path / "exp_e_all")
+    spec_all = build_figure_spec(ReportFamily.E_STATISTICAL_COMPARISONS, loaded_all, metric_name="rmse", top_n=8)
+    assert spec_all is not None
+    assert "Referência:" not in spec_all.subtitle
+    assert "IC 95% marginal | p_adj (BH)" in spec_all.subtitle
+    assert all(" vs " in str(lbl) for lbl in spec_all.series[0].x_values)
+    assert len(set(spec_all.series[0].x_values)) == len(spec_all.series[0].x_values)
+
+
+def test_m23_2_t3_family_f_axis_directions_singular_plural_and_64char_frontier(tmp_path: Path) -> None:
+    """M23.2 (T3, REF-06): Family F shows axis directions, singular '1 ponto', and up to 64 chars when |P| <= 3."""
+    from experimental_ml.reporting.types import ReportAudience, ReportContentSelection
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_f_polish", dummy_rmse=150.0)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_f_polish")
+
+    # Select single frontier point with a long (>40, <=64 chars) config name
+    sel_one = ReportContentSelection(
+        audience=ReportAudience.FULL_LAB,
+        model_ids=("gbdt_extra_long_architecture_name",),
+        scenario_ids=("selecao_atributos_correlacao_top_5_intra_fold",),
+    )
+    spec_f1 = build_figure_spec(ReportFamily.F_STABILITY_COST_PARETO, loaded, selection=sel_one)
+    assert spec_f1 is not None
+    assert "(menor é melhor)" in spec_f1.x_label
+    assert "(maior é melhor)" in spec_f1.y_label
+    assert "(1 ponto)" in spec_f1.subtitle
+    assert "1 pontos" not in spec_f1.subtitle
+    # Label length is 79 chars > 64, truncated to 64 (not 30!)
+    assert len(spec_f1.series[0].point_labels[0]) == 64
+
+
+def test_m23_2_t3_oof_titles_64char_and_qq_high_contrast_tails(tmp_path: Path) -> None:
+    """M23.2 (T3, REF-06): OOF titles allow >= 64 chars and Q-Q plot highlights extreme tails (|z| >= 2.0) with alpha >= 0.70."""
+    from dataclasses import replace
+    import numpy as np
+    from experimental_ml.reporting import build_leader_oof_figure_spec
+    from experimental_ml.reporting.figures import render_residuals_diagnostic_figure
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_oof_64")
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_oof_64")
+    matched_model = "ridge_linear"
+    matched_scen = "selecao_atributos_correlacao_top_15_intra_fold"  # combined: 59 chars (<= 64, > 42)
+    matched_full = f"{matched_model}/{matched_scen}"
+    assert 42 < len(matched_full) <= 64
+    loaded_oof = replace(
+        loaded,
+        leader_oof_predictions={
+            "model_id": matched_model,
+            "scenario_id": matched_scen,
+            "task_type": "REGRESSION",
+            "y_true": [1.0, 2.0, 3.0, 4.0],
+            "y_pred": [1.1, 1.9, 3.05, 3.95],
+        },
+    )
+    spec_oof = build_leader_oof_figure_spec(loaded_oof)
+    assert spec_oof is not None
+    assert matched_full in spec_oof.title
+
+    rng = np.random.default_rng(123)
+    res_vals = rng.normal(0.0, 1.0, 1500)
+    res_vals[:15] -= 4.5
+    res_vals[-15:] += 4.5
+    payload = {
+        "configurations": [
+            {
+                "model_id": matched_model,
+                "scenario_id": matched_scen,
+                "lilliefors_p": 0.0123,
+                "preferred_family": "STUDENT_T",
+                "y_pred": rng.normal(10.0, 2.0, 1500).tolist(),
+                "residuals": res_vals.tolist(),
+            }
+        ]
+    }
+    svg_res = render_residuals_diagnostic_figure(payload, "svg").decode("utf-8")
+    assert matched_full in svg_res
+    assert "#004d40" in svg_res.lower()
+    assert render_residuals_diagnostic_figure(payload, "png")[:8] == b"\x89PNG\r\n\x1a\n"
