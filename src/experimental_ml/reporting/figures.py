@@ -995,7 +995,7 @@ def build_family_d_heatmap_spec(
     n_rows = len(models)
     n_cols = len(scenarios)
     suppress_cell_text = (n_rows * n_cols) > _HEATMAP_TEXT_MAX_CELLS
-    trunc_scenarios = tuple(_truncate_label(s, 26) for s in scenarios)
+    trunc_scenarios = tuple(_disambiguate_labels(scenarios, max_len=26))
 
     series_list = tuple(
         PlotSeries(
@@ -1007,7 +1007,62 @@ def build_family_d_heatmap_spec(
     )
 
     plot_id = _metric_plot_id("fig_family_d_heatmap", target_metric, loaded_data, sel)
-    dir_label = "maior é melhor" if direction == MetricDirection.MAXIMIZE else "menor é melhor"
+    if compare_by_abs:
+        dir_label = "mais próximo de 0 é melhor"
+    elif direction == MetricDirection.MAXIMIZE:
+        dir_label = "maior é melhor"
+    else:
+        dir_label = "menor é melhor"
+
+    hm_meta: dict[str, Any] = {
+        "n_rows": n_rows,
+        "n_cols": n_cols,
+        "suppress_cell_text": suppress_cell_text,
+        "metric_name": target_metric,
+        "compare_by_abs": compare_by_abs,
+    }
+    hm_notes: list[str] = []
+
+    if compare_by_abs:
+        hm_meta["diverging_zero"] = True
+    else:
+        comp_vals = np.asarray(
+            [
+                grid[(m_id, s_id)]
+                for m_id in models
+                if not _is_baseline_model(m_id, loaded_data.models_catalog)
+                for s_id in scenarios
+                if (m_id, s_id) in grid
+            ],
+            dtype=np.float64,
+        )
+        if comp_vals.size > 0:
+            bounds = _competitive_outlier_bounds(comp_vals)
+            outlier_mask_rows: list[tuple[bool, ...]] = []
+            any_outlier = False
+            for m_id in models:
+                is_base_row = _is_baseline_model(m_id, loaded_data.models_catalog)
+                row_flags: list[bool] = []
+                for s_id in scenarios:
+                    val = grid.get((m_id, s_id), float("nan"))
+                    is_out = (
+                        is_base_row
+                        and math.isfinite(val)
+                        and bounds is not None
+                        and (val < bounds[0] or val > bounds[1])
+                    )
+                    if is_out:
+                        any_outlier = True
+                    row_flags.append(is_out)
+                outlier_mask_rows.append(tuple(row_flags))
+            if any_outlier:
+                hm_meta["outlier_mask"] = tuple(outlier_mask_rows)
+                hm_meta["competitive_vmin"] = float(np.min(comp_vals))
+                hm_meta["competitive_vmax"] = float(np.max(comp_vals))
+                hm_notes.append(
+                    "Escala cromática ancorada nos modelos competitivos; células de baseline fora de 3×IQR exibidas em cinza neutro."
+                )
+
     prov = _make_fig_provenance(
         plot_id,
         ReportFamily.D_PREDICTIVE_PERFORMANCE,
@@ -1024,15 +1079,10 @@ def build_family_d_heatmap_spec(
         x_label="Cenário",
         y_label="Modelo",
         series=series_list,
-        notes=(),
+        notes=tuple(hm_notes),
         provenance=prov,
         metric_direction=direction.value,
-        metadata={
-            "n_rows": n_rows,
-            "n_cols": n_cols,
-            "suppress_cell_text": suppress_cell_text,
-            "metric_name": target_metric,
-        },
+        metadata=hm_meta,
     )
 
 
@@ -1937,6 +1987,9 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
             )
 
     elif spec.plot_type == PlotType.HEATMAP:
+        from matplotlib.colors import TwoSlopeNorm
+        from matplotlib.patches import Rectangle
+
         n_rows = len(spec.series)
         n_cols = len(spec.series[0].x_values) if spec.series else 0
         fig_w = max(5.6, min(13.0, 2.8 + 0.65 * max(1, n_cols)))
@@ -1944,10 +1997,58 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
         fig, ax = plt.subplots(figsize=(fig_w, fig_h))
         if spec.series and n_cols > 0:
             mat = np.array([list(s.y_values) for s in spec.series], dtype=float)
-            cmap_name = "viridis" if spec.metric_direction == MetricDirection.MAXIMIZE.value else "viridis_r"
-            cmap = plt.get_cmap(cmap_name).with_extremes(bad="#e2e8f0")
-            masked = np.ma.masked_invalid(mat)
-            im = ax.imshow(masked, cmap=cmap, aspect="auto")
+            diverging_zero = bool(spec.metadata.get("diverging_zero", False))
+            raw_outlier_mask = spec.metadata.get("outlier_mask")
+            outlier_bool = np.zeros((n_rows, n_cols), dtype=bool)
+            if (
+                not diverging_zero
+                and isinstance(raw_outlier_mask, (tuple, list))
+                and len(raw_outlier_mask) == n_rows
+            ):
+                for i in range(n_rows):
+                    row_m = raw_outlier_mask[i]
+                    if isinstance(row_m, (tuple, list)) and len(row_m) == n_cols:
+                        for j in range(n_cols):
+                            outlier_bool[i, j] = bool(row_m[j])
+
+            if diverging_zero:
+                cmap = plt.get_cmap("RdBu_r").with_extremes(bad="#e2e8f0")
+                masked = np.ma.masked_invalid(mat)
+                finite_mat = mat[np.isfinite(mat)]
+                lim = max(float(np.max(np.abs(finite_mat))) if finite_mat.size else 0.0, 1e-9)
+                norm = TwoSlopeNorm(vmin=-lim, vcenter=0.0, vmax=lim)
+                im = ax.imshow(masked, cmap=cmap, norm=norm, aspect="auto")
+            else:
+                cmap_name = "viridis" if spec.metric_direction == MetricDirection.MAXIMIZE.value else "viridis_r"
+                cmap = plt.get_cmap(cmap_name).with_extremes(bad="#e2e8f0")
+                combined_mask = (~np.isfinite(mat)) | outlier_bool
+                masked = np.ma.masked_array(mat, mask=combined_mask)
+                comp_vmin = spec.metadata.get("competitive_vmin")
+                comp_vmax = spec.metadata.get("competitive_vmax")
+                if comp_vmin is not None and comp_vmax is not None:
+                    vmin_use = float(comp_vmin)
+                    vmax_use = float(comp_vmax)
+                    if vmax_use <= vmin_use:
+                        vmax_use = vmin_use + 1e-9
+                    im = ax.imshow(masked, cmap=cmap, vmin=vmin_use, vmax=vmax_use, aspect="auto")
+                else:
+                    im = ax.imshow(masked, cmap=cmap, aspect="auto")
+                if np.any(outlier_bool):
+                    for i in range(n_rows):
+                        for j in range(n_cols):
+                            if outlier_bool[i, j]:
+                                ax.add_patch(
+                                    Rectangle(
+                                        (j - 0.5, i - 0.5),
+                                        1.0,
+                                        1.0,
+                                        facecolor="#475569",
+                                        edgecolor="none",
+                                        zorder=2,
+                                    )
+                                )
+                norm = None
+
             cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
             cbar_lbl = str(spec.metadata.get("metric_name", spec.title))
             cbar.set_label(cbar_lbl, fontsize=8.5)
@@ -1962,20 +2063,32 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
 
             suppress_text = bool(spec.metadata.get("suppress_cell_text", (n_rows * n_cols) > _HEATMAP_TEXT_MAX_CELLS))
             if not suppress_text:
-                finite_mat = mat[np.isfinite(mat)]
-                vmin = float(np.min(finite_mat)) if finite_mat.size else 0.0
-                vmax = float(np.max(finite_mat)) if finite_mat.size else 1.0
-                vspan = max(vmax - vmin, 1e-12)
+                if not diverging_zero:
+                    if spec.metadata.get("competitive_vmin") is not None and spec.metadata.get("competitive_vmax") is not None:
+                        vmin = float(spec.metadata["competitive_vmin"])
+                        vmax = float(spec.metadata["competitive_vmax"])
+                    else:
+                        finite_mat = mat[np.isfinite(mat)]
+                        vmin = float(np.min(finite_mat)) if finite_mat.size else 0.0
+                        vmax = float(np.max(finite_mat)) if finite_mat.size else 1.0
+                    vspan = max(vmax - vmin, 1e-12)
                 ann_fs = 8.0 if (n_rows * n_cols) <= 40 else 6.8
                 for i in range(n_rows):
                     for j in range(n_cols):
                         val = mat[i, j]
                         if not math.isfinite(val):
                             continue
-                        norm_v = (val - vmin) / vspan
-                        r_c, g_c, b_c, _ = cmap(norm_v)
-                        luminance = 0.299 * r_c + 0.587 * g_c + 0.114 * b_c
-                        txt_color = "#0f172a" if luminance >= 0.55 else "white"
+                        if outlier_bool[i, j]:
+                            txt_color = "white"
+                        elif diverging_zero and norm is not None:
+                            r_c, g_c, b_c, _ = cmap(float(norm(val)))
+                            luminance = 0.299 * r_c + 0.587 * g_c + 0.114 * b_c
+                            txt_color = "#0f172a" if luminance >= 0.55 else "white"
+                        else:
+                            norm_v = max(0.0, min(1.0, (val - vmin) / vspan))
+                            r_c, g_c, b_c, _ = cmap(norm_v)
+                            luminance = 0.299 * r_c + 0.587 * g_c + 0.114 * b_c
+                            txt_color = "#0f172a" if luminance >= 0.55 else "white"
                         ax.text(
                             j,
                             i,
@@ -1984,6 +2097,7 @@ def _draw_matplotlib_figure(spec: PlotSpecification) -> Any:
                             va="center",
                             fontsize=ann_fs,
                             color=txt_color,
+                            zorder=3,
                         )
         ax.grid(False)
 

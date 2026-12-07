@@ -1262,3 +1262,57 @@ def test_m23_2_t1_family_d_mbe_zero_centered_no_dummy_no_orphan_legend(tmp_path:
     svg_mbe = render_figure(spec_mbe, "svg").decode("utf-8")
     assert "Baseline" not in svg_mbe
     assert "mais próximo de 0 é melhor" in svg_mbe
+
+
+def test_m23_2_t2_heatmap_diverging_zero_mbe_and_all_zero_guard(tmp_path: Path) -> None:
+    """M23.2 (T2, REF-03): Heatmap D for compare_by_abs=True uses RdBu_r + TwoSlopeNorm(0) and guards all-zero matrix."""
+    from dataclasses import replace
+    from experimental_ml.reporting.figures import build_family_d_heatmap_spec
+    from experimental_ml.reporting.types import PlotSeries
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_hm_mbe", dummy_rmse=150.0, include_mbe=True)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_hm_mbe")
+
+    hm_mbe = build_family_d_heatmap_spec(loaded, metric_name="mbe")
+    assert hm_mbe is not None
+    assert hm_mbe.metadata["diverging_zero"] is True
+    assert "(mais próximo de 0 é melhor)" in hm_mbe.subtitle
+    assert "(menor é melhor)" not in hm_mbe.subtitle
+    assert "outlier_mask" not in hm_mbe.metadata
+    assert render_figure(hm_mbe, "svg").decode("utf-8").startswith("<svg ")
+    assert render_figure(hm_mbe, "png")[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # Edge case: all-zero matrix must not raise ValueError in TwoSlopeNorm
+    zero_series = tuple(
+        PlotSeries(name=s.name, x_values=s.x_values, y_values=tuple(0.0 for _ in s.y_values))
+        for s in hm_mbe.series
+    )
+    hm_zero = replace(hm_mbe, series=zero_series)
+    assert render_figure(hm_zero, "svg").decode("utf-8").startswith("<svg ")
+
+
+def test_m23_2_t2_heatmap_directional_robust_norm_and_outlier_gray_cells(tmp_path: Path) -> None:
+    """M23.2 (T2, REF-04): Directional Heatmap D anchors vmin/vmax on competitive cells and masks baseline outliers in #475569."""
+    from experimental_ml.reporting.figures import build_family_d_heatmap_spec
+
+    _create_m23_2_synthetic_experiment(tmp_path / "exp_hm_dir", dummy_rmse=150.0, include_mbe=False)
+    loaded = load_experiment_artifacts_readonly(tmp_path / "exp_hm_dir")
+
+    hm_rmse = build_family_d_heatmap_spec(loaded, metric_name="rmse")
+    assert hm_rmse is not None
+    assert "diverging_zero" not in hm_rmse.metadata
+    assert "outlier_mask" in hm_rmse.metadata
+    assert hm_rmse.metadata["competitive_vmin"] >= 0.9
+    assert hm_rmse.metadata["competitive_vmax"] < 5.0
+
+    mask = hm_rmse.metadata["outlier_mask"]
+    row_names = [s.name for s in hm_rmse.series]
+    dummy_idx = next(i for i, name in enumerate(row_names) if "dummy_mean" in name)
+    assert all(mask[dummy_idx])
+    for i in range(len(row_names)):
+        if i != dummy_idx:
+            assert not any(mask[i])
+
+    svg_hm = render_figure(hm_rmse, "svg").decode("utf-8")
+    assert "#475569" in svg_hm.lower()
+    assert render_figure(hm_rmse, "png")[:8] == b"\x89PNG\r\n\x1a\n"

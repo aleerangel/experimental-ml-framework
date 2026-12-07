@@ -85,10 +85,10 @@ T3 → T4 → T5
 **Requirement**: `REF-03`, `REF-04`
 
 **Done when**:
-- [ ] Heatmap D com `compare_by_abs=True` (`mbe`) usa `RdBu_r` com `TwoSlopeNorm(vcenter=0)` e guarda para matriz toda zero
-- [ ] Heatmap D direcional com baseline outlier `> 3*IQR` calcula `vmin`/`vmax` sobre células competitivas e pinta células outlier em `#475569` com texto branco
-- [ ] Testes unitários adicionados em `tests/unit/reporting/test_reporting_figures.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ -q`
+- [x] Heatmap D com `compare_by_abs=True` (`mbe`) usa `RdBu_r` com `TwoSlopeNorm(vcenter=0)` e guarda para matriz toda zero
+- [x] Heatmap D direcional com baseline outlier `> 3*IQR` calcula `vmin`/`vmax` sobre células competitivas e pinta células outlier em `#475569` com texto branco
+- [x] Testes unitários adicionados em `tests/unit/reporting/test_reporting_figures.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ -q`
 
 **Tests**: unit
 **Gate**: quick
