@@ -92,10 +92,10 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-01`, `FIG-02`, `FIG-08`
 
 **Done when**:
-- [ ] `select_report_content` respeita `families`, `model_ids`, `scenario_ids` e `metric_ids` em `FULL_LAB` e coloca `primary_metric` no índice `0`
-- [ ] `load_experiment_artifacts_readonly` popula `leader_oof_predictions` sem mutar disco
-- [ ] Testes unitários para `FIG-01`, `FIG-02` e `FIG-08` (loader) adicionados em `tests/unit/reporting/test_reporting_figures.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
+- [x] `select_report_content` respeita `families`, `model_ids`, `scenario_ids` e `metric_ids` em `FULL_LAB` e coloca `primary_metric` no índice `0`
+- [x] `load_experiment_artifacts_readonly` popula `leader_oof_predictions` sem mutar disco
+- [x] Testes unitários para `FIG-01`, `FIG-02` e `FIG-08` (loader) adicionados em `tests/unit/reporting/test_reporting_figures.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/test_reporting_figures.py tests/unit/features/test_exploratory_visualization.py -q`
 
 **Tests**: unit
 **Gate**: quick

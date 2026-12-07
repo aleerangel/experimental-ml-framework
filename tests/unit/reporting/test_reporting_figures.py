@@ -359,3 +359,164 @@ def test_m23_t1_reporting_types_extensions_and_immutability(tmp_path: Path) -> N
     assert loaded_with_oof.leader_oof_predictions["model_id"] == "m1"
     with pytest.raises(TypeError):
         loaded_with_oof.leader_oof_predictions["model_id"] = "m2"  # type: ignore[index]
+
+
+def _create_multimetric_experiment(exp_dir: Path, primary_metric: str = "rmse") -> None:
+    """Create a synthetic multi-model, multi-scenario, multi-metric experiment for M23 T2 tests."""
+    n_folds = 3
+    folds = tuple(
+        FoldPartition(
+            fold_index=i,
+            train_ids=tuple(ObservationId(f"tr_{i}_{k}") for k in range(20)),
+            val_ids=tuple(ObservationId(f"va_{i}_{k}") for k in range(5)),
+        )
+        for i in range(n_folds)
+    )
+    plan = PartitionPlan(
+        plan_id="pp_m23_t2",
+        source_dataset_hash="b" * 64,
+        regime=EvaluationRegime.CV_ONLY,
+        strategy=PartitionStrategy.KFOLD,
+        development_ids=tuple(ObservationId(f"d_{k}") for k in range(25)),
+        holdout_ids=(),
+        folds=folds,
+        config=PartitionConfig(PartitionStrategy.KFOLD, EvaluationRegime.CV_ONLY, n_splits=n_folds),
+    )
+
+    configs: dict[tuple[str, str], ConfigurationSummary] = {}
+    grid = [
+        ("m1", "s1", 1.0, 0.8, 0.90),
+        ("m1", "s2", 1.2, 0.9, 0.85),
+        ("m2", "s1", 1.5, 1.1, 0.80),
+        ("m2", "s2", 1.8, 1.3, 0.75),
+    ]
+    for m_id, s_id, rmse_v, mae_v, r2_v in grid:
+        configs[(m_id, s_id)] = ConfigurationSummary(
+            model_id=m_id,
+            scenario_id=s_id,
+            total_folds=n_folds,
+            completed_folds=n_folds,
+            failed_folds=0,
+            cancelled_folds=0,
+            coverage=1.0,
+            coverage_status=CoverageStatus.VALID,
+            completed_fold_ids=tuple(f"fold_{i}" for i in range(n_folds)),
+            failed_fold_ids=(),
+            cancelled_fold_ids=(),
+            fold_metrics={
+                f"fold_{i}": {
+                    "rmse": MetricValue("rmse", rmse_v + 0.01 * i, MetricStatus.VALID, MetricDirection.MINIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                    "mae": MetricValue("mae", mae_v + 0.01 * i, MetricStatus.VALID, MetricDirection.MINIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                    "r2": MetricValue("r2", r2_v - 0.01 * i, MetricStatus.VALID, MetricDirection.MAXIMIZE, MetricEvaluationScope.PER_FOLD, 5),
+                }
+                for i in range(n_folds)
+            },
+            aggregated_metrics={
+                "mae": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, mae_v, 0.01, mae_v, 0.01, mae_v, mae_v, mae_v, mae_v),
+                "r2": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, r2_v, 0.01, r2_v, 0.01, r2_v, r2_v, r2_v, r2_v),
+                "rmse": AggregatedMetricStats(n_folds, n_folds, MetricStatus.VALID, rmse_v, 0.01, rmse_v, 0.01, rmse_v, rmse_v, rmse_v, rmse_v),
+            },
+            pooled_oof_metrics={},
+            aggregated_timing=None,
+            feature_stability=None,
+        )
+
+    consol = DescriptiveConsolidation("exp_m23_t2", plan.plan_id, len(configs), configs, "2026-12-07T00:00:00Z")
+    suit = evaluate_method_suitability(plan, consol)
+    spec = ComparisonSpec(("rmse", "mae", "r2"), {"rmse": MetricDirection.MINIMIZE, "mae": MetricDirection.MINIMIZE, "r2": MetricDirection.MAXIMIZE}, ComparisonScope.ALL_PAIRWISE, multiplicity_method=MultiplicityMethod.HOLM_BONFERRONI)
+    comp = run_statistical_comparisons(consol, plan, spec, suit)
+    pareto = compute_pareto_frontier(consol, MultiObjectiveSpec((ObjectiveSpec("rmse", MetricDirection.MINIMIZE),)))
+    direction = MetricDirection.MAXIMIZE if primary_metric == "r2" else MetricDirection.MINIMIZE
+    conc = synthesize_conclusions(consol, suit, comp, primary_metric, direction, pareto)
+    save_statistics_artifacts(exp_dir / "statistics", consol, suit, comp, conc, pareto=pareto)
+
+
+def test_m23_t2_select_report_content_full_lab_filters_and_primary_metric_first(tmp_path: Path) -> None:
+    """M23 (T2, FIG-01, FIG-02): FULL_LAB respects non-empty filters and places primary_metric at index 0."""
+    from experimental_ml.reporting.loader import select_report_content
+    from experimental_ml.reporting.types import ReportAudience, ReportContentSelection
+
+    _create_multimetric_experiment(tmp_path, primary_metric="rmse")
+    loaded = load_experiment_artifacts_readonly(tmp_path)
+
+    # 1. Default FULL_LAB keeps all items, with primary_metric ("rmse") at index 0 ahead of "mae", "r2"
+    full_default = select_report_content(loaded, ReportContentSelection(audience=ReportAudience.FULL_LAB))
+    assert full_default.families == tuple(ReportFamily)
+    assert full_default.model_ids == ("m1", "m2")
+    assert full_default.scenario_ids == ("s1", "s2")
+    assert full_default.metric_ids == ("rmse", "mae", "r2")
+
+    # 2. Filtered FULL_LAB intersects requested families/models/scenarios/metrics with available items
+    full_filtered = select_report_content(
+        loaded,
+        ReportContentSelection(
+            audience=ReportAudience.FULL_LAB,
+            families=(ReportFamily.F_STABILITY_COST_PARETO, ReportFamily.D_PREDICTIVE_PERFORMANCE),
+            model_ids=("m2", "m_nonexistent"),
+            scenario_ids=("s2", "s_missing"),
+            metric_ids=("r2", "rmse", "metric_missing"),
+        ),
+    )
+    assert full_filtered.audience == ReportAudience.FULL_LAB
+    assert full_filtered.families == (
+        ReportFamily.D_PREDICTIVE_PERFORMANCE,
+        ReportFamily.F_STABILITY_COST_PARETO,
+    )
+    assert full_filtered.model_ids == ("m2",)
+    assert full_filtered.scenario_ids == ("s2",)
+    assert full_filtered.metric_ids == ("rmse", "r2")
+
+    # 3. Secondary-only selection omits primary_metric and stays lexicographical
+    secondary_only = select_report_content(
+        loaded,
+        ReportContentSelection(
+            audience=ReportAudience.ARTICLE_COMPACT,
+            metric_ids=("r2", "mae"),
+        ),
+    )
+    assert secondary_only.metric_ids == ("mae", "r2")
+
+
+def test_m23_t2_readonly_loader_loads_leader_oof_predictions(tmp_path: Path) -> None:
+    """M23 (T2, FIG-08, CA-E6-01): load_experiment_artifacts_readonly loads optional leader OOF strictly read-only."""
+    from types import MappingProxyType
+    from experimental_ml.core.storage import write_json_atomic
+
+    _create_multimetric_experiment(tmp_path, primary_metric="rmse")
+
+    # Without OOF file on disk -> leader_oof_predictions is None
+    loaded_absent = load_experiment_artifacts_readonly(tmp_path)
+    assert loaded_absent.statistics.conclusion.observed_leader == ("m1", "s1")
+    assert loaded_absent.leader_oof_predictions is None
+
+    # Create leader OOF artifact on disk
+    oof_path = tmp_path / "runs" / "oof" / "oof_m1__s1.json"
+    oof_path.parent.mkdir(parents=True, exist_ok=True)
+    oof_payload = {
+        "model_id": "m1",
+        "scenario_id": "s1",
+        "task_type": "REGRESSION",
+        "y_true": [1.0, 2.0, 3.0],
+        "y_pred": [1.05, 1.95, 3.02],
+        "y_std": [0.05, 0.04, 0.06],
+    }
+    write_json_atomic(oof_path, oof_payload, overwrite=True)
+
+    snapshot_before = sorted(
+        (str(p.relative_to(tmp_path)), p.stat().st_mtime_ns)
+        for p in tmp_path.rglob("*")
+        if p.is_file()
+    )
+
+    loaded_present = load_experiment_artifacts_readonly(tmp_path)
+
+    snapshot_after = sorted(
+        (str(p.relative_to(tmp_path)), p.stat().st_mtime_ns)
+        for p in tmp_path.rglob("*")
+        if p.is_file()
+    )
+    assert snapshot_after == snapshot_before
+    assert isinstance(loaded_present.leader_oof_predictions, MappingProxyType)
+    assert loaded_present.leader_oof_predictions["model_id"] == "m1"
+    assert loaded_present.leader_oof_predictions["scenario_id"] == "s1"
+    assert loaded_present.leader_oof_predictions["y_true"] == [1.0, 2.0, 3.0]
