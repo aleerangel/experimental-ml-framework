@@ -245,8 +245,8 @@ T6 → T7 → T8 → T9 → T10
 **Requirement**: `FIG-01`, `FIG-02`, `FIG-03`, `FIG-04`, `FIG-05`, `FIG-06`, `FIG-07`, `FIG-08`, `FIG-09`
 
 **Done when**:
-- [ ] Todos os testes `test_m23_c1_*` a `test_m23_c5_*` passam
-- [ ] Gate check passes: `.venv/bin/pytest -q`
+- [x] Todos os testes `test_m23_c1_*` a `test_m23_c5_*` passam
+- [x] Gate check passes: `.venv/bin/pytest -q`
 
 **Tests**: integration
 **Gate**: build

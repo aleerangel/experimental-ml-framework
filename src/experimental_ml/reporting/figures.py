@@ -1027,7 +1027,7 @@ def build_leader_oof_figure_spec(
             },
         )
 
-    if task_type == "CLASSIFICATION":
+    if task_type in ("CLASSIFICATION", "BINARY_CLASSIFICATION", "MULTICLASS_CLASSIFICATION"):
         pairs: list[tuple[str, str]] = []
         for yt_item, yp_item in zip(y_true_raw, y_pred_raw):
             if yt_item is None or yp_item is None:

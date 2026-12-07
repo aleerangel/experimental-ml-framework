@@ -110,7 +110,8 @@ def select_report_content(
             for metric_name in summary.aggregated_metrics.keys()
         }
     )
-    primary_metric = loaded_data.statistics.conclusion.primary_metric
+    conclusion = getattr(loaded_data.statistics, "conclusion", None)
+    primary_metric = getattr(conclusion, "primary_metric", None) if conclusion is not None else None
     if primary_metric and primary_metric in raw_metrics:
         all_metrics = [primary_metric, *(m for m in raw_metrics if m != primary_metric)]
     else:

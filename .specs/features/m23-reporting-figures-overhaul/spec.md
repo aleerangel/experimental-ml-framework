@@ -139,17 +139,17 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| FIG-01 | P1: Correção de Filtros, Multi-Métrica, Zero Placeholders e Sanitização | Specify | Pending |
-| FIG-02 | P1: Correção de Filtros, Multi-Métrica, Zero Placeholders e Sanitização | Specify | Pending |
-| FIG-03 | P1: Correção de Filtros, Multi-Métrica, Zero Placeholders e Sanitização | Specify | Pending |
-| FIG-04 | P1: Legibilidade em Alta Cardinalidade nas Famílias D, E e F | Specify | Pending |
-| FIG-05 | P1: Legibilidade em Alta Cardinalidade nas Famílias D, E e F | Specify | Pending |
-| FIG-06 | P1: Legibilidade em Alta Cardinalidade nas Famílias D, E e F | Specify | Pending |
-| FIG-07 | P1: Diagnósticos Visuais Essenciais — Dumbbell Treino vs. Validação e Líder OOF | Specify | Pending |
-| FIG-08 | P1: Diagnósticos Visuais Essenciais — Dumbbell Treino vs. Validação e Líder OOF | Specify | Pending |
-| FIG-09 | P1: Tema Científico Unificado, Overplotting e Heatmap da Etapa 2 | Specify | Pending |
+| FIG-01 | P1: Correção de Filtros, Multi-Métrica, Zero Placeholders e Sanitização | Execute | Verified |
+| FIG-02 | P1: Correção de Filtros, Multi-Métrica, Zero Placeholders e Sanitização | Execute | Verified |
+| FIG-03 | P1: Correção de Filtros, Multi-Métrica, Zero Placeholders e Sanitização | Execute | Verified |
+| FIG-04 | P1: Legibilidade em Alta Cardinalidade nas Famílias D, E e F | Execute | Verified |
+| FIG-05 | P1: Legibilidade em Alta Cardinalidade nas Famílias D, E e F | Execute | Verified |
+| FIG-06 | P1: Legibilidade em Alta Cardinalidade nas Famílias D, E e F | Execute | Verified |
+| FIG-07 | P1: Diagnósticos Visuais Essenciais — Dumbbell Treino vs. Validação e Líder OOF | Execute | Verified |
+| FIG-08 | P1: Diagnósticos Visuais Essenciais — Dumbbell Treino vs. Validação e Líder OOF | Execute | Verified |
+| FIG-09 | P1: Tema Científico Unificado, Overplotting e Heatmap da Etapa 2 | Execute | Verified |
 
-**Coverage:** 9 total, 0 mapped to tasks, 9 unmapped ⚠️
+**Coverage:** 9 total, 9 mapped to tasks (T1–T10), 0 unmapped ✅
 
 ---
 
