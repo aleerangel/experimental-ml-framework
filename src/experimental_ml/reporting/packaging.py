@@ -299,6 +299,14 @@ def build_reproducibility_package(
 
     out_root.mkdir(parents=True, exist_ok=True)
 
+    # Remove stale legacy/orphaned figure files before writing new artifacts (REF-07)
+    if force:
+        figures_dir = out_root / "figures"
+        if figures_dir.is_dir():
+            for existing_path in figures_dir.iterdir():
+                if existing_path.is_file() and existing_path.name.startswith("fig_"):
+                    existing_path.unlink()
+
     # Write staged artifacts
     for rel_path, payload in staged_files.items():
         _write_bytes_atomic(out_root / rel_path, payload, overwrite=force)

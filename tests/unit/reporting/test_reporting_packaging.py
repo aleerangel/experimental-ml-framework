@@ -242,3 +242,28 @@ def test_m73_01_force_false_protects_overwrite(tmp_path: Path) -> None:
 
     manifest2 = build_reproducibility_package(loaded, output_dir=pkg_dir, mode=PackageMode.FULL_PACKAGE, force=True)
     assert manifest2.experiment_id == "exp_pkg_m73"
+
+
+def test_m23_2_force_true_cleans_stale_fig_files_and_preserves_custom_files(tmp_path: Path) -> None:
+    """REF-07: force=True removes stale figures/fig_* files while preserving non-fig_* custom files."""
+    exp_dir = _create_sample_experiment(tmp_path / "exp")
+    loaded = load_experiment_artifacts_readonly(exp_dir)
+    pkg_dir = tmp_path / "pkg_stale_figs"
+
+    build_reproducibility_package(loaded, output_dir=pkg_dir, mode=PackageMode.FULL_PACKAGE)
+
+    figures_dir = pkg_dir / "figures"
+    stale_png = figures_dir / "fig_d_predictive_performance.png"
+    stale_svg = figures_dir / "fig_g_model_specific_artifacts.svg"
+    custom_file = figures_dir / "custom_notes.txt"
+    stale_png.write_bytes(b"stale-png")
+    stale_svg.write_text("<svg>stale</svg>", encoding="utf-8")
+    custom_file.write_text("researcher custom notes", encoding="utf-8")
+
+    manifest = build_reproducibility_package(loaded, output_dir=pkg_dir, mode=PackageMode.FULL_PACKAGE, force=True)
+    assert manifest.experiment_id == "exp_pkg_m73"
+    assert not stale_png.exists()
+    assert not stale_svg.exists()
+    assert custom_file.is_file()
+    assert custom_file.read_text(encoding="utf-8") == "researcher custom notes"
+    assert any(p.startswith("figures/fig_") for p in manifest.exported_files)

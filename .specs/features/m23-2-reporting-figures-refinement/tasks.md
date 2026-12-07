@@ -124,10 +124,10 @@ T3 → T4 → T5
 **Requirement**: `REF-07`
 
 **Done when**:
-- [ ] Reexecução com `force=True` remove arquivos `figures/fig_*` legados/órfãos antes de gravar as novas figuras
-- [ ] Arquivos customizados em `figures/` que não iniciem por `fig_` permanecem intactos
-- [ ] Teste unitário adicionado em `tests/unit/reporting/test_reporting_packaging.py`
-- [ ] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
+- [x] Reexecução com `force=True` remove arquivos `figures/fig_*` legados/órfãos antes de gravar as novas figuras
+- [x] Arquivos customizados em `figures/` que não iniciem por `fig_` permanecem intactos
+- [x] Teste unitário adicionado em `tests/unit/reporting/test_reporting_packaging.py`
+- [x] Gate check passes: `.venv/bin/pytest tests/unit/reporting/ tests/integration/reporting/ tests/integration/test_mvp_audit_invariants.py -q`
 
 **Tests**: unit
 **Gate**: full
@@ -173,6 +173,6 @@ Proof: run m23_2_e2e | test_m23_2_c5_package_force_cleans_stale_figures_and_inva
 ## Handoff
 
 - **Feature**: `m23-2-reporting-figures-refinement` (`M23.2`)
-- **Phase**: Execute — Phase 1 (`T1`–`T3`)
-- **Dispatched**: Phase 1 worker (self, `T1`–`T3`) at d5a66e7
-- **Next**: Aguardar conclusão da Fase 1 (`T1`–`T3`) e despachar Fase 2 (`T4`–`T5`).
+- **Phase**: Execute — Phase 2 (`T4`–`T5`)
+- **Dispatched**: Phase 1 worker (`T1`–`T3`) returned (`ddff977`, `06ddb97`, `d5d82e2`); Phase 2 worker (self, `T4`–`T5`) at d5d82e2
+- **Next**: Aguardar conclusão da Fase 2 (`T4`–`T5`), rodar `check_proofs.py` e despachar Verificador independente.
